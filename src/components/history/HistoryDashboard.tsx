@@ -492,7 +492,7 @@ export function HistoryDashboard({
                 </span>
                 {/* Chip Definisi Ringkas (AUDIT §5: penjelasan panjang di balik klik) */}
                 <details className="relative">
-                  <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-full bg-[#F6EFE0] px-2.5 py-1 text-[11px] font-bold text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20">
+                  <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full bg-[#F6EFE0] px-3 py-1 text-[11px] font-bold text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20">
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>1 kejadian = 1 kelurahan/hari</span>
                   </summary>

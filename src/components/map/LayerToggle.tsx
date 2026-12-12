@@ -135,12 +135,12 @@ export function LayerToggle({
         </button>
       </div>
 
-      {/* Popover Terklasifikasi 3 Kategori (Pantau Lapangan · Analisis Risiko · Eksplorasi) */}
+      {/* Popover Terklasifikasi: bottom-sheet di <640px agar lega di 360px, popover kanan di >=640px (A-08) */}
       {open ? (
         <div
           role="region"
           aria-label="Pengaturan layer dan kategori peta"
-          className="absolute right-13 top-0 z-30 max-h-[75dvh] w-[264px] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.3)] ring-1 ring-[#16326E]/18"
+          className="fixed inset-x-3 bottom-[84px] z-40 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[76dvh] sm:w-[272px]"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
@@ -171,9 +171,9 @@ export function LayerToggle({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Tutup panel kategori peta"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -186,7 +186,7 @@ export function LayerToggle({
               <div className="space-y-1.5">
                 <label
                   title="Tampilkan blok biru 3D/2D laporan genangan warga"
-                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">
                     Blok Banjir 3D ({liveReportCount})
@@ -195,20 +195,20 @@ export function LayerToggle({
                     type="checkbox"
                     checked={layers.floodBlocks}
                     onChange={() => toggle("floodBlocks")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
                 <label
                   title="Satukan blok genangan yang bersinggungan"
-                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">Gabung Blok</span>
                   <input
                     type="checkbox"
                     checked={layers.useUnionedBlocks}
                     onChange={() => toggle("useUnionedBlocks")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
@@ -231,7 +231,7 @@ export function LayerToggle({
                         role="radio"
                         aria-checked={markerFilter === opt.id}
                         onClick={() => onChangeMarkerFilter(opt.id)}
-                        className={`min-h-8 rounded-lg text-[11px] font-bold transition ${
+                        className={`min-h-11 rounded-lg text-[11px] font-bold transition ${
                           markerFilter === opt.id
                             ? "bg-[#16326E] text-white"
                             : "bg-white text-slate-700 hover:bg-[#EEF4FB]"
@@ -253,14 +253,14 @@ export function LayerToggle({
               <div className="space-y-1.5">
                 <label
                   title="Ketuk sel H3 untuk melihat 5 faktor skor & validasi ROC-AUC"
-                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">Skor H3 Medan</span>
                   <input
                     type="checkbox"
                     checked={layers.hexGrid}
                     onChange={() => toggle("hexGrid")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
@@ -283,7 +283,7 @@ export function LayerToggle({
 
                 <label
                   title="Sebaran titik banjir historis 2020-2026"
-                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">
                     Heatmap ({historicalCount})
@@ -292,7 +292,7 @@ export function LayerToggle({
                     type="checkbox"
                     checked={layers.heatmap}
                     onChange={() => toggle("heatmap")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
               </div>
@@ -310,7 +310,7 @@ export function LayerToggle({
                     setOpen(false);
                     onFitAll();
                   }}
-                  className="flex min-h-9 items-center justify-center gap-1 rounded-xl bg-[#FAF8F3] px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-white px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
                 >
                   <Scan className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset Peta</span>
@@ -321,7 +321,7 @@ export function LayerToggle({
                     setOpen(false);
                     onOpenInsights();
                   }}
-                  className="flex min-h-9 items-center justify-center gap-1 rounded-xl bg-[#EEF4FB] px-2 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#EEF4FB] px-2 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
                 >
                   <Lightbulb className="h-3.5 w-3.5 text-[#F0A818]" aria-hidden="true" />
                   <span>3 Insight</span>

@@ -168,7 +168,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   }, [allAreas, query]);
 
   return (
-    <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[290px] sm:max-w-[340px]">
+    <div ref={wrapperRef} className="pointer-events-auto relative w-[calc(100vw-84px)] max-w-[300px] sm:w-[340px] sm:max-w-[340px]">
       <h1 className="sr-only">Peta Banjir Medan: Peta 3D/2D &amp; Analitik Banjir Kota Medan</h1>
       <div className="flex h-12 items-center gap-2 rounded-2xl bg-[#FAF8F3] px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/15">
         <span className="md:hidden">
@@ -195,7 +195,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
             setQuery(e.target.value);
             if (!open) setOpen(true);
           }}
-          placeholder="Cari 151 kel. Medan (atau Sumut beta)..."
+          placeholder="Cari 151 kelurahan Medan..."
           className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none sm:text-[13px]"
         />
         {query ? (
@@ -206,7 +206,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
               inputRef.current?.focus();
             }}
             aria-label="Hapus kata kunci pencarian"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -240,7 +240,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                       setOpen(false);
                       setQuery("");
                     }}
-                    className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#EEF4FB]"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#EEF4FB]"
                   >
                     <span className="flex min-w-0 items-center gap-1.5 font-bold text-[#16326E]">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F0A818]" aria-hidden="true" />

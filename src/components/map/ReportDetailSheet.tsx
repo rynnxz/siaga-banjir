@@ -260,7 +260,7 @@ export function ReportDetailSheet({
 
           {item.kind !== "point" ? (
             <details className="mt-1.5 text-[11px] text-[#1E3A8A]">
-              <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full bg-[#EEF4FB] px-2.5 py-0.5 font-bold">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full bg-[#EEF4FB] px-3 py-1 font-bold">
                 Skala 3D ×8 ⓘ
               </summary>
               <p className="mt-1 rounded-lg bg-[#EEF4FB]/70 px-2.5 py-1.5 text-[10.5px] leading-snug text-slate-700">
@@ -322,7 +322,7 @@ export function ReportDetailSheet({
                   </button>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {voteFeedback ? (
                   <span role="status" className="text-[11px] font-semibold text-[#0E4A2E]">
                     {voteFeedback}
@@ -336,10 +336,10 @@ export function ReportDetailSheet({
                   type="button"
                   disabled={voting !== null}
                   onClick={() => handleVote("abuse")}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 underline-offset-2 hover:underline"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-red-700 underline-offset-2 hover:bg-red-50 hover:underline"
                 >
-                  <Flag className="h-3 w-3" aria-hidden="true" />
-                  <span>Laporkan penyalahgunaan</span>
+                  <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Laporkan</span>
                 </button>
               </div>
             </div>

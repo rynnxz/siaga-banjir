@@ -549,7 +549,7 @@ function ReportWizardSheet({
               <button
                 type="button"
                 onClick={handleResetFreshDraft}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-2.5 font-bold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-slate-50"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-white px-3 font-bold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-slate-50"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>Mulai baru</span>
@@ -619,7 +619,7 @@ function ReportWizardSheet({
                 <button
                   type="button"
                   onClick={() => requestBrowserGps(true)}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-2.5 font-bold text-[#16326E] ring-1 ring-amber-400 hover:bg-amber-100"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-white px-3 font-bold text-[#16326E] ring-1 ring-amber-400 hover:bg-amber-100"
                 >
                   <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Coba GPS</span>

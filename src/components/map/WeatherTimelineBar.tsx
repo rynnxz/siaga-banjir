@@ -63,7 +63,7 @@ export function WeatherTimelineBar({
             onClick={() => setPlaying((p) => !p)}
             disabled={slots.length <= 1}
             aria-label={playing ? "Jeda simulasi waktu cuaca" : "Putar simulasi waktu cuaca"}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#16326E] text-white transition hover:bg-[#0E2250] disabled:bg-slate-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#16326E] text-white transition hover:bg-[#0E2250] disabled:bg-slate-300"
           >
             {playing ? (
               <Pause className="h-4 w-4" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function WeatherTimelineBar({
                 setPlaying(false);
                 onOpenFullWeather();
               }}
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#EEF4FB] px-2.5 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#EEF4FB] px-3 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
             >
               3 Hari
             </button>
@@ -116,7 +116,7 @@ export function WeatherTimelineBar({
               onClose();
             }}
             aria-label="Tutup timeline cuaca"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
