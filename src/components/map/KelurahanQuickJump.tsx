@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
+import { MascotLogo } from "@/components/brand/MascotLogo";
 
 export interface KelurahanJumpTarget {
   code: string;
@@ -91,7 +92,10 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        inputRef.current?.blur();
+      }
     };
     const onClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
@@ -120,58 +124,64 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   }, [allAreas, query]);
 
   return (
-    <div ref={wrapperRef} className="pointer-events-auto relative">
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((v) => !v);
-          window.setTimeout(() => inputRef.current?.focus(), 40);
-        }}
-        aria-expanded={open}
-        aria-label="Cari cepat 151 kelurahan Kota Medan"
-        title="Cari cepat 151 kelurahan Kota Medan"
-        className="flex h-11 items-center gap-1.5 rounded-xl bg-white/95 px-2.5 text-xs font-bold text-[#16326E] shadow-[0_6px_18px_rgba(15,40,90,0.2)] ring-1 ring-[#16326E]/10 transition hover:bg-[#EEF4FB] active:scale-95 focus-visible:outline-2 focus-visible:outline-[#F0A818] sm:h-12 sm:px-3.5"
-      >
-        <Search className="h-4 w-4 shrink-0 text-[#16326E]" strokeWidth={2.3} aria-hidden="true" />
-        <span className="hidden sm:inline">Cari Kelurahan...</span>
-      </button>
+    <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[290px] sm:max-w-[330px]">
+      <h1 className="sr-only">Peta Banjir Medan &amp; Sumatera Utara</h1>
+      <div className="flex h-12 items-center gap-2 rounded-2xl bg-white/95 px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
+        <span className="lg:hidden">
+          <MascotLogo size="sm" />
+        </span>
+        <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 lg:block" aria-hidden="true" />
+        <label htmlFor="quick-jump-kel-input" className="sr-only">
+          Cari kelurahan di Kota Medan
+        </label>
+        <input
+          ref={inputRef}
+          id="quick-jump-kel-input"
+          type="text"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setOpen(false);
+              inputRef.current?.blur();
+            }
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            if (!open) setOpen(true);
+          }}
+          placeholder="Cari kelurahan di Medan..."
+          className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none sm:text-[13px]"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+            aria-label="Hapus kata kunci pencarian"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
 
       {open ? (
         <div
-          role="dialog"
-          aria-label="Pencarian cepat kelurahan Medan"
-          className="absolute right-0 mt-2 w-[276px] rounded-2xl bg-white/98 p-3 shadow-[0_14px_34px_rgba(14,34,80,0.32)] ring-1 ring-[#16326E]/15 backdrop-blur-md sm:w-[310px]"
+          role="listbox"
+          aria-label="Daftar kelurahan Medan"
+          className="mt-2 w-full rounded-2xl bg-white/98 p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
         >
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="quick-jump-kel-input" className="sr-only">
-              Ketik nama kelurahan atau kecamatan Medan
-            </label>
-            <input
-              ref={inputRef}
-              id="quick-jump-kel-input"
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ketik kelurahan (mis. Aur, Belawan)..."
-              className="min-h-10 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E]"
-            />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup pencarian kelurahan"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            {query.trim() ? `Hasil (${matches.length} dari 151 kelurahan)` : "5 Titik Rawan Berulang"}
+          <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            {query.trim() ? `Hasil (${matches.length} dari 151 kelurahan)` : "Lokasi Rawan Populer"}
           </p>
 
-          <ul className="mt-1.5 max-h-[220px] space-y-1 overflow-y-auto">
+          <ul className="max-h-[220px] space-y-0.5 overflow-y-auto">
             {matches.length === 0 ? (
-              <li className="rounded-xl bg-[#FAF8F3] px-3 py-2 text-xs text-slate-600">
+              <li className="rounded-xl px-2.5 py-2 text-xs text-slate-600">
                 Kelurahan tidak ditemukan.
               </li>
             ) : (

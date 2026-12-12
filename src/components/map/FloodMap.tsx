@@ -26,8 +26,6 @@ import {
 import type { PublicFloodReport, ReportsFeedResponse } from "@/lib/server/reportsStore";
 import { MapControls } from "@/components/map/MapControls";
 import type { KelurahanJumpTarget } from "@/components/map/KelurahanQuickJump";
-import { PassportCard } from "@/components/map/PassportCard";
-import { TornBanner } from "@/components/map/TornBanner";
 import { BottomCtaBar } from "@/components/map/BottomCtaBar";
 import {
   ReportDetailSheet,
@@ -39,7 +37,6 @@ import {
   type MapLayerVisibility,
 } from "@/components/map/LayerToggle";
 import { ReportWizard } from "@/components/report/ReportWizard";
-import { AttributionFooter } from "@/components/layout/AttributionFooter";
 import {
   WeatherTimelineBar,
   type TimelineForecastSlot,
@@ -49,11 +46,7 @@ import {
   type SelectedH3CellScore,
 } from "@/components/map/ScoreExplanationSheet";
 import type { LiveScoreContext } from "@/lib/server/scoresData";
-import {
-  evaluateBadges,
-  readPassportActivity,
-  recordBadgeActivity,
-} from "@/lib/badges";
+import { recordBadgeActivity } from "@/lib/badges";
 import { clusterMarkersForViewport } from "@/lib/map/markerCluster";
 
 function haversineMeters(lon1: number, lat1: number, lon2: number, lat2: number): number {
@@ -319,17 +312,7 @@ export function FloodMap() {
     modeRef.current = mode;
   }, [mode]);
 
-  const [earnedBadges, setEarnedBadges] = useState<number>(0);
   const [mapZoom, setMapZoom] = useState<number>(CAMERA_3D.zoom);
-
-  useEffect(() => {
-    const { earnedCount } = evaluateBadges(readPassportActivity());
-    if (earnedCount > 0) {
-      queueMicrotask(() => {
-        setEarnedBadges(earnedCount);
-      });
-    }
-  }, []);
 
   const allMarkers: DetailMarkerItem[] = useMemo(() => {
     const liveItems = feed.reports.map((r, i) => mapLiveReportToMarker(r, i + 1));
@@ -702,8 +685,7 @@ export function FloodMap() {
         }
 
         setSheetOpen(false);
-        const { earnedCount } = recordBadgeActivity({ type: "score_inspected" });
-        setEarnedBadges(earnedCount);
+        recordBadgeActivity({ type: "score_inspected" });
         setSelectedH3Cell({
           h3: props.h3,
           kelCode: String(props.kel_code ?? ""),
@@ -1046,11 +1028,10 @@ export function FloodMap() {
       setSheetOpen(true);
       setMode("3d");
 
-      const { earnedCount } = recordBadgeActivity({
+      recordBadgeActivity({
         type: "report_submitted",
         kind: created.kind,
       });
-      setEarnedBadges(earnedCount);
 
       const map = mapRef.current;
       if (map) {
@@ -1075,8 +1056,7 @@ export function FloodMap() {
 
   const handleVoteUpdated = useCallback(
     (reportId: string, patch: { status?: "active" | "receded"; confirms?: number }) => {
-      const { earnedCount } = recordBadgeActivity({ type: "vote_cast" });
-      setEarnedBadges(earnedCount);
+      recordBadgeActivity({ type: "vote_cast" });
       setFeed((prev) => ({
         ...prev,
         reports: prev.reports.map((r) =>
@@ -1149,18 +1129,6 @@ export function FloodMap() {
 
   const activeTimelineSlot = timelineSlots[timelineIdx] ?? null;
 
-  const statusStripText = timelineOpen && activeTimelineSlot
-    ? `Prakiraan ${activeTimelineSlot.dayShort} ${activeTimelineSlot.timeLabel} · ${activeTimelineSlot.weatherDesc} (${activeTimelineSlot.rainMm3h} mm/3j) · Skor indikatif`
-    : layers.hexGrid
-      ? "Skor indikatif, bukan peringatan resmi · Ketuk sel H3 untuk rincian faktor & AUC"
-      : feed.reports.length > 0
-        ? `Skor indikatif · ${feed.reports.length} laporan warga aktif · skala vertikal 3D ×8 dilebihkan${
-            feed.storageMode === "local-preview" ? " (mode lokal)" : ""
-          }`
-        : mode === "3d"
-          ? "Skor indikatif · blok 3D skala vertikal ×8 dilebihkan · Data BMKG, BPBD & OSM"
-          : "Skor indikatif · mode 2D ringkas seluruh titik pantau Medan · Data BMKG & OSM";
-
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#BBD6F0]">
       {/* Isolasi stacking context agar marker peta tidak pernah menutupi kontrol melayang. */}
@@ -1210,43 +1178,24 @@ export function FloodMap() {
       ) : null}
 
       {!wizardOpen ? (
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-2.5 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 md:left-[84px] lg:left-[216px]">
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 md:left-[84px] lg:left-[216px]">
           <MapControls
-            mode={mode}
-            onToggleMode={handleToggleMode}
-            onFitAll={handleFitAll}
-            onLocateUser={handleLocateUser}
             onJumpKelurahan={handleJumpKelurahan}
-            locating={locating}
+            alertBanner={nowcastBanner}
           />
 
-          <div className="flex items-start justify-between gap-2">
-            <div className="pointer-events-auto">
-              <PassportCard
-                earnedCount={earnedBadges}
-                totalCount={6}
-                onOpenInsights={() => setInsightsOpen(true)}
-              />
-            </div>
-            <div className="pointer-events-auto flex flex-col items-end gap-2">
-              <TornBanner
-                headline={nowcastBanner.headline}
-                subline={nowcastBanner.subline}
-                href={nowcastBanner.href}
-                isAlert={nowcastBanner.isAlert}
-              />
-              <LayerToggle
-                layers={layers}
-                onChange={handleLayersChange}
-                liveReportCount={feed.reports.length}
-                historicalCount={feed.heatmapPoints.features.length}
-              />
-              {/* Atribusi wajib (mobile): terselip rapi di pojok kanan atas bawah Layer agar tidak terpotong bottom-nav */}
-              <div className="md:hidden">
-                <AttributionFooter compact />
-              </div>
-            </div>
-          </div>
+          <LayerToggle
+            mode={mode}
+            layers={layers}
+            onChange={handleLayersChange}
+            onToggleMode={handleToggleMode}
+            onLocateUser={handleLocateUser}
+            onFitAll={handleFitAll}
+            onOpenInsights={() => setInsightsOpen(true)}
+            locating={locating}
+            liveReportCount={feed.reports.length}
+            historicalCount={feed.heatmapPoints.features.length}
+          />
         </div>
       ) : null}
 
@@ -1284,7 +1233,7 @@ export function FloodMap() {
 
       {!wizardOpen ? (
         <div
-          className={`pointer-events-none fixed inset-x-0 bottom-[78px] z-20 flex flex-col items-center gap-2 px-2.5 md:bottom-5 md:left-[84px] lg:left-[216px] ${
+          className={`pointer-events-none fixed inset-x-0 bottom-[76px] z-20 flex flex-col items-center gap-2 px-3 md:bottom-4 md:left-[84px] lg:left-[216px] ${
             (sheetOpen && selectedItem) || selectedH3Cell
               ? "hidden md:flex md:pr-[380px]"
               : "flex"
@@ -1308,20 +1257,12 @@ export function FloodMap() {
             }
             onToggleLayer={handleToggleLayerQuick}
             onToggleTimeline={() => setTimelineOpen((v) => !v)}
-            statusText={statusStripText}
             onOpenReport={() => {
               setSheetOpen(false);
               setTimelineOpen(false);
               setWizardOpen(true);
             }}
           />
-        </div>
-      ) : null}
-
-      {/* Atribusi wajib (tablet & desktop): terselip halus di pojok kanan bawah peta */}
-      {!wizardOpen && !selectedH3Cell && !(sheetOpen && selectedItem) ? (
-        <div className="pointer-events-auto fixed bottom-1.5 right-3 z-10 hidden md:block">
-          <AttributionFooter compact />
         </div>
       ) : null}
 
