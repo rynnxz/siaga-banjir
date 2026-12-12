@@ -1,0 +1,57 @@
+{
+  "version": "v1.0",
+  "generated_at": "2026-12-11T18:41:41.047554+00:00",
+  "h3_resolution": 9,
+  "total_cells": 2269,
+  "positive_cells": 640,
+  "negative_cells": 1629,
+  "positive_cells_2025_2026": 462,
+  "roc_auc_static_hypothesis": 0.5414,
+  "roc_auc_static_cv_mean": 0.6091,
+  "roc_auc_static_cv_std": 0.0393,
+  "roc_auc_temporal_2025_2026": 0.7295,
+  "hypothesis_static_weights_normalized": {
+    "rendah_relatif": 0.4286,
+    "dekat_sungai": 0.2857,
+    "padat_bangunan": 0.1429,
+    "datar": 0.1429
+  },
+  "learned_static_weights": {
+    "rendah_relatif": 0.0454,
+    "dekat_sungai": 0.8637,
+    "padat_bangunan": 0.0454,
+    "datar": 0.0454
+  },
+  "raw_logistic_coefficients": {
+    "rendah_relatif": -0.0808,
+    "dekat_sungai": 0.3802,
+    "padat_bangunan": -0.0205,
+    "datar": -0.085
+  },
+  "score_summary": {
+    "min": 6.7,
+    "median": 43.6,
+    "mean": 45.2,
+    "p90": 62.6,
+    "max": 93.9
+  },
+  "sanity_check": {
+    "high_risk_corridor_kecamatan": [
+      "Medan Maimun",
+      "Medan Belawan",
+      "Medan Johor",
+      "Medan Sunggal"
+    ],
+    "high_risk_corridor_mean_score": 50.4,
+    "other_kecamatan_mean_score": 43.8,
+    "top_5_kecamatan_mean": {
+      "Medan Maimun": 78.9,
+      "Medan Baru": 62.5,
+      "Medan Kota": 58.5,
+      "Medan Sunggal": 57.0,
+      "Medan Polonia": 56.1
+    },
+    "inarisk_note": "Endpoint InaRISK ArcGIS port 6443 timeout saat audit sehingga pembandingan memakai rekap resmi koridor DAS Deli/Babura/Belawan BPBD Kota Medan."
+  },
+  "disclaimer": "Skor indikatif berbasis open data, bukan peringatan resmi pemerintah."
+}

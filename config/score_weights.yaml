@@ -1,0 +1,35 @@
+version: v1.0
+h3_resolution: 9
+history_decay_years: 5.0
+live_multiplier: 0.8
+hypothesis_weights:
+  static_raw:
+    rendah_relatif: 0.3
+    dekat_sungai: 0.2
+    padat_bangunan: 0.1
+    datar: 0.1
+  history_raw: 0.3
+  base_static_weight: 0.6
+  base_history_weight: 0.4
+feature_normalization:
+  hand_max_m: 18.0
+  river_decay_m: 750.0
+  slope_flat_max_pct: 6.0
+  urban_ref_density: 4.0
+calibration:
+  status: calibrated
+  generated_at: '2026-12-11T18:41:41.047554+00:00'
+  method: LogisticRegression (5-fold StratifiedKFold, StandardScaler, class_weight=balanced)
+  roc_auc_static_hypothesis: 0.5414
+  roc_auc_cv_mean: 0.6091
+  roc_auc_cv_std: 0.0393
+  roc_auc_temporal_2025_2026: 0.7295
+  positive_cells: 640
+  negative_cells: 1629
+  learned_weights:
+    rendah_relatif: 0.0454
+    dekat_sungai: 0.8637
+    padat_bangunan: 0.0454
+    datar: 0.0454
+  inarisk_sanity_note: Endpoint InaRISK ArcGIS port 6443 timeout saat audit sehingga
+    pembandingan memakai rekap resmi koridor DAS Deli/Babura/Belawan BPBD Kota Medan.

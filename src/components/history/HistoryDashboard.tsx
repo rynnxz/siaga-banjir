@@ -1,0 +1,398 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Download, Info, Lightbulb, RotateCcw } from "lucide-react";
+import type { HistoryAnalytics, HistoryFilters } from "@/lib/server/historyData";
+import { buildHistoryCsv } from "@/lib/exportCsv";
+import { recordBadgeActivity } from "@/lib/badges";
+import { HistoryCharts } from "@/components/history/HistoryCharts";
+import { ChoroplethMap } from "@/components/history/ChoroplethMap";
+import { SourceChip } from "@/components/layout/SourceChip";
+import { AttributionFooter } from "@/components/layout/AttributionFooter";
+
+interface HistoryDashboardProps {
+  initialData: HistoryAnalytics;
+}
+
+export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
+  const [data, setData] = useState<HistoryAnalytics>(initialData);
+  const [filters, setFilters] = useState<Required<HistoryFilters>>(initialData.filtersApplied);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    recordBadgeActivity({ type: "history_explored" });
+  }, []);
+
+  const availableKelurahan = useMemo(() => {
+    if (filters.kecamatan === "all") return data.filterOptions.kelurahan;
+    return data.filterOptions.kelurahan.filter((k) => k.parentCode === filters.kecamatan);
+  }, [data.filterOptions.kelurahan, filters.kecamatan]);
+
+  async function applyFilters(next: Required<HistoryFilters>) {
+    setFilters(next);
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const qs = new URLSearchParams(next).toString();
+      const resp = await fetch(`/api/history?${qs}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error("Gagal menyaring data riwayat.");
+      const json = (await resp.json()) as HistoryAnalytics;
+      setData(json);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Gagal memuat data.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleExportCsv() {
+    const csv = buildHistoryCsv(data.timeline);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `riwayat-banjir-medan-${filters.year}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const hasCustomFilter =
+    filters.year !== "all" ||
+    filters.kecamatan !== "all" ||
+    filters.kelurahan !== "all" ||
+    filters.cause !== "all" ||
+    filters.source !== "all";
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 md:pb-10 sm:px-6">
+      {/* Header halaman editorial */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#16326E]/15 pb-4">
+        <div>
+          <h1 className="font-editorial text-2xl font-bold text-[#16326E] sm:text-3xl">
+            Riwayat Banjir Kota Medan &amp; Sumut
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-700">
+            Analisis spasial dan temporal kejadian banjir terverifikasi (2020 sampai 2026) pada 21 kecamatan dan 151 kelurahan Kota Medan.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={data.timeline.length === 0}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0E4A2E] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0b3c25] disabled:bg-slate-300 disabled:text-slate-600"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Ekspor CSV ({data.timeline.length} baris)</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Filter interaktif */}
+      <section
+        aria-label="Filter riwayat banjir"
+        className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs"
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label htmlFor="f-year" className="block text-[11px] font-bold text-[#16326E] uppercase">
+              Tahun
+            </label>
+            <select
+              id="f-year"
+              value={filters.year}
+              onChange={(e) => applyFilters({ ...filters, year: e.target.value })}
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+            >
+              <option value="all">Semua tahun (2020–2026)</option>
+              {data.filterOptions.years.map((y) => (
+                <option key={y} value={String(y)}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="f-kec" className="block text-[11px] font-bold text-[#16326E] uppercase">
+              Kecamatan
+            </label>
+            <select
+              id="f-kec"
+              value={filters.kecamatan}
+              onChange={(e) =>
+                applyFilters({ ...filters, kecamatan: e.target.value, kelurahan: "all" })
+              }
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+            >
+              <option value="all">Semua 21 kecamatan</option>
+              {data.filterOptions.kecamatan.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="f-kel" className="block text-[11px] font-bold text-[#16326E] uppercase">
+              Kelurahan
+            </label>
+            <select
+              id="f-kel"
+              value={filters.kelurahan}
+              onChange={(e) => applyFilters({ ...filters, kelurahan: e.target.value })}
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+            >
+              <option value="all">Semua kelurahan ({availableKelurahan.length})</option>
+              {availableKelurahan.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="f-cause" className="block text-[11px] font-bold text-[#16326E] uppercase">
+              Jenis Penyebab
+            </label>
+            <select
+              id="f-cause"
+              value={filters.cause}
+              onChange={(e) => applyFilters({ ...filters, cause: e.target.value })}
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+            >
+              <option value="all">Semua penyebab</option>
+              {data.filterOptions.causes.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="f-source" className="block text-[11px] font-bold text-[#16326E] uppercase">
+              Sumber
+            </label>
+            <select
+              id="f-source"
+              value={filters.source}
+              onChange={(e) => applyFilters({ ...filters, source: e.target.value })}
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+            >
+              <option value="all">Semua sumber</option>
+              {data.filterOptions.sources.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span role="status" className="text-slate-600">
+            {loading
+              ? "Memperbarui grafik dan peta koroplet..."
+              : `Menampilkan ${data.kpis.totalIncidents} kejadian unik tercatat.`}
+          </span>
+          {hasCustomFilter ? (
+            <button
+              type="button"
+              onClick={() =>
+                applyFilters({
+                  year: "all",
+                  kecamatan: "all",
+                  kelurahan: "all",
+                  cause: "all",
+                  source: "all",
+                })
+              }
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-3 font-bold text-[#16326E] hover:bg-[#dcebfa]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filter</span>
+            </button>
+          ) : null}
+        </div>
+      </section>
+
+      {errorMsg ? (
+        <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800">
+          {errorMsg}
+        </div>
+      ) : null}
+
+      {/* 4 Kartu KPI */}
+      <section aria-label="Ringkasan angka utama" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl bg-[#16326E] p-4 text-white shadow-xs">
+          <p className="text-[11px] font-semibold text-blue-200 uppercase">Total Kejadian Tercatat</p>
+          <p className="tabular-nums mt-1 text-3xl font-black">{data.kpis.totalIncidents}</p>
+          <p className="mt-1 text-[11px] text-blue-100">Kombinasi unik kelurahan &amp; tanggal</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold text-slate-600 uppercase">Rumah / Jiwa Terdampak</p>
+          <p className="tabular-nums mt-1 text-2xl font-black text-[#16326E]">
+            {data.kpis.totalHouses.toLocaleString("id-ID")}
+          </p>
+          <p className="tabular-nums mt-1 text-[11px] font-medium text-slate-600">
+            rumah · {data.kpis.totalPeople.toLocaleString("id-ID")} jiwa tercatat
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold text-slate-600 uppercase">Kecamatan Terbanyak</p>
+          <p className="mt-1 truncate text-xl font-black text-[#0E4A2E]">
+            {data.kpis.topKecamatanName}
+          </p>
+          <p className="tabular-nums mt-1 text-[11px] font-medium text-slate-600">
+            {data.kpis.topKecamatanCount} kejadian tercatat
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#F0A818]/40 bg-[#FFF8E6] p-4 shadow-xs">
+          <p className="text-[11px] font-bold text-slate-700 uppercase">Bulan Puncak</p>
+          <p className="mt-1 text-2xl font-black text-[#16326E]">
+            {data.kpis.peakMonthLabel}
+          </p>
+          <p className="tabular-nums mt-1 text-[11px] font-semibold text-[#0E4A2E]">
+            {data.kpis.peakMonthCount} kejadian tercatat
+          </p>
+        </div>
+      </section>
+
+      {/* Kotak Definisi Wajib */}
+      <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#0E4A2E]/20 bg-[#F6EFE0] p-3.5 text-xs text-slate-800">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0E4A2E]" aria-hidden="true" />
+        <p className="leading-relaxed">
+          <strong>Definisi resmi halaman ini:</strong> 1 kejadian banjir = kombinasi unik (kelurahan, tanggal). Laporan warga pada kelurahan dan hari yang sama digabung menjadi 1 kejadian. Seluruh angka merepresentasikan <strong>kejadian tercatat</strong> dari sumber terbuka dan BPBD/BNPB, bukan jumlah kejadian sebenarnya karena data historis tidak lengkap.
+        </p>
+      </div>
+
+      {/* 4 Grafik ECharts */}
+      <div className="mt-5">
+        <HistoryCharts data={data} />
+      </div>
+
+      {/* Peta Koroplet + Panel Insight & Rekomendasi */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <ChoroplethMap
+            kecCounts={data.choroplethKec}
+            kelCounts={data.choroplethKel}
+          />
+        </div>
+
+        <section
+          aria-label="Insight dan rekomendasi berbasis data"
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-[#16326E]/12 bg-white p-5 shadow-xs lg:col-span-6"
+        >
+          <div className="space-y-3">
+            <h2 className="font-editorial flex items-center gap-2 text-lg font-bold text-[#16326E]">
+              <Lightbulb className="h-5 w-5 text-[#F0A818]" aria-hidden="true" />
+              <span>3 Insight Utama Berbasis Data</span>
+            </h2>
+            {data.insights.map((ins, i) => (
+              <div key={ins.title} className="rounded-xl bg-[#EEF4FB]/70 p-3">
+                <p className="text-xs font-extrabold text-[#16326E]">
+                  {i + 1}. {ins.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">{ins.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2.5 border-t border-slate-200 pt-3">
+            <h3 className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-[#0E4A2E] uppercase">
+              <CheckCircle2 className="h-4 w-4 text-[#0E4A2E]" aria-hidden="true" />
+              <span>2 Rekomendasi Aksi</span>
+            </h3>
+            {data.recommendations.map((rec, i) => (
+              <div key={rec.title} className="rounded-xl bg-[#F6EFE0]/80 p-3">
+                <p className="text-xs font-bold text-[#0E4A2E]">
+                  {i + 1}. {rec.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">{rec.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Daftar Linimasa Kejadian */}
+      <section aria-label="Daftar linimasa kejadian" className="mt-5 rounded-2xl border border-[#16326E]/12 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+              Linimasa Kejadian Tercatat
+            </h2>
+            <p className="text-xs text-slate-600">
+              Setiap catatan hanya menyimpan fakta terstruktur dan tautan ke sumber asli (tanpa menyalin isi artikel berita).
+            </p>
+          </div>
+        </div>
+
+        {data.timeline.length === 0 ? (
+          <div className="mt-4 rounded-xl bg-[#FAF8F3] p-6 text-center text-xs text-slate-700">
+            <p className="font-bold text-[#16326E]">Tidak ada kejadian untuk kombinasi filter ini.</p>
+            <p className="mt-1">Ubah pilihan tahun, kecamatan, atau klik tombol Reset filter di atas.</p>
+          </div>
+        ) : (
+          <div className="mt-4 divide-y divide-slate-200">
+            {data.timeline.slice(0, 30).map((ev) => (
+              <article key={ev.id} className="py-3.5 first:pt-1">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <time className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[11px] font-bold text-white">
+                        {ev.eventDate}
+                      </time>
+                      <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[11px] font-bold text-[#16326E] capitalize">
+                        {ev.cause}
+                      </span>
+                      {ev.housesAffected ? (
+                        <span className="tabular-nums text-[11px] font-bold text-[#0E4A2E]">
+                          {ev.housesAffected.toLocaleString("id-ID")} rumah
+                        </span>
+                      ) : null}
+                      {ev.peopleAffected ? (
+                        <span className="tabular-nums text-[11px] font-semibold text-slate-700">
+                          {ev.peopleAffected.toLocaleString("id-ID")} jiwa
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="mt-1.5 text-sm font-bold text-slate-900">
+                      {ev.locationLabel}
+                    </h3>
+                    <p className="text-xs text-slate-600">
+                      {ev.kelurahanName ? `Kel. ${ev.kelurahanName}, ` : ""}
+                      {ev.kecamatanName}
+                    </p>
+                  </div>
+                  <SourceChip
+                    sourceName={ev.sourceName}
+                    dateLabel={ev.eventDate}
+                    confidence={ev.confidence}
+                    sourceUrl={ev.sourceUrl}
+                  />
+                </div>
+                {ev.notes ? (
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{ev.notes}</p>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <footer className="mt-6 flex justify-end">
+        <AttributionFooter />
+      </footer>
+    </main>
+  );
+}

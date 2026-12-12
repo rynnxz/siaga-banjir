@@ -1,0 +1,729 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DEPTH_CLASSES } from "@/lib/map/style";
+import {
+  bufferLineToCorridorPolygon,
+  buildHexBinGeoJson,
+  computeGeometryMetrics,
+  type ReportGeometry,
+  type ReportKind,
+} from "@/lib/map/geometryPreview";
+import { hasExifMetadataBytes, isLikelyDuplicateHash } from "@/lib/photo";
+import type { SubmitReportPayload, VoteReportPayload } from "@/lib/validators/report";
+
+export interface PublicFloodReport {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  kind: ReportKind;
+  geometry: ReportGeometry;
+  floodPolygon: GeoJSON.Polygon | GeoJSON.MultiPolygon | null;
+  centroid: [number, number];
+  lengthM: number | null;
+  areaM2: number | null;
+  affectedBuildingsEst: number | null;
+  depthClass: 1 | 2 | 3 | 4;
+  depthM: number;
+  kelurahanCode: string | null;
+  locationLabel: string;
+  note: string | null;
+  status: "pending" | "active" | "receded" | "expired" | "rejected";
+  confirms: number;
+  denies: number;
+  abuseFlags: number;
+  photoGeoOk: boolean | null;
+  thumbUrls: string[];
+  isLocalPreview: boolean;
+}
+
+export interface ReportsFeedResponse {
+  storageMode: "supabase" | "local-preview";
+  reports: PublicFloodReport[];
+  unionedFloods: GeoJSON.FeatureCollection;
+  heatmapPoints: GeoJSON.FeatureCollection;
+  hexGrid: GeoJSON.FeatureCollection;
+}
+
+interface StoredLocalReport extends PublicFloodReport {
+  deviceHash: string;
+  phashes: string[];
+  votes: Set<string>;
+}
+
+// Penyimpanan sementara di memori Node saat tabel Supabase belum dimigrasi (PGRST205).
+const globalForStore = globalThis as unknown as {
+  __medanLocalReports?: StoredLocalReport[];
+  __medanRateLimit?: Map<string, number[]>;
+};
+
+const localReports: StoredLocalReport[] = (globalForStore.__medanLocalReports ??= []);
+const localRateLimit: Map<string, number[]> = (globalForStore.__medanRateLimit ??= new Map());
+
+function hashDevice(clientDeviceId: string): string {
+  const salt =
+    process.env.DEVICE_HASH_SALT ||
+    process.env.SUPABASE_SECRET_KEY?.slice(0, 24) ||
+    "medan-banjir-anon-salt";
+  return crypto.createHmac("sha256", salt).update(clientDeviceId).digest("hex");
+}
+
+function decodeBase64DataUrl(dataUrl: string): { mime: string; bytes: Uint8Array } | null {
+  const match = dataUrl.match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+  if (!match) return null;
+  const buf = Buffer.from(match[2], "base64");
+  return { mime: match[1], bytes: new Uint8Array(buf) };
+}
+
+function geometryToEwkt(geom: ReportGeometry): string {
+  if (geom.type === "Point") {
+    return `SRID=4326;POINT(${geom.coordinates[0]} ${geom.coordinates[1]})`;
+  }
+  if (geom.type === "LineString") {
+    const pts = geom.coordinates.map((c) => `${c[0]} ${c[1]}`).join(", ");
+    return `SRID=4326;LINESTRING(${pts})`;
+  }
+  const rings = geom.coordinates
+    .map((ring) => "(" + ring.map((c) => `${c[0]} ${c[1]}`).join(", ") + ")")
+    .join(", ");
+  return `SRID=4326;POLYGON(${rings})`;
+}
+
+function getSupabaseServerClient(): SupabaseClient | null {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+interface HistoricalPoint {
+  lon: number;
+  lat: number;
+  weight: number;
+  label: string;
+}
+
+let cachedHistoricalPoints: HistoricalPoint[] | null = null;
+
+/**
+ * Memuat titik kejadian banjir historis terverifikasi dari data/flood_events_geocoded.csv
+ * untuk layer heatmap & hex grid (gabungan riwayat + laporan warga).
+ */
+export function loadHistoricalFloodPoints(): HistoricalPoint[] {
+  if (cachedHistoricalPoints) return cachedHistoricalPoints;
+  const csvPath = path.join(process.cwd(), "data", "flood_events_geocoded.csv");
+  if (!fs.existsSync(csvPath)) {
+    cachedHistoricalPoints = [];
+    return [];
+  }
+
+  const lines = fs.readFileSync(csvPath, "utf-8").split(/\r?\n/).filter(Boolean);
+  if (lines.length <= 1) return [];
+  const header = lines[0].split(",");
+  const lonIdx = header.indexOf("lon");
+  const latIdx = header.indexOf("lat");
+  const confIdx = header.indexOf("confidence");
+  const labelIdx = header.indexOf("location_label");
+
+  const pts: HistoricalPoint[] = [];
+  for (let i = 1; i < lines.length; i++) {
+    // Parse CSV baris sederhana dengan dukungan kutip ganda
+    const cols: string[] = [];
+    let cur = "";
+    let inQuotes = false;
+    for (const ch of lines[i]) {
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        cols.push(cur);
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur);
+
+    const lon = Number(cols[lonIdx]);
+    const lat = Number(cols[latIdx]);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    const conf = Number(cols[confIdx]) || 2;
+    pts.push({
+      lon,
+      lat,
+      weight: conf / 3,
+      label: cols[labelIdx] || "Kejadian historis Medan",
+    });
+  }
+
+  cachedHistoricalPoints = pts;
+  return pts;
+}
+
+export async function verifyTurnstileToken(token: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    const data = (await resp.json()) as { success?: boolean };
+    return Boolean(data.success);
+  } catch {
+    return false;
+  }
+}
+
+export function expireLocalReports(nowMs = Date.now()): number {
+  let expired = 0;
+  for (const r of localReports) {
+    if ((r.status === "active" || r.status === "pending") && Date.parse(r.expiresAt) <= nowMs) {
+      r.status = "expired";
+      expired += 1;
+    }
+  }
+  return expired;
+}
+
+function buildHeatmapAndHex(reports: PublicFloodReport[]): {
+  heatmapPoints: GeoJSON.FeatureCollection;
+  hexGrid: GeoJSON.FeatureCollection;
+} {
+  const hist = loadHistoricalFloodPoints();
+  const combined: { lon: number; lat: number; weight: number }[] = hist.map((h) => ({
+    lon: h.lon,
+    lat: h.lat,
+    weight: h.weight,
+  }));
+
+  for (const r of reports) {
+    if (r.status === "active" || r.status === "receded") {
+      combined.push({
+        lon: r.centroid[0],
+        lat: r.centroid[1],
+        weight: r.status === "active" ? 1.2 : 0.7,
+      });
+    }
+  }
+
+  const heatmapPoints: GeoJSON.FeatureCollection = {
+    type: "FeatureCollection",
+    features: combined.map((p, idx) => ({
+      type: "Feature",
+      properties: { id: idx, weight: p.weight },
+      geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+    })),
+  };
+
+  const hexGrid = buildHexBinGeoJson(combined, 340);
+  return { heatmapPoints, hexGrid };
+}
+
+function buildLocalUnionedFloods(reports: PublicFloodReport[]): GeoJSON.FeatureCollection {
+  const active = reports.filter(
+    (r) => (r.status === "active" || r.status === "receded") && r.floodPolygon
+  );
+
+  // Kelompokkan per kelas kedalaman dan susun MultiPolygon agar lapisan 3D rapi tanpa tumpang tindih warna.
+  const byDepth = new Map<number, { depthM: number; count: number; totalArea: number; polys: GeoJSON.Position[][][] }>();
+  for (const r of active) {
+    if (!r.floodPolygon) continue;
+    const entry = byDepth.get(r.depthClass) ?? {
+      depthM: r.depthM,
+      count: 0,
+      totalArea: 0,
+      polys: [],
+    };
+    entry.count += 1;
+    entry.totalArea += r.areaM2 ?? 0;
+    if (r.floodPolygon.type === "Polygon") {
+      entry.polys.push(r.floodPolygon.coordinates);
+    } else {
+      entry.polys.push(...r.floodPolygon.coordinates);
+    }
+    byDepth.set(r.depthClass, entry);
+  }
+
+  const features: GeoJSON.Feature[] = [];
+  for (const [depthClass, val] of byDepth.entries()) {
+    features.push({
+      type: "Feature",
+      properties: {
+        depth_class: depthClass,
+        depth_m: val.depthM,
+        report_count: val.count,
+        total_area_m2: Math.round(val.totalArea),
+        label:
+          val.count > 1
+            ? `Gabungan ${val.count} laporan (±${Math.round(val.totalArea).toLocaleString("id-ID")} m²)`
+            : undefined,
+      },
+      geometry: {
+        type: "MultiPolygon",
+        coordinates: val.polys,
+      },
+    });
+  }
+
+  return { type: "FeatureCollection", features };
+}
+
+export async function getReportsFeed(): Promise<ReportsFeedResponse> {
+  expireLocalReports();
+  const supabase = getSupabaseServerClient();
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("flood_reports")
+      .select(
+        "id, created_at, expires_at, kind, geom, flood_geom, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, photo_geo_ok, report_photos(thumb_path)"
+      )
+      .in("status", ["active", "receded"])
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    if (!error && Array.isArray(data)) {
+      const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+      const reports: PublicFloodReport[] = data.map((row) => {
+        const geom = row.geom as ReportGeometry;
+        const metrics = computeGeometryMetrics(geom);
+        const photosArr = Array.isArray(row.report_photos) ? row.report_photos : [];
+        const thumbUrls = photosArr
+          .map((p: { thumb_path?: string }) =>
+            p.thumb_path
+              ? `${supabaseUrl}/storage/v1/object/public/report-photos-public/${p.thumb_path}`
+              : ""
+          )
+          .filter(Boolean);
+
+        return {
+          id: String(row.id),
+          createdAt: String(row.created_at),
+          expiresAt: String(row.expires_at),
+          kind: row.kind as ReportKind,
+          geometry: geom,
+          floodPolygon: (row.flood_geom as GeoJSON.MultiPolygon | null) ?? null,
+          centroid: metrics.centroid,
+          lengthM: row.length_m ? Number(row.length_m) : metrics.lengthM,
+          areaM2: row.area_m2 ? Number(row.area_m2) : metrics.areaM2,
+          affectedBuildingsEst: metrics.affectedBuildingsEst,
+          depthClass: row.depth_class as 1 | 2 | 3 | 4,
+          depthM: Number(row.depth_m),
+          kelurahanCode: row.kelurahan_code ? String(row.kelurahan_code) : null,
+          locationLabel: String(row.location_label || "Laporan Warga Medan"),
+          note: row.note ? String(row.note) : null,
+          status: row.status as PublicFloodReport["status"],
+          confirms: Number(row.confirms ?? 0),
+          denies: Number(row.denies ?? 0),
+          abuseFlags: 0,
+          photoGeoOk: row.photo_geo_ok ?? null,
+          thumbUrls,
+          isLocalPreview: false,
+        };
+      });
+
+      const { data: unionRows } = await supabase.rpc("get_unioned_active_floods");
+      const unionedFloods: GeoJSON.FeatureCollection = Array.isArray(unionRows)
+        ? {
+            type: "FeatureCollection",
+            features: unionRows
+              .filter((u: { geojson?: GeoJSON.Geometry }) => Boolean(u.geojson))
+              .map((u: { depth_class: number; depth_m: number; report_count: number; total_area_m2: number; geojson: GeoJSON.Geometry }) => ({
+                type: "Feature",
+                properties: {
+                  depth_class: u.depth_class,
+                  depth_m: Number(u.depth_m),
+                  report_count: u.report_count,
+                  total_area_m2: Number(u.total_area_m2),
+                },
+                geometry: u.geojson,
+              })),
+          }
+        : buildLocalUnionedFloods(reports);
+
+      const { heatmapPoints, hexGrid } = buildHeatmapAndHex(reports);
+      return {
+        storageMode: "supabase",
+        reports,
+        unionedFloods,
+        heatmapPoints,
+        hexGrid,
+      };
+    }
+  }
+
+  const activeLocal = localReports.filter(
+    (r) => r.status === "active" || r.status === "receded"
+  );
+  const { heatmapPoints, hexGrid } = buildHeatmapAndHex(activeLocal);
+  return {
+    storageMode: "local-preview",
+    reports: activeLocal.map((r) => ({
+      id: r.id,
+      createdAt: r.createdAt,
+      expiresAt: r.expiresAt,
+      kind: r.kind,
+      geometry: r.geometry,
+      floodPolygon: r.floodPolygon,
+      centroid: r.centroid,
+      lengthM: r.lengthM,
+      areaM2: r.areaM2,
+      affectedBuildingsEst: r.affectedBuildingsEst,
+      depthClass: r.depthClass,
+      depthM: r.depthM,
+      kelurahanCode: r.kelurahanCode,
+      locationLabel: r.locationLabel,
+      note: r.note,
+      status: r.status,
+      confirms: r.confirms,
+      denies: r.denies,
+      abuseFlags: r.abuseFlags,
+      photoGeoOk: r.photoGeoOk,
+      thumbUrls: r.thumbUrls,
+      isLocalPreview: true,
+    })),
+    unionedFloods: buildLocalUnionedFloods(activeLocal),
+    heatmapPoints,
+    hexGrid,
+  };
+}
+
+export async function createFloodReport(
+  payload: SubmitReportPayload
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  if (!(await verifyTurnstileToken(payload.turnstileToken))) {
+    return { status: 403, body: { error: "Verifikasi anti-bot Turnstile gagal." } };
+  }
+
+  const deviceHash = hashDevice(payload.clientDeviceId);
+  const decodedPhotos: { orig: Uint8Array; thumb: Uint8Array; mime: string; phash: string; photoGeoOk: boolean | null; thumbDataUrl: string }[] = [];
+
+  for (const ph of payload.photos) {
+    const orig = decodeBase64DataUrl(ph.originalDataUrl);
+    const thumb = decodeBase64DataUrl(ph.thumbDataUrl);
+    if (!orig || !thumb) {
+      return { status: 400, body: { error: "Format biner foto tidak valid." } };
+    }
+    if (orig.bytes.byteLength > 524_288) {
+      return { status: 400, body: { error: "Ukuran foto melebihi batas 500 KB." } };
+    }
+    if (hasExifMetadataBytes(orig.bytes) || hasExifMetadataBytes(thumb.bytes)) {
+      return {
+        status: 400,
+        body: { error: "Foto ditolak karena masih mengandung metadata EXIF." },
+      };
+    }
+    decodedPhotos.push({
+      orig: orig.bytes,
+      thumb: thumb.bytes,
+      mime: orig.mime,
+      phash: ph.phash,
+      photoGeoOk: ph.photoGeoOk ?? null,
+      thumbDataUrl: ph.thumbDataUrl,
+    });
+  }
+
+  const anyGeoOk = decodedPhotos.some((p) => p.photoGeoOk === true)
+    ? true
+    : decodedPhotos.every((p) => p.photoGeoOk === false)
+      ? false
+      : null;
+
+  const supabase = getSupabaseServerClient();
+  if (supabase) {
+    // Jangan gunakan head: true agar PGRST205 (tabel belum dimigrasi) selalu mengembalikan probeErr.
+    const { error: schemaErr } = await supabase
+      .from("flood_reports")
+      .select("id")
+      .limit(1);
+
+    if (!schemaErr) {
+      const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
+      const { count: recentCount } = await supabase
+        .from("flood_reports")
+        .select("id", { count: "exact", head: true })
+        .eq("device_hash", deviceHash)
+        .gte("created_at", oneHourAgo);
+
+      if ((recentCount ?? 0) >= 5) {
+        return {
+          status: 429,
+          body: { error: "Batas pengiriman tercapai (maksimal 5 laporan per jam)." },
+        };
+      }
+
+      const sixHoursAgo = new Date(Date.now() - 6 * 3600_000).toISOString();
+      const { data: recentPhotos } = await supabase
+        .from("report_photos")
+        .select("phash")
+        .gte("created_at", sixHoursAgo)
+        .not("phash", "is", null)
+        .limit(300);
+
+      const hashes = (recentPhotos ?? []).map((p) => String(p.phash));
+      for (const dp of decodedPhotos) {
+        if (hashes.some((h) => isLikelyDuplicateHash(h, dp.phash))) {
+          return {
+            status: 409,
+            body: { error: "Foto terdeteksi duplikat dengan laporan terbaru." },
+          };
+        }
+      }
+
+      const initialStatus = anyGeoOk === false ? "pending" : "active";
+      const { data: inserted, error: insErr } = await supabase
+        .from("flood_reports")
+        .insert({
+          kind: payload.kind,
+          geom: geometryToEwkt(payload.geometry),
+          depth_class: payload.depthClass,
+          location_label: payload.locationLabel,
+          note: payload.note || null,
+          status: initialStatus,
+          photo_geo_ok: anyGeoOk,
+          device_hash: deviceHash,
+        })
+        .select("id, created_at, expires_at, kind, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, photo_geo_ok")
+        .single();
+
+      if (insErr || !inserted) {
+        return { status: 500, body: { error: insErr?.message ?? "Gagal menyimpan ke Supabase." } };
+      }
+
+      const photoRows = [];
+      for (let i = 0; i < decodedPhotos.length; i++) {
+        const dp = decodedPhotos[i];
+        const ext = dp.mime === "image/webp" ? "webp" : dp.mime === "image/png" ? "png" : "jpg";
+        const origPath = `originals/${inserted.id}/${i}.${ext}`;
+        const thumbPath = `thumbs/${inserted.id}/${i}.${ext}`;
+
+        const [u1, u2] = await Promise.all([
+          supabase.storage.from("report-photos").upload(origPath, dp.orig, { contentType: dp.mime }),
+          supabase.storage.from("report-photos-public").upload(thumbPath, dp.thumb, { contentType: dp.mime }),
+        ]);
+        if (u1.error || u2.error) {
+          await supabase.from("flood_reports").delete().eq("id", inserted.id);
+          return { status: 500, body: { error: "Gagal mengunggah foto ke Supabase Storage." } };
+        }
+        photoRows.push({
+          report_id: inserted.id,
+          storage_path: origPath,
+          thumb_path: thumbPath,
+          phash: dp.phash,
+        });
+      }
+
+      await supabase.from("report_photos").insert(photoRows);
+      await supabase.rpc("refresh_flood_incidents");
+
+      return {
+        status: 201,
+        body: { storageMode: "supabase", report: inserted },
+      };
+    }
+  }
+
+  // Fallback lokal sementara saat tabel Supabase belum dimigrasi (PGRST205).
+  const now = Date.now();
+  const timestamps = (localRateLimit.get(deviceHash) ?? []).filter((ts) => now - ts < 3600_000);
+  if (timestamps.length >= 5) {
+    return {
+      status: 429,
+      body: { error: "Batas pengiriman tercapai (maksimal 5 laporan per jam)." },
+    };
+  }
+
+  const sixHoursAgoMs = now - 6 * 3600_000;
+  for (const existing of localReports) {
+    if (Date.parse(existing.createdAt) < sixHoursAgoMs) continue;
+    for (const dp of decodedPhotos) {
+      if (existing.phashes.some((h) => isLikelyDuplicateHash(h, dp.phash))) {
+        return {
+          status: 409,
+          body: { error: "Foto terdeteksi duplikat dengan laporan terbaru." },
+        };
+      }
+    }
+  }
+
+  const metrics = computeGeometryMetrics(payload.geometry);
+  const floodPolygon: GeoJSON.Polygon | null =
+    payload.kind === "line" && payload.geometry.type === "LineString"
+      ? bufferLineToCorridorPolygon(payload.geometry.coordinates, 4)
+      : payload.kind === "polygon" && payload.geometry.type === "Polygon"
+        ? payload.geometry
+        : null;
+
+  const createdAt = new Date(now).toISOString();
+  const expiresAt = new Date(now + 24 * 3600_000).toISOString();
+  const record: StoredLocalReport = {
+    id: crypto.randomUUID(),
+    createdAt,
+    expiresAt,
+    kind: payload.kind,
+    geometry: payload.geometry,
+    floodPolygon,
+    centroid: metrics.centroid,
+    lengthM: metrics.lengthM,
+    areaM2: metrics.areaM2,
+    affectedBuildingsEst: metrics.affectedBuildingsEst,
+    depthClass: payload.depthClass,
+    depthM: DEPTH_CLASSES[payload.depthClass].meters,
+    kelurahanCode: null,
+    locationLabel: payload.locationLabel,
+    note: payload.note || null,
+    status: anyGeoOk === false ? "pending" : "active",
+    confirms: 0,
+    denies: 0,
+    abuseFlags: 0,
+    photoGeoOk: anyGeoOk,
+    thumbUrls: decodedPhotos.map((p) => p.thumbDataUrl),
+    isLocalPreview: true,
+    deviceHash,
+    phashes: decodedPhotos.map((p) => p.phash),
+    votes: new Set(),
+  };
+
+  timestamps.push(now);
+  localRateLimit.set(deviceHash, timestamps);
+  localReports.unshift(record);
+
+  return {
+    status: 201,
+    body: {
+      storageMode: "local-preview",
+      report: {
+        id: record.id,
+        createdAt: record.createdAt,
+        expiresAt: record.expiresAt,
+        kind: record.kind,
+        geometry: record.geometry,
+        floodPolygon: record.floodPolygon,
+        centroid: record.centroid,
+        lengthM: record.lengthM,
+        areaM2: record.areaM2,
+        affectedBuildingsEst: record.affectedBuildingsEst,
+        depthClass: record.depthClass,
+        depthM: record.depthM,
+        kelurahanCode: record.kelurahanCode,
+        locationLabel: record.locationLabel,
+        note: record.note,
+        status: record.status,
+        confirms: record.confirms,
+        denies: record.denies,
+        abuseFlags: record.abuseFlags,
+        photoGeoOk: record.photoGeoOk,
+        thumbUrls: record.thumbUrls,
+        isLocalPreview: true,
+      },
+    },
+  };
+}
+
+export async function voteOnFloodReport(
+  reportId: string,
+  payload: VoteReportPayload
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const deviceHash = hashDevice(payload.clientDeviceId);
+  const supabase = getSupabaseServerClient();
+
+  if (supabase) {
+    const { error: voteErr } = await supabase.from("report_votes").insert({
+      report_id: reportId,
+      device_hash: deviceHash,
+      vote_type: payload.voteType,
+    });
+
+    if (!voteErr) {
+      const { data: report } = await supabase
+        .from("flood_reports")
+        .select("id, status, confirms, denies, abuse_flags")
+        .eq("id", reportId)
+        .single();
+
+      if (!report) {
+        return { status: 404, body: { error: "Laporan tidak ditemukan." } };
+      }
+
+      const patch: Record<string, unknown> = {};
+      if (payload.voteType === "confirm") {
+        patch.confirms = (report.confirms ?? 0) + 1;
+        if (report.status === "pending") patch.status = "active";
+      } else if (payload.voteType === "receded") {
+        patch.status = "receded";
+      } else if (payload.voteType === "deny") {
+        patch.denies = (report.denies ?? 0) + 1;
+      } else if (payload.voteType === "abuse") {
+        const nextAbuse = (report.abuse_flags ?? 0) + 1;
+        patch.abuse_flags = nextAbuse;
+        if (nextAbuse >= 3) patch.status = "rejected";
+      }
+
+      const { data: updated } = await supabase
+        .from("flood_reports")
+        .update(patch)
+        .eq("id", reportId)
+        .select("id, status, confirms, denies")
+        .single();
+
+      return { status: 200, body: { storageMode: "supabase", report: updated } };
+    }
+
+    if (voteErr.code === "23505") {
+      return {
+        status: 409,
+        body: { error: "Kamu sudah memberikan suara ini untuk laporan tersebut." },
+      };
+    }
+  }
+
+  // Fallback lokal
+  const target = localReports.find((r) => r.id === reportId);
+  if (!target) {
+    return { status: 404, body: { error: "Laporan tidak ditemukan." } };
+  }
+  const voteKey = `${deviceHash}:${payload.voteType}`;
+  if (target.votes.has(voteKey)) {
+    return {
+      status: 409,
+      body: { error: "Kamu sudah memberikan suara ini untuk laporan tersebut." },
+    };
+  }
+  target.votes.add(voteKey);
+
+  if (payload.voteType === "confirm") {
+    target.confirms += 1;
+    if (target.status === "pending") target.status = "active";
+  } else if (payload.voteType === "receded") {
+    target.status = "receded";
+  } else if (payload.voteType === "deny") {
+    target.denies += 1;
+  } else if (payload.voteType === "abuse") {
+    target.abuseFlags += 1;
+    if (target.abuseFlags >= 3) target.status = "rejected";
+  }
+
+  return {
+    status: 200,
+    body: {
+      storageMode: "local-preview",
+      report: {
+        id: target.id,
+        status: target.status,
+        confirms: target.confirms,
+        denies: target.denies,
+      },
+    },
+  };
+}
+
+export function __resetLocalReportsForTests(): void {
+  localReports.length = 0;
+  localRateLimit.clear();
+}

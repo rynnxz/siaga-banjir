@@ -1,0 +1,25 @@
+name: Auto-Expire Flood Reports (24h)
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  expire-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Supabase expire_old_reports RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "Secrets SUPABASE_URL / SUPABASE_SECRET_KEY belum diatur."
+            exit 0
+          fi
+          curl -fsS -X POST "${SUPABASE_URL}/rest/v1/rpc/expire_old_reports" \
+            -H "apikey: ${SUPABASE_SECRET_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}' > /dev/null
+          echo "Auto-expire selesai dijalankan."

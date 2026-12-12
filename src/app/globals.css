@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Palet 60-30-10 split-complementary:
+ * 60% permukaan netral/kertas hangat & langit peta (#FAF8F3 / #C4DCF0)
+ * 30% struktural navy & hijau hutan (#16326E / #0E4A2E)
+ * 10% aksen tunggal amber siaga (#F0A818) + ramp biru monokromatik untuk kedalaman banjir
+ */
+:root {
+  --surface-paper: #faf8f3;
+  --surface-tint: #eef4fb;
+  --water: #9cc3e8;
+  --ground: #c4dcf0;
+  --bldg: #a9cbeb;
+  --bldg-side: #89b2da;
+  --road: #f1f6fc;
+  --park: #5fb066;
+  --river: #1a3b7c;
+  --forest: #0e4a2e;
+  --amber: #f0a818;
+  --navy: #16326e;
+  --paper: #f6efe0;
+  --flood-1: #a6e3fa;
+  --flood-2: #49acef;
+  --flood-3: #1b67d1;
+  --flood-4: #0d2c87;
+  --radius: 16px;
+  --shadow: 0 6px 18px rgba(15, 40, 90, 0.22);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-anton), Impact, sans-serif;
+}
+
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--surface-paper);
+  color: #0f172a;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.font-banner {
+  font-family: var(--font-anton), Impact, sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Atribusi bawaan MapLibre disembunyikan karena diganti AttributionFooter lengkap. */
+.maplibregl-ctrl-attrib {
+  display: none !important;
+}
+
+.maplibregl-ctrl-logo {
+  display: none !important;
+}
+
+.flood-marker-root {
+  cursor: pointer;
+  user-select: none;
+  will-change: transform;
+}
+
+.flood-marker-root:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

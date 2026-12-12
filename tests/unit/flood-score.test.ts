@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  applyLiveToBaseScore,
+  computeLiveScoreMultiplier,
+  loadCalibrationMetrics,
+} from "@/lib/server/scoresData";
+
+describe("Fase 4: Flood Score v1, H3 Res-9 GeoJSON & ROC-AUC Calibration", () => {
+  it("computes live multiplier and clamps final Flood Score to [0, 100]", () => {
+    expect(computeLiveScoreMultiplier(0, 0, 0)).toBe(0);
+    expect(computeLiveScoreMultiplier(30, 40, 3)).toBe(1);
+    expect(computeLiveScoreMultiplier(15, 20, 0)).toBeCloseTo(0.4, 2);
+
+    expect(applyLiveToBaseScore(0.5, 0)).toBe(50);
+    expect(applyLiveToBaseScore(0.5, 0.5)).toBe(70);
+    expect(applyLiveToBaseScore(0.9, 1)).toBe(100);
+    expect(applyLiveToBaseScore(-0.2, 0)).toBe(0);
+  });
+
+  it("loads calibrated ROC-AUC metrics with valid ranges and non-zero sample sizes", () => {
+    const metrics = loadCalibrationMetrics();
+    expect(metrics).not.toBeNull();
+    if (!metrics) return;
+
+    expect(metrics.total_cells).toBeGreaterThan(2000);
+    expect(metrics.positive_cells).toBeGreaterThan(0);
+    expect(metrics.negative_cells).toBeGreaterThan(0);
+    expect(metrics.roc_auc_static_cv_mean).toBeGreaterThan(0.5);
+    expect(metrics.roc_auc_static_cv_mean).toBeLessThanOrEqual(1);
+    if (metrics.roc_auc_temporal_2025_2026 !== null) {
+      expect(metrics.roc_auc_temporal_2025_2026).toBeGreaterThan(0.5);
+    }
+    expect(metrics.sanity_check.high_risk_corridor_mean_score).toBeGreaterThan(
+      metrics.sanity_check.other_kecamatan_mean_score,
+    );
+  });
+
+  it("publishes valid H3 res-9 GeoJSON with normalized [0,1] features and consistent factor contributions", () => {
+    const geoPath = path.join(process.cwd(), "public", "data", "h3_scores_medan.geojson");
+    expect(fs.existsSync(geoPath)).toBe(true);
+    const gj = JSON.parse(fs.readFileSync(geoPath, "utf8")) as GeoJSON.FeatureCollection;
+    expect(gj.features.length).toBeGreaterThan(2000);
+
+    for (const feat of gj.features.slice(0, 50)) {
+      const p = feat.properties as Record<string, number | string>;
+      expect(typeof p.h3).toBe("string");
+      expect(Number(p.score)).toBeGreaterThanOrEqual(0);
+      expect(Number(p.score)).toBeLessThanOrEqual(100);
+      for (const fk of ["f_low", "f_riv", "f_urb", "f_flt", "f_hst"]) {
+        expect(Number(p[fk])).toBeGreaterThanOrEqual(0);
+        expect(Number(p[fk])).toBeLessThanOrEqual(1);
+      }
+      const contribSum =
+        Number(p.c_low) + Number(p.c_riv) + Number(p.c_urb) + Number(p.c_flt) + Number(p.c_hst);
+      expect(Math.abs(contribSum - Number(p.score))).toBeLessThanOrEqual(0.5);
+    }
+  });
+});

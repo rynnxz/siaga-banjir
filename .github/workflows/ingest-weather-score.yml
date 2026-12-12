@@ -1,0 +1,95 @@
+name: Ingest Cuaca, Nowcast & Rekap Flood Score H3
+
+on:
+  schedule:
+    # BMKG Nowcast RSS setiap 15 menit
+    - cron: "*/15 * * * *"
+    # Open-Meteo hujan per jam & auto-expire laporan >24 jam setiap jam
+    - cron: "5 * * * *"
+    # BMKG prakiraan 3 hari per kelurahan kunci setiap 6 jam
+    - cron: "15 */6 * * *"
+    # Rekap ulang Flood Score H3 harian pukul 00:30 WIB (17:30 UTC)
+    - cron: "30 17 * * *"
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Jenis job yang dijalankan manual"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - nowcast
+          - openmeteo
+          - bmkg
+          - expire
+          - scores
+
+permissions:
+  contents: read
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies (hanya bila menghitung skor H3)
+        if: >-
+          github.event.schedule == '30 17 * * *' ||
+          github.event.inputs.task == 'scores' ||
+          github.event.inputs.task == 'all'
+        run: |
+          python -m pip install --upgrade pip --quiet
+          pip install --quiet h3 shapely numpy pandas scikit-learn pyyaml requests rasterio
+
+      - name: Ambil BMKG Nowcast RSS
+        if: >-
+          github.event.schedule == '*/15 * * * *' ||
+          github.event.inputs.task == 'nowcast' ||
+          github.event.inputs.task == 'all'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/ingest_weather_live.py --task nowcast
+
+      - name: Ambil Open-Meteo & Auto-Expire Laporan >24 Jam
+        if: >-
+          github.event.schedule == '5 * * * *' ||
+          github.event.inputs.task == 'openmeteo' ||
+          github.event.inputs.task == 'expire' ||
+          github.event.inputs.task == 'all'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python scripts/ingest_weather_live.py --task openmeteo
+          python scripts/ingest_weather_live.py --task expire
+
+      - name: Ambil Prakiraan BMKG 3 Hari (Cache 3 Jam)
+        if: >-
+          github.event.schedule == '15 */6 * * *' ||
+          github.event.inputs.task == 'bmkg' ||
+          github.event.inputs.task == 'all'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/ingest_weather_live.py --task bmkg
+
+      - name: Hitung Ulang & UPSERT Flood Score H3 Harian
+        if: >-
+          github.event.schedule == '30 17 * * *' ||
+          github.event.inputs.task == 'scores' ||
+          github.event.inputs.task == 'all'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python scripts/build_h3_features.py
+          python scripts/compute_scores.py --upsert-db

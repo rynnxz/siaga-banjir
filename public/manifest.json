@@ -1,0 +1,26 @@
+{
+  "name": "Peta Banjir Medan & Sumut",
+  "short_name": "Siaga Banjir",
+  "description": "Peta 3D/2D kerawanan banjir Sumatera Utara (fokus Kota Medan): laporan warga berfoto, riwayat per kelurahan, cuaca BMKG, dan skor risiko indikatif.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F3",
+  "theme_color": "#16326E",
+  "lang": "id",
+  "categories": ["weather", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

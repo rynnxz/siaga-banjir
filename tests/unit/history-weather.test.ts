@@ -1,0 +1,103 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildHistoryCsv } from "@/lib/exportCsv";
+import { getHistoryAnalytics, getSourcesCatalog, loadAdminAreas } from "@/lib/server/historyData";
+import {
+  isValidAdm4Code,
+  parseBmkgForecast,
+  parseBmkgNowcastRss,
+  parseOpenMeteoForecast,
+} from "@/lib/server/weatherData";
+
+describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () => {
+  it("loads all 21 kecamatan and 151 kelurahan Kota Medan from admin_areas.geojson", () => {
+    const areas = loadAdminAreas();
+    expect(areas.filter((a) => a.level === "kecamatan").length).toBe(21);
+    expect(areas.filter((a) => a.level === "kelurahan").length).toBe(151);
+  });
+
+  it("computes history analytics using unique (kelurahan, tanggal) definition with >=3 insights & >=2 recommendations", async () => {
+    const analytics = await getHistoryAnalytics({});
+    expect(analytics.kpis.totalIncidents).toBeGreaterThanOrEqual(50);
+    expect(analytics.monthlySeries).toHaveLength(12);
+    expect(analytics.heatmapMatrix.kecamatanNames.length).toBe(21);
+    expect(analytics.heatmapMatrix.monthLabels).toHaveLength(12);
+    expect(analytics.insights.length).toBeGreaterThanOrEqual(3);
+    expect(analytics.recommendations.length).toBeGreaterThanOrEqual(2);
+
+    const filtered2024 = await getHistoryAnalytics({ year: "2024" });
+    expect(filtered2024.kpis.totalIncidents).toBeGreaterThan(0);
+    expect(filtered2024.kpis.totalIncidents).toBeLessThan(analytics.kpis.totalIncidents);
+    expect(filtered2024.timeline.every((r) => r.year === 2024)).toBe(true);
+  });
+
+  it("returns all 18 verified sources (incl. Copernicus DEM) with non-negative record counts", async () => {
+    const sources = await getSourcesCatalog();
+    expect(sources.length).toBe(18);
+    expect(sources.some((s) => s.slug === "copernicus-dem")).toBe(true);
+    expect(sources.every((s) => s.recordCount >= 0 && (s.url.startsWith("http") || s.url === "/"))).toBe(true);
+  });
+
+  it("exports RFC-4180 CSV with UTF-8 BOM and proper quoting", () => {
+    const csv = buildHistoryCsv([
+      {
+        id: "test-1",
+        eventDate: "2024-11-27",
+        year: 2024,
+        month: 11,
+        kecamatanCode: "12.71.15",
+        kecamatanName: "Medan Maimun",
+        kelurahanCode: "12.71.15.1001",
+        kelurahanName: "Aur",
+        locationLabel: 'Kampung Aur, "Bantaran Deli"',
+        cause: "luapan sungai",
+        housesAffected: 320,
+        kkAffected: 400,
+        peopleAffected: 1400,
+        deaths: 0,
+        confidence: 3,
+        sourceSlug: "antara-sumut",
+        sourceName: "Antara News",
+        sourceUrl: "https://www.antaranews.com/berita/4499837",
+        notes: "Luapan Sungai Deli",
+        origin: "history",
+      },
+    ]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"Kampung Aur, ""Bantaran Deli"""');
+    expect(csv).toContain("Medan Maimun");
+  });
+
+  it("validates Kemendagri Sumatera Utara adm4 codes and parses real BMKG sample JSON & RSS", () => {
+    expect(isValidAdm4Code("12.71.15.1001")).toBe(true);
+    expect(isValidAdm4Code("31.71.01.1001")).toBe(false); // DKI Jakarta ditolak
+    expect(isValidAdm4Code("invalid")).toBe(false);
+
+    const sampleJsonPath = path.join(process.cwd(), "data", "raw", "bmkg_forecast_sample.json");
+    const rawJson = JSON.parse(fs.readFileSync(sampleJsonPath, "utf8"));
+    const forecast = parseBmkgForecast(rawJson);
+    expect(forecast.location.adm4).toBe("12.71.01.1001");
+    expect(forecast.days.length).toBe(3);
+    expect(forecast.days[0].slots.length).toBeGreaterThan(0);
+
+    const sampleRssPath = path.join(process.cwd(), "data", "raw", "bmkg_nowcast_rss.xml");
+    const rawXml = fs.readFileSync(sampleRssPath, "utf8");
+    const alerts = parseBmkgNowcastRss(rawXml);
+    expect(alerts.length).toBeGreaterThan(0);
+
+    const sumutRss = `<rss><channel><item><title>Hujan Lebat di Sumatera Utara</title><description>Khususnya Kota Medan dan Deli Serdang</description><link>https://www.bmkg.go.id/test</link><pubDate>Sat, 12 Dec 2026</pubDate></item></channel></rss>`;
+    const parsedSumut = parseBmkgNowcastRss(sumutRss);
+    expect(parsedSumut).toHaveLength(1);
+    expect(parsedSumut[0].isSumut).toBe(true);
+
+    const rain = parseOpenMeteoForecast({
+      hourly: {
+        time: ["2026-12-12T12:00", "2026-12-12T13:00"],
+        precipitation: [0.4, 5.6],
+      },
+    });
+    expect(rain).toHaveLength(2);
+    expect(rain[1].precipitationMm).toBe(5.6);
+  });
+});
