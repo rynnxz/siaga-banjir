@@ -1,7 +1,7 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 3 (`A-06, A-07, A-11` IA 3 tab, identitas Medan & copy) selesai + diuji live UX, menunggu persetujuan lanjut ke Stage 4
-- **Terakhir diperbarui**: 12 Des 2026 (Stage 3)
+- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 4 (`A-08, A-09, A-10, A-12`) selesai → **FEATURE FREEZE AKTIF**; siap masuk Stage 5 (Demo & Rilis)
+- **Terakhir diperbarui**: 12 Des 2026 (Stage 4 — Feature Freeze)
 
 ## Selesai
 - **Fase P (`FP-01`, `FP-02`)**:
@@ -87,7 +87,15 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint`)**: Stage 3 (`A-06`, `A-07`, `A-11` + `K-1/K-2/K-3/K-8`) selesai & terverifikasi. Siap masuk Stage 4 (`A-08, A-09, A-10, A-12` — kualitas, performa & kelengkapan demo → FREEZE).
+- **Audit Sprint (`fix/audit-sprint`)**: Stage 4 (`A-08`, `A-09`, `A-10`, `A-12` + `K-7` + 3 temuan UX live Stage 3) selesai → **FEATURE FREEZE** (tidak ada fitur baru lagi, hanya bugfix). Siap masuk Stage 5 (Demo script 3 babak, smoke test 10×, Lighthouse mobile, README publik, merge `main` & tag `v1.0-lomba`).
+
+## Audit Sprint — Stage 4 Selesai & FEATURE FREEZE (12 Des 2026)
+- **Verifikasi A-08, A-09, A-10, A-12**: Seluruh 4 ID **TERBUKTI NYATA** (12+ tombol `<44 px`, `logo-siaga-medan.png` 236,5 KB, `h3_scores_medan.geojson` 1,2 MB eager-fetch, `outputFileTracingIncludes: "/**"`, Valhalla auto-fetch tanpa cache, nol Bagikan WA / 112 / onboarding / sync `adm4`, 18 path `/logos/*.svg` hilang, nol atribusi Copernicus DEM di footer peta).
+- **`A-08` (`fix(A-08)`)**: Seluruh kontrol interaktif peta & wizard dinaikkan ke `≥44 px` (`min-h-11` / `h-11 w-11`); popover `LayerToggle` menjadi bottom-sheet di `<640 px`; kolom cari menyesuaikan `360 px` dengan placeholder ringkas (`Cari 151 kelurahan Medan...`).
+- **`A-09 / K-7` (`fix(A-09)`)**: `h3_scores_medan.geojson` (1,2 MB) kini lazy-fetch hanya saat toggle H3/tab DEM aktif; logo dikompres ke [logo-siaga-medan.webp](file:///c:/dashbor-banjir/public/brand/logo-siaga-medan.webp) (**3,6 KB**, turun 98,5% dari 236,5 KB); [next.config.ts](file:///c:/dashbor-banjir/next.config.ts) membatasi `outputFileTracingIncludes` per rute tanpa `h3_features.json`; [LabsDashboard.tsx](file:///c:/dashbor-banjir/src/components/labs/LabsDashboard.tsx) memicu Valhalla manual lewat tombol **"Hitung Rute Aman"** + cache 10 menit di [safe-route/route.ts](file:///c:/dashbor-banjir/src/app/api/safe-route/route.ts); fallback auto-2D aktif bila `prefers-reduced-motion`, CPU ≤2 core, atau WebGL lambat (`<8 FPS`).
+- **`A-10` (`fix(A-10)`)**: Menambah tombol **"Bagikan WA"** (Web Share + `wa.me` deep-link) di [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx), onboarding 1× (3 ikon, 7 kata) & sinkronisasi `adm4` timeline/sheet cuaca saat cari lokasi di [FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx), akses darurat **112** + tautan resmi `bpbd.medan.go.id` di `LayerToggle` & `/referensi`, pita **`CONTOH DATA RIWAYAT`** pada marker template (otomatis hilang bila ≥1 laporan riil masuk), baris privasi *"Hindari memotret wajah & pelat kendaraan"* di `PhotoUploader`, serta perbaikan 2 bug live Stage 3 (filter ketat Nowcast Sumut di [weatherData.ts](file:///c:/dashbor-banjir/src/lib/server/weatherData.ts) agar alert Jambi tak bocor; filter kelurahan kosong di [govDashboard.ts](file:///c:/dashbor-banjir/src/lib/server/govDashboard.ts) agar Top-10 Instansi akurat).
+- **`A-12` (`fix(A-12)`)**: Menambahkan atribusi dinamis **`Copernicus DEM (ESA/Airbus)`** di [BottomCtaBar.tsx](file:///c:/dashbor-banjir/src/components/map/BottomCtaBar.tsx) saat layer H3 aktif, membersihkan 18 referensi `/logos/*.svg` hilang di [sources.csv](file:///c:/dashbor-banjir/data/sources.csv), serta menambah 5 tes regresi di [stage4-quality-demo.test.ts](file:///c:/dashbor-banjir/tests/unit/stage4-quality-demo.test.ts).
+- **Verifikasi Stage 4**: `typecheck` PASS, `lint` PASS, `vitest` **15 file / 56 tes PASS**, `next build --webpack` PASS (17 rute). Ukuran terukur pasca-Stage-4: logo WebP **3,6 KB** (dari 236,5 KB), H3 GeoJSON awal `/` **0 KB** (deferred 1.216,1 KB hingga toggle), JS awal `/` **2.263,0 KB** raw / **644,0 KB** gzip (14 chunk).
 
 ## Audit Sprint — Stage 3 Selesai (12 Des 2026)
 - **Verifikasi A-06, A-07, A-11**: Ketiganya **NYATA** (7 rute desktop vs 5 tab mobile, dead code `ChoroplethMap.tsx`/`PassportCard.tsx`/`TornBanner.tsx`, 15 pemakaian `backdrop-blur`, teks berlebih & dev-speak `60 permintaan/menit`, `Mode Template · Siap DB`, `(/pemerintah)`).

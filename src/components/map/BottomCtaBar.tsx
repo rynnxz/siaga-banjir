@@ -5,6 +5,7 @@ import { Camera, CloudRain } from "lucide-react";
 
 interface BottomCtaBarProps {
   mode: "3d" | "2d";
+  hexGridActive?: boolean;
   timelineOpen: boolean;
   timelineRainLabel?: string;
   onToggleTimeline: () => void;
@@ -13,6 +14,7 @@ interface BottomCtaBarProps {
 
 export function BottomCtaBar({
   mode,
+  hexGridActive = false,
   timelineOpen,
   timelineRainLabel,
   onToggleTimeline,
@@ -58,7 +60,10 @@ export function BottomCtaBar({
             Indikatif{mode === "3d" ? " · 3D ×8" : ""}
           </span>
           <span aria-hidden="true">·</span>
-          <span>© OSM (ODbL) · BMKG · Open-Meteo</span>
+          <span>
+            © OSM (ODbL) · BMKG · Open-Meteo
+            {hexGridActive ? " · Copernicus DEM (ESA/Airbus)" : ""}
+          </span>
         </span>
       </Link>
     </div>

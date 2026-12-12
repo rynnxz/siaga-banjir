@@ -1454,6 +1454,7 @@ export function FloodMap() {
           />
           <BottomCtaBar
             mode={mode}
+            hexGridActive={layers.hexGrid}
             timelineOpen={timelineOpen}
             timelineRainLabel={
               activeTimelineSlot ? `${activeTimelineSlot.rainMm3h}mm` : undefined
