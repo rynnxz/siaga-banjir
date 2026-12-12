@@ -139,7 +139,12 @@ export function ReportDetailSheet({
                     >
                       {item.status === "active" ? "Aktif" : "Surut"}
                     </span>
-                    {item.photoGeoOk ? (
+                    {item.isPreviewSample ? (
+                      <span className="rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[10px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/50">
+                        Template Siap DB
+                      </span>
+                    ) : null}
+                    {item.photoGeoOk && !item.isPreviewSample ? (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0E4A2E] px-2 py-0.5 text-[10px] font-bold text-white">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         <span>Lokasi cocok</span>

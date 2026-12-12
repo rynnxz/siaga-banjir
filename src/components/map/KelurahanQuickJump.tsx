@@ -127,10 +127,10 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
     <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[290px] sm:max-w-[330px]">
       <h1 className="sr-only">Peta Banjir Medan &amp; Sumatera Utara</h1>
       <div className="flex h-12 items-center gap-2 rounded-2xl bg-white/95 px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
-        <span className="lg:hidden">
+        <span className="md:hidden">
           <MascotLogo size="sm" />
         </span>
-        <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 lg:block" aria-hidden="true" />
+        <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 md:block" aria-hidden="true" />
         <label htmlFor="quick-jump-kel-input" className="sr-only">
           Cari kelurahan di Kota Medan
         </label>

@@ -30,6 +30,12 @@ describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () 
     expect(filtered2024.kpis.totalIncidents).toBeGreaterThan(0);
     expect(filtered2024.kpis.totalIncidents).toBeLessThan(analytics.kpis.totalIncidents);
     expect(filtered2024.timeline.every((r) => r.year === 2024)).toBe(true);
+    expect(
+      filtered2024.timeline.every(
+        (r) => typeof r.lon === "number" && typeof r.lat === "number"
+      )
+    ).toBe(true);
+    expect(["supabase", "local-preview"]).toContain(analytics.storageMode);
   });
 
   it("returns all 18 verified sources (incl. Copernicus DEM) with non-negative record counts", async () => {

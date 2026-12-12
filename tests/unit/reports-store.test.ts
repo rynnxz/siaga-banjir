@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   __resetLocalReportsForTests,
+  __seedTemplateReportsForPreview,
   createFloodReport,
   expireLocalReports,
   getReportsFeed,
@@ -140,5 +141,25 @@ describe("Reports Store Security, Buffer, Votes & 24h Expire", () => {
     const feed = await getReportsFeed();
     expect(feed.reports.every((r) => r.status !== "expired")).toBe(true);
     expect(feed.heatmapPoints.features.length).toBeGreaterThanOrEqual(67);
+  });
+
+  it("seeds interactive template reports for pre-migration preview without inflating heatmap counts", async () => {
+    const seededCount = __seedTemplateReportsForPreview();
+    expect(seededCount).toBe(6);
+
+    const feed = await getReportsFeed();
+    expect(feed.storageMode).toBe("local-preview");
+    expect(feed.reports).toHaveLength(6);
+    expect(feed.reports.every((r) => r.isTemplate === true)).toBe(true);
+    expect(feed.heatmapPoints.features.length).toBe(67);
+
+    // Voting works directly on template reports so UI can be tested before SQL migration
+    const first = feed.reports[0];
+    const voted = await voteOnFloodReport(first.id, {
+      voteType: "confirm",
+      clientDeviceId: "preview-voter-001",
+    });
+    expect(voted.status).toBe(200);
+    expect((voted.body.report as { confirms: number }).confirms).toBe(first.confirms + 1);
   });
 });

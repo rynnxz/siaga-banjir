@@ -42,6 +42,8 @@ export interface FloodEventRecord {
   sourceUrl: string;
   notes: string;
   origin: "history" | "report";
+  lon?: number | null;
+  lat?: number | null;
 }
 
 export interface HistoryFilters {
@@ -53,6 +55,9 @@ export interface HistoryFilters {
 }
 
 export interface HistoryAnalytics {
+  storageMode: "supabase" | "local-preview";
+  liveReportCount: number;
+  lastSyncedAt: string;
   filtersApplied: Required<HistoryFilters>;
   kpis: {
     totalIncidents: number;
@@ -209,6 +214,8 @@ function loadHistoricalEvents(): FloodEventRecord[] {
       sourceUrl: r.source_url || "",
       notes: r.notes || "",
       origin: "history",
+      lon: toNum(r.lon),
+      lat: toNum(r.lat),
     };
   });
   return cachedHistoryRows;
@@ -218,12 +225,13 @@ export async function getSourcesCatalog(): Promise<SourceCatalogItem[]> {
   const base = loadSourcesBase();
   const events = loadHistoricalEvents();
   const liveFeed = await getReportsFeed();
+  const nonTemplateReports = liveFeed.reports.filter((r) => !r.isTemplate);
 
   const countsBySlug = new Map<string, number>();
   for (const ev of events) {
     countsBySlug.set(ev.sourceSlug, (countsBySlug.get(ev.sourceSlug) ?? 0) + 1);
   }
-  countsBySlug.set("laporan-warga", liveFeed.reports.length);
+  countsBySlug.set("laporan-warga", nonTemplateReports.length);
   countsBySlug.set("cahyadsn-wilayah", 172); // 21 kecamatan + 151 kelurahan
   countsBySlug.set("gadm-boundaries", 172);
   countsBySlug.set("open-meteo", 4362); // hari hujan harian 2015-2026 yang diunduh
@@ -256,36 +264,41 @@ export async function getHistoryAnalytics(
 
   const history = loadHistoricalEvents();
   const liveFeed = await getReportsFeed();
-  const liveAsEvents: FloodEventRecord[] = liveFeed.reports.map((r) => {
-    const dt = new Date(r.createdAt);
-    const wib = new Date(dt.getTime() + 7 * 3600_000);
-    const eventDate = wib.toISOString().slice(0, 10);
-    const kelObj = r.kelurahanCode ? adminMap.get(r.kelurahanCode) : undefined;
-    const kecCode = kelObj?.parentCode || "";
-    const kecObj = kecCode ? adminMap.get(kecCode) : undefined;
-    return {
-      id: r.id,
-      eventDate,
-      year: wib.getUTCFullYear(),
-      month: wib.getUTCMonth() + 1,
-      kecamatanCode: kecCode,
-      kecamatanName: kecObj?.name || "Kota Medan",
-      kelurahanCode: r.kelurahanCode || "",
-      kelurahanName: kelObj?.name || "",
-      locationLabel: r.locationLabel,
-      cause: "hujan lebat",
-      housesAffected: null,
-      kkAffected: null,
-      peopleAffected: null,
-      deaths: null,
-      confidence: r.confirms >= 1 || r.photoGeoOk ? 2 : 1,
-      sourceSlug: "laporan-warga",
-      sourceName: "Laporan Warga",
-      sourceUrl: "",
-      notes: r.note || "Laporan langsung warga berfoto.",
-      origin: "report",
-    };
-  });
+  // Hanya laporan warga nyata (bukan sampel template) yang masuk agregat riwayat resmi.
+  const liveAsEvents: FloodEventRecord[] = liveFeed.reports
+    .filter((r) => !r.isTemplate)
+    .map((r) => {
+      const dt = new Date(r.createdAt);
+      const wib = new Date(dt.getTime() + 7 * 3600_000);
+      const eventDate = wib.toISOString().slice(0, 10);
+      const kelObj = r.kelurahanCode ? adminMap.get(r.kelurahanCode) : undefined;
+      const kecCode = kelObj?.parentCode || "";
+      const kecObj = kecCode ? adminMap.get(kecCode) : undefined;
+      return {
+        id: r.id,
+        eventDate,
+        year: wib.getUTCFullYear(),
+        month: wib.getUTCMonth() + 1,
+        kecamatanCode: kecCode,
+        kecamatanName: kecObj?.name || "Kota Medan",
+        kelurahanCode: r.kelurahanCode || "",
+        kelurahanName: kelObj?.name || "",
+        locationLabel: r.locationLabel,
+        cause: "hujan lebat",
+        housesAffected: null,
+        kkAffected: null,
+        peopleAffected: null,
+        deaths: null,
+        confidence: r.confirms >= 1 || r.photoGeoOk ? 2 : 1,
+        sourceSlug: "laporan-warga",
+        sourceName: "Laporan Warga",
+        sourceUrl: "",
+        notes: r.note || "Laporan langsung warga berfoto.",
+        origin: "report",
+        lon: r.centroid[0],
+        lat: r.centroid[1],
+      };
+    });
 
   const allRecords = [...liveAsEvents, ...history];
 
@@ -410,6 +423,9 @@ export async function getHistoryAnalytics(
   const timeline = [...filtered].sort((a, b) => b.eventDate.localeCompare(a.eventDate));
 
   return {
+    storageMode: liveFeed.storageMode,
+    liveReportCount: liveAsEvents.length,
+    lastSyncedAt: liveFeed.lastSyncedAt,
     filtersApplied: filters,
     kpis: {
       totalIncidents: incidents.length,

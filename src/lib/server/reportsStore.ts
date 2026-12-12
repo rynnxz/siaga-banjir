@@ -4,6 +4,10 @@ import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { DEPTH_CLASSES } from "@/lib/map/style";
 import {
+  PHASE1_PREVIEW_FLOOD_BLOCKS,
+  PHASE1_PREVIEW_MARKERS,
+} from "@/lib/mockReports";
+import {
   bufferLineToCorridorPolygon,
   buildHexBinGeoJson,
   computeGeometryMetrics,
@@ -36,10 +40,20 @@ export interface PublicFloodReport {
   photoGeoOk: boolean | null;
   thumbUrls: string[];
   isLocalPreview: boolean;
+  isTemplate?: boolean;
+  subtitleItalic?: string;
+  kecamatanName?: string;
+  kelurahanName?: string;
+  sourceName?: string;
+  sourceDate?: string;
+  sourceUrl?: string;
+  confidence?: 1 | 2 | 3;
 }
 
 export interface ReportsFeedResponse {
   storageMode: "supabase" | "local-preview";
+  realtimeAvailable: boolean;
+  lastSyncedAt: string;
   reports: PublicFloodReport[];
   unionedFloods: GeoJSON.FeatureCollection;
   heatmapPoints: GeoJSON.FeatureCollection;
@@ -56,10 +70,89 @@ interface StoredLocalReport extends PublicFloodReport {
 const globalForStore = globalThis as unknown as {
   __medanLocalReports?: StoredLocalReport[];
   __medanRateLimit?: Map<string, number[]>;
+  __medanTemplateSeeded?: boolean;
+  __medanDisableTemplateSeed?: boolean;
 };
 
 const localReports: StoredLocalReport[] = (globalForStore.__medanLocalReports ??= []);
 const localRateLimit: Map<string, number[]> = (globalForStore.__medanRateLimit ??= new Map());
+
+function buildTemplateReports(): StoredLocalReport[] {
+  const now = Date.now();
+  const blockById = new Map(
+    PHASE1_PREVIEW_FLOOD_BLOCKS.features.map((f) => [
+      String(f.properties?.id ?? ""),
+      f.geometry as GeoJSON.Polygon,
+    ])
+  );
+  const kelCodeByName: Record<string, string> = {
+    Aur: "12.71.15.1001",
+    "Sei Mati": "12.71.15.1005",
+    Kesawan: "12.71.06.1003",
+    Hamdan: "12.71.15.1002",
+    "Gedung Johor": "12.71.11.1001",
+  };
+
+  return PHASE1_PREVIEW_MARKERS.map((m, idx) => {
+    const createdMs = now - (idx + 1) * 18 * 60_000;
+    const poly = blockById.get(m.id) ?? null;
+    const geometry: ReportGeometry =
+      m.kind === "polygon" && poly
+        ? poly
+        : m.kind === "line" && poly
+          ? {
+              type: "LineString",
+              coordinates: [poly.coordinates[0][0], poly.coordinates[0][2]],
+            }
+          : { type: "Point", coordinates: m.coordinates };
+
+    return {
+      id: `template-${m.id.replace(/^preview-/, "")}`,
+      createdAt: new Date(createdMs).toISOString(),
+      expiresAt: new Date(now + 24 * 3600_000).toISOString(),
+      kind: m.kind,
+      geometry,
+      floodPolygon: poly,
+      centroid: m.coordinates,
+      lengthM: m.lengthM ?? null,
+      areaM2: m.areaM2 ?? null,
+      affectedBuildingsEst: m.affectedBuildingsEst ?? null,
+      depthClass: m.depthClass,
+      depthM: DEPTH_CLASSES[m.depthClass].meters,
+      kelurahanCode: kelCodeByName[m.kelurahan] ?? null,
+      locationLabel: m.title,
+      note: m.note,
+      status: m.status,
+      confirms: m.status === "active" ? Math.max(1, 3 - Math.floor(idx / 2)) : 2,
+      denies: 0,
+      abuseFlags: 0,
+      photoGeoOk: true,
+      thumbUrls: [m.photoDataUri],
+      isLocalPreview: true,
+      isTemplate: true,
+      subtitleItalic: m.subtitleItalic,
+      kecamatanName: m.kecamatan,
+      kelurahanName: m.kelurahan,
+      sourceName: m.sourceName,
+      sourceDate: m.sourceDate,
+      sourceUrl: m.sourceUrl,
+      confidence: m.confidence,
+      deviceHash: `template-seed-${idx}`,
+      phashes: [],
+      votes: new Set<string>(),
+    };
+  });
+}
+
+function ensureTemplateReportsSeeded(force = false): void {
+  if (!force && (process.env.NODE_ENV === "test" || globalForStore.__medanDisableTemplateSeed)) {
+    return;
+  }
+  if (!globalForStore.__medanTemplateSeeded && localReports.length === 0) {
+    localReports.push(...buildTemplateReports());
+    globalForStore.__medanTemplateSeeded = true;
+  }
+}
 
 function hashDevice(clientDeviceId: string): string {
   const salt =
@@ -202,7 +295,7 @@ function buildHeatmapAndHex(reports: PublicFloodReport[]): {
   }));
 
   for (const r of reports) {
-    if (r.status === "active" || r.status === "receded") {
+    if (!r.isTemplate && (r.status === "active" || r.status === "receded")) {
       combined.push({
         lon: r.centroid[0],
         lat: r.centroid[1],
@@ -274,8 +367,10 @@ function buildLocalUnionedFloods(reports: PublicFloodReport[]): GeoJSON.FeatureC
 }
 
 export async function getReportsFeed(): Promise<ReportsFeedResponse> {
+  ensureTemplateReportsSeeded();
   expireLocalReports();
   const supabase = getSupabaseServerClient();
+  const lastSyncedAt = new Date().toISOString();
 
   if (supabase) {
     const { data, error } = await supabase
@@ -350,6 +445,8 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
       const { heatmapPoints, hexGrid } = buildHeatmapAndHex(reports);
       return {
         storageMode: "supabase",
+        realtimeAvailable: true,
+        lastSyncedAt,
         reports,
         unionedFloods,
         heatmapPoints,
@@ -364,6 +461,8 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
   const { heatmapPoints, hexGrid } = buildHeatmapAndHex(activeLocal);
   return {
     storageMode: "local-preview",
+    realtimeAvailable: false,
+    lastSyncedAt,
     reports: activeLocal.map((r) => ({
       id: r.id,
       createdAt: r.createdAt,
@@ -387,6 +486,14 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
       photoGeoOk: r.photoGeoOk,
       thumbUrls: r.thumbUrls,
       isLocalPreview: true,
+      isTemplate: r.isTemplate,
+      subtitleItalic: r.subtitleItalic,
+      kecamatanName: r.kecamatanName,
+      kelurahanName: r.kelurahanName,
+      sourceName: r.sourceName,
+      sourceDate: r.sourceDate,
+      sourceUrl: r.sourceUrl,
+      confidence: r.confidence,
     })),
     unionedFloods: buildLocalUnionedFloods(activeLocal),
     heatmapPoints,
@@ -585,6 +692,7 @@ export async function createFloodReport(
     photoGeoOk: anyGeoOk,
     thumbUrls: decodedPhotos.map((p) => p.thumbDataUrl),
     isLocalPreview: true,
+    isTemplate: false,
     deviceHash,
     phashes: decodedPhotos.map((p) => p.phash),
     votes: new Set(),
@@ -684,6 +792,7 @@ export async function voteOnFloodReport(
   }
 
   // Fallback lokal
+  ensureTemplateReportsSeeded();
   const target = localReports.find((r) => r.id === reportId);
   if (!target) {
     return { status: 404, body: { error: "Laporan tidak ditemukan." } };
@@ -726,4 +835,14 @@ export async function voteOnFloodReport(
 export function __resetLocalReportsForTests(): void {
   localReports.length = 0;
   localRateLimit.clear();
+  globalForStore.__medanTemplateSeeded = false;
+  globalForStore.__medanDisableTemplateSeed = true;
+}
+
+export function __seedTemplateReportsForPreview(): number {
+  globalForStore.__medanDisableTemplateSeed = false;
+  globalForStore.__medanTemplateSeeded = false;
+  localReports.length = 0;
+  ensureTemplateReportsSeeded(true);
+  return localReports.length;
 }

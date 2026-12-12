@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 
+import type { RealtimeSyncState } from "@/lib/hooks/useRealtimeReports";
+
 export type MarkerStatusFilter = "all" | "active" | "receded";
 
 export interface MapLayerVisibility {
@@ -33,6 +35,10 @@ interface LayerToggleProps {
   locating: boolean;
   liveReportCount: number;
   historicalCount: number;
+  syncState?: RealtimeSyncState;
+  lastSyncedLabel?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function LayerToggle({
@@ -48,8 +54,21 @@ export function LayerToggle({
   locating,
   liveReportCount,
   historicalCount,
+  syncState = "template",
+  lastSyncedLabel = "--:--",
+  open: controlledOpen,
+  onOpenChange,
 }: LayerToggleProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(open) : next;
+    if (onOpenChange) {
+      onOpenChange(resolved);
+    } else {
+      setInternalOpen(resolved);
+    }
+  };
 
   const activeCount = [
     layers.floodBlocks,
@@ -123,9 +142,30 @@ export function LayerToggle({
           className="absolute right-13 top-0 z-30 max-h-[75dvh] w-[272px] overflow-y-auto rounded-2xl bg-white/98 p-3 shadow-[0_14px_34px_rgba(14,34,80,0.3)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
-            <span className="text-xs font-extrabold text-[#16326E]">
-              Kategori Tampilan Peta
-            </span>
+            <div>
+              <span className="block text-xs font-extrabold text-[#16326E]">
+                Kategori Tampilan Peta
+              </span>
+              <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    syncState === "realtime-db"
+                      ? "bg-emerald-500"
+                      : syncState === "polling-db"
+                        ? "bg-[#1B67D1]"
+                        : "bg-[#F0A818]"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {syncState === "realtime-db"
+                    ? `Live Realtime · ${lastSyncedLabel}`
+                    : syncState === "polling-db"
+                      ? `Live DB · ${lastSyncedLabel}`
+                      : `Mode Template · Siap DB (${lastSyncedLabel})`}
+                </span>
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setOpen(false)}

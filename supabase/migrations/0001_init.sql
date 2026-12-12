@@ -340,3 +340,18 @@ drop policy if exists "public_read_report_thumbs" on storage.objects;
 create policy "public_read_report_thumbs" on storage.objects
   for select to anon, authenticated
   using (bucket_id = 'report-photos-public' and name like 'thumbs/%');
+
+-- Aktifkan Supabase Realtime pada tabel laporan warga secara idempoten.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1
+       from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'flood_reports'
+     ) then
+    alter publication supabase_realtime add table public.flood_reports;
+  end if;
+end $$;

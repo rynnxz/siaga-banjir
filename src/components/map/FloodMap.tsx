@@ -49,6 +49,10 @@ import {
 import type { LiveScoreContext } from "@/lib/server/scoresData";
 import { recordBadgeActivity } from "@/lib/badges";
 import { clusterMarkersForViewport } from "@/lib/map/markerCluster";
+import {
+  notifyRealtimeReportChange,
+  useRealtimeReports,
+} from "@/lib/hooks/useRealtimeReports";
 
 function haversineMeters(lon1: number, lat1: number, lon2: number, lat2: number): number {
   const R = 6371000;
@@ -83,20 +87,23 @@ function formatRelativeMinutes(isoDate: string): string {
 
 function mapLiveReportToMarker(r: PublicFloodReport, order: number): DetailMarkerItem {
   const depth = DEPTH_CLASSES[r.depthClass];
+  const isTpl = Boolean(r.isTemplate);
   return {
     id: r.id,
     order,
     title: r.locationLabel,
-    subtitleItalic: depth.label.toLowerCase(),
-    kecamatan: "Kota Medan",
-    kelurahan: "",
+    subtitleItalic: r.subtitleItalic || depth.label.toLowerCase(),
+    kecamatan: r.kecamatanName || "Kota Medan",
+    kelurahan: r.kelurahanName || "",
     coordinates: r.centroid,
     kind: r.kind,
     depthClass: r.depthClass,
     lengthM: r.lengthM ?? undefined,
     areaM2: r.areaM2 ?? undefined,
     affectedBuildingsEst: r.affectedBuildingsEst ?? undefined,
-    timeAgoLabel: `${depth.label.toLowerCase()} · ${formatRelativeMinutes(r.createdAt)}`,
+    timeAgoLabel: isTpl
+      ? `template · ${depth.label.toLowerCase()}`
+      : `${depth.label.toLowerCase()} · ${formatRelativeMinutes(r.createdAt)}`,
     status: r.status === "receded" ? "receded" : "active",
     note:
       r.note ||
@@ -104,14 +111,14 @@ function mapLiveReportToMarker(r: PublicFloodReport, order: number): DetailMarke
         r.isLocalPreview ? "Tersimpan pada pratinjau lokal sementara." : "Tersimpan di PostGIS."
       }`,
     photoDataUri: r.thumbUrls[0] || PHASE1_PREVIEW_MARKERS[0].photoDataUri,
-    isPreviewSample: false,
+    isPreviewSample: isTpl,
     isLiveReport: true,
     confirms: r.confirms,
     photoGeoOk: r.photoGeoOk,
-    sourceName: "Laporan Warga",
-    sourceDate: formatRelativeMinutes(r.createdAt),
-    confidence: r.confirms >= 1 || r.photoGeoOk ? 2 : 1,
-    sourceUrl: "",
+    sourceName: r.sourceName || "Laporan Warga",
+    sourceDate: r.sourceDate || formatRelativeMinutes(r.createdAt),
+    confidence: r.confidence ?? (r.confirms >= 1 || r.photoGeoOk ? 2 : 1),
+    sourceUrl: r.sourceUrl || "",
   };
 }
 
@@ -141,13 +148,13 @@ function buildFloodBlocksFromReports(reports: PublicFloodReport[]): GeoJSON.Feat
     });
   }
 
-  // Sertakan blok pratinjau historis bila belum ada blok laporan warga aktif agar peta 3D tetap informatif.
+  // Gunakan blok pratinjau bila belum ada blok laporan warga aktif agar peta 3D tetap informatif.
   if (liveFeatures.length === 0) {
     return PHASE1_PREVIEW_FLOOD_BLOCKS;
   }
   return {
     type: "FeatureCollection",
-    features: [...liveFeatures, ...PHASE1_PREVIEW_FLOOD_BLOCKS.features],
+    features: liveFeatures,
   };
 }
 
@@ -257,6 +264,7 @@ export function FloodMap() {
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [selectedId, setSelectedId] = useState<string | null>("preview-aur");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [layerMenuOpen, setLayerMenuOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -278,6 +286,8 @@ export function FloodMap() {
 
   const [feed, setFeed] = useState<ReportsFeedResponse>({
     storageMode: "local-preview",
+    realtimeAvailable: false,
+    lastSyncedAt: "",
     reports: [],
     unionedFloods: EMPTY_FC,
     heatmapPoints: EMPTY_FC,
@@ -318,19 +328,28 @@ export function FloodMap() {
 
   const allMarkers: DetailMarkerItem[] = useMemo(() => {
     const liveItems = feed.reports.map((r, i) => mapLiveReportToMarker(r, i + 1));
-    const offset = liveItems.length;
-    const refItems: DetailMarkerItem[] = PHASE1_PREVIEW_MARKERS.map((m, i) => ({
-      ...m,
-      order: offset + i + 1,
-      isLiveReport: false,
-    }));
-    const merged = [...liveItems, ...refItems];
+    const merged: DetailMarkerItem[] =
+      liveItems.length > 0
+        ? liveItems
+        : PHASE1_PREVIEW_MARKERS.map((m, i) => ({
+            ...m,
+            order: i + 1,
+            isLiveReport: false,
+          }));
     if (markerFilter === "all") return merged;
     return merged.filter((m) => m.status === markerFilter);
   }, [feed.reports, markerFilter]);
 
+  const effectiveSelectedId = useMemo(
+    () =>
+      allMarkers.some((m) => m.id === selectedId)
+        ? selectedId
+        : (allMarkers[0]?.id ?? null),
+    [allMarkers, selectedId]
+  );
+
   const selectedItem =
-    allMarkers.find((m) => m.id === selectedId) ?? null;
+    allMarkers.find((m) => m.id === effectiveSelectedId) ?? null;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -349,6 +368,47 @@ export function FloodMap() {
       // Tetap gunakan data terakhir bila koneksi sedang terputus
     }
   }, []);
+
+  const { syncState, lastSyncedLabel } = useRealtimeReports({
+    storageMode: feed.storageMode,
+    onRefresh: refreshFeed,
+  });
+
+  // Tangani deep-link dari halaman /riwayat (?lat=...&lon=...&label=...) begitu peta siap.
+  const deepLinkAppliedRef = useRef(false);
+  useEffect(() => {
+    if (mapStatus !== "ready" || deepLinkAppliedRef.current) return;
+    const map = mapRef.current;
+    if (!map || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const lat = Number(params.get("lat"));
+    const lon = Number(params.get("lon"));
+    const label = params.get("label");
+    if (
+      Number.isFinite(lat) &&
+      Number.isFinite(lon) &&
+      lat >= 0.5 &&
+      lat <= 4.8 &&
+      lon >= 97.0 &&
+      lon <= 100.8
+    ) {
+      deepLinkAppliedRef.current = true;
+      map.flyTo({
+        center: [lon, lat],
+        zoom: 15.6,
+        pitch: CAMERA_3D.pitch,
+        bearing: CAMERA_3D.bearing,
+        duration: 850,
+      });
+      queueMicrotask(() => {
+        showToast(
+          label
+            ? `Menampilkan lokasi riwayat: ${label}.`
+            : "Menampilkan lokasi riwayat banjir di Peta 3D."
+        );
+      });
+    }
+  }, [mapStatus, showToast]);
 
   useEffect(() => {
     let cancelled = false;
@@ -689,6 +749,7 @@ export function FloodMap() {
         }
 
         setSheetOpen(false);
+        setLayerMenuOpen(false);
         recordBadgeActivity({ type: "score_inspected" });
         setSelectedH3Cell({
           h3: props.h3,
@@ -903,7 +964,7 @@ export function FloodMap() {
     const orderedSingles = entries
       .filter((e): e is { type: "single"; item: DetailMarkerItem } => e.type === "single")
       .sort((a, b) =>
-        a.item.id === selectedId ? 1 : b.item.id === selectedId ? -1 : a.item.order - b.item.order
+        a.item.id === effectiveSelectedId ? 1 : b.item.id === effectiveSelectedId ? -1 : a.item.order - b.item.order
       );
     const clusters = entries.filter((e) => e.type === "cluster");
 
@@ -926,10 +987,12 @@ export function FloodMap() {
 
     for (const entry of orderedSingles) {
       const item = entry.item;
-      const isSelected = item.id === selectedId;
+      const isSelected = item.id === effectiveSelectedId;
       const el = buildMarkerElement(item, isSelected, () => {
         setSelectedId(item.id);
         setSheetOpen(true);
+        setLayerMenuOpen(false);
+        setSelectedH3Cell(null);
         map.easeTo({
           center: item.coordinates,
           duration: 500,
@@ -949,7 +1012,7 @@ export function FloodMap() {
 
       markersRef.current.set(item.id, marker);
     }
-  }, [allMarkers, mapZoom, selectedId, wizardOpen]);
+  }, [allMarkers, effectiveSelectedId, mapZoom, wizardOpen]);
 
   const handleToggleMode = useCallback(() => {
     const map = mapRef.current;
@@ -1028,6 +1091,7 @@ export function FloodMap() {
   const handleReportSubmitted = useCallback(
     (created: PublicFloodReport, storageMode: "supabase" | "local-preview") => {
       refreshFeed();
+      notifyRealtimeReportChange();
       setSelectedId(created.id);
       setSheetOpen(true);
       setMode("3d");
@@ -1061,6 +1125,7 @@ export function FloodMap() {
   const handleVoteUpdated = useCallback(
     (reportId: string, patch: { status?: "active" | "receded"; confirms?: number }) => {
       recordBadgeActivity({ type: "vote_cast" });
+      notifyRealtimeReportChange();
       setFeed((prev) => ({
         ...prev,
         reports: prev.reports.map((r) =>
@@ -1182,6 +1247,16 @@ export function FloodMap() {
             locating={locating}
             liveReportCount={feed.reports.length}
             historicalCount={feed.heatmapPoints.features.length}
+            syncState={syncState}
+            lastSyncedLabel={lastSyncedLabel}
+            open={layerMenuOpen}
+            onOpenChange={(nextOpen) => {
+              setLayerMenuOpen(nextOpen);
+              if (nextOpen) {
+                setSheetOpen(false);
+                setSelectedH3Cell(null);
+              }
+            }}
           />
         </div>
       ) : null}
