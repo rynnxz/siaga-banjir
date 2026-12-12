@@ -16,13 +16,13 @@ export const SUMUT_FIT_BOUNDS: [[number, number], [number, number]] = [
 ];
 
 // Batas geser kamera diberi ruang lega di sekitar Nias & pesisir agar Nias mudah dipusatkan di semua rasio layar,
-// sementara wilayah di luar Provinsi Sumatera Utara ditutupi masker putih bersih (sumut_mask.geojson).
+// sementara wilayah di luar Provinsi Sumatera Utara diredupkan dengan masker semi-transparan penuh dunia (sumut_mask.geojson).
 export const SUMUT_MAX_BOUNDS: [[number, number], [number, number]] = [
   [94.8, -2.0],
   [102.6, 5.6],
 ];
 
-export const MAP_MIN_ZOOM = 5.0;
+export const MAP_MIN_ZOOM = 5.6;
 export const MAP_MAX_ZOOM = 18.5;
 
 export const CAMERA_3D = {

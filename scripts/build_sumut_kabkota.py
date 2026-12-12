@@ -196,7 +196,7 @@ def main() -> None:
         .buffer(0.018)
         .simplify(0.004, preserve_topology=True)
     )
-    world_canvas = box(80.0, -15.0, 120.0, 18.0)
+    world_canvas = box(-179.9, -84.9, 179.9, 84.9)
     mask_geom = world_canvas.difference(sumut_union)
 
     mask_dict = mapping(mask_geom)

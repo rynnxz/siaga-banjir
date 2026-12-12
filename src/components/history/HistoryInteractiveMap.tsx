@@ -175,7 +175,7 @@ export function HistoryInteractiveMap({
         rawAdminRef.current = gj;
         rawKabKotaRef.current = sumutGj;
 
-        // Masker inversi putih bersih di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias)
+        // Masker inversi semi-transparan di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias)
         map.addSource("history-sumut-mask", {
           type: "geojson",
           data: "/data/sumut_mask.geojson",
@@ -186,8 +186,8 @@ export function HistoryInteractiveMap({
           source: "history-sumut-mask",
           filter: ["==", ["get", "role"], "outside-mask"],
           paint: {
-            "fill-color": "#FFFFFF",
-            "fill-opacity": 1,
+            "fill-color": "#E8F0FA",
+            "fill-opacity": 0.72,
           },
         });
         map.addLayer({
@@ -197,8 +197,8 @@ export function HistoryInteractiveMap({
           filter: ["==", ["get", "role"], "province-outline"],
           paint: {
             "line-color": "#16326E",
-            "line-width": 1.6,
-            "line-opacity": 0.45,
+            "line-width": 1.9,
+            "line-opacity": 0.6,
           },
         });
 

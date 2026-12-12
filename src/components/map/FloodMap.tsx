@@ -592,8 +592,8 @@ export function FloodMap() {
         "buildings-2d"
       );
 
-      // Masker inversi putih bersih di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias).
-      // Dipasang di atas label & tile peta dasar agar Aceh/Riau/Sumbar/Malaysia tidak tampil membingungkan.
+      // Masker inversi tipis semi-transparan di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias).
+      // Outer ring mencakup seluruh dunia (-179.9..179.9, -84.9..84.9) agar wilayah luar selalu teredup mulus.
       map.addSource("sumut-mask", {
         type: "geojson",
         data: "/data/sumut_mask.geojson",
@@ -604,8 +604,8 @@ export function FloodMap() {
         source: "sumut-mask",
         filter: ["==", ["get", "role"], "outside-mask"],
         paint: {
-          "fill-color": "#FFFFFF",
-          "fill-opacity": 1,
+          "fill-color": "#E8F0FA",
+          "fill-opacity": 0.72,
         },
       });
       map.addLayer({
@@ -615,8 +615,8 @@ export function FloodMap() {
         filter: ["==", ["get", "role"], "province-outline"],
         paint: {
           "line-color": "#16326E",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.8, 11, 1.3],
-          "line-opacity": 0.48,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 2.2, 11, 1.5],
+          "line-opacity": 0.62,
         },
       });
 
