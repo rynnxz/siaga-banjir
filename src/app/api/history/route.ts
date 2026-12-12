@@ -6,6 +6,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const data = await getHistoryAnalytics({
       year: searchParams.get("year") ?? "all",
+      kabkota: searchParams.get("kabkota") ?? "all",
       kecamatan: searchParams.get("kecamatan") ?? "all",
       kelurahan: searchParams.get("kelurahan") ?? "all",
       cause: searchParams.get("cause") ?? "all",

@@ -145,13 +145,13 @@ describe("Reports Store Security, Buffer, Votes & 24h Expire", () => {
 
   it("seeds interactive template reports for pre-migration preview without inflating heatmap counts", async () => {
     const seededCount = __seedTemplateReportsForPreview();
-    expect(seededCount).toBe(6);
+    expect(seededCount).toBe(10);
 
     const feed = await getReportsFeed();
     expect(feed.storageMode).toBe("local-preview");
-    expect(feed.reports).toHaveLength(6);
+    expect(feed.reports).toHaveLength(10);
     expect(feed.reports.every((r) => r.isTemplate === true)).toBe(true);
-    expect(feed.heatmapPoints.features.length).toBe(67);
+    expect(feed.heatmapPoints.features.length).toBe(99);
 
     // Voting works directly on template reports so UI can be tested before SQL migration
     const first = feed.reports[0];

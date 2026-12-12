@@ -112,10 +112,18 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
   );
 
   const handleSelectAreaFilter = useCallback(
-    (level: "kecamatan" | "kelurahan", code: string) => {
-      if (level === "kecamatan") {
+    (level: "kabkota" | "kecamatan" | "kelurahan", code: string) => {
+      if (level === "kabkota") {
         void applyFilters({
           ...filtersRef.current,
+          kabkota: code,
+          kecamatan: "all",
+          kelurahan: "all",
+        });
+      } else if (level === "kecamatan") {
+        void applyFilters({
+          ...filtersRef.current,
+          kabkota: "12.71",
           kecamatan: code,
           kelurahan: "all",
         });
@@ -125,6 +133,7 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
         );
         void applyFilters({
           ...filtersRef.current,
+          kabkota: "12.71",
           kecamatan: kelObj?.parentCode ?? filtersRef.current.kecamatan,
           kelurahan: code,
         });
@@ -159,10 +168,14 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
 
   const hasCustomFilter =
     filters.year !== "all" ||
+    filters.kabkota !== "all" ||
     filters.kecamatan !== "all" ||
     filters.kelurahan !== "all" ||
     filters.cause !== "all" ||
     filters.source !== "all";
+
+  const isMedanOnly = filters.kabkota === "12.71";
+  const allowMedanDrilldown = filters.kabkota === "all" || filters.kabkota === "12.71";
 
   const syncBadge =
     syncState === "realtime-db"
@@ -180,7 +193,7 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
         : {
             dot: "bg-[#F0A818]",
             bg: "bg-[#FFF8E6] text-[#7C2D12] ring-[#F0A818]/45",
-            label: `Arsip 67 + Mode Template · Auto-sinkron (${lastSyncedLabel} WIB)`,
+            label: `Arsip Sumut + Mode Template · Auto-sinkron (${lastSyncedLabel} WIB)`,
           };
 
   return (
@@ -200,10 +213,10 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
             </span>
           </div>
           <h1 className="font-editorial text-2xl font-bold text-[#16326E] sm:text-3xl">
-            Riwayat Banjir Kota Medan &amp; Sumut
+            Riwayat Banjir Sumatera Utara
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-700">
-            Jelajahi langsung peta riwayat banjir (2020–2026), grafik musiman, dan linimasa sumber terbuka pada 21 kecamatan &amp; 151 kelurahan Kota Medan.
+            Jelajahi langsung peta riwayat banjir (2020–2026) lintas 33 Kabupaten/Kota Sumatera Utara serta pilot resolusi tinggi 21 kecamatan &amp; 151 kelurahan Kota Medan.
           </p>
         </div>
 
@@ -235,12 +248,12 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
         </div>
       </header>
 
-      {/* Filter interaktif */}
+      {/* Filter interaktif 33 Kab/Kota Sumut + detail Kota Medan */}
       <section
-        aria-label="Filter riwayat banjir"
+        aria-label="Filter riwayat banjir Sumatera Utara"
         className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div>
             <label
               htmlFor="f-year"
@@ -265,24 +278,58 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
 
           <div>
             <label
-              htmlFor="f-kec"
+              htmlFor="f-kabkota"
               className="block text-[11px] font-bold text-[#16326E] uppercase"
             >
-              Kecamatan
+              Kab/Kota Sumut
             </label>
             <select
-              id="f-kec"
-              value={filters.kecamatan}
+              id="f-kabkota"
+              value={filters.kabkota}
               onChange={(e) =>
                 applyFilters({
                   ...filters,
-                  kecamatan: e.target.value,
+                  kabkota: e.target.value,
+                  kecamatan: "all",
                   kelurahan: "all",
                 })
               }
               className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
             >
-              <option value="all">Semua 21 kecamatan</option>
+              <option value="all">Semua 33 Kab/Kota Sumut</option>
+              {data.filterOptions.kabkota.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.shortName}
+                  {k.hasHighResPilot ? " (Detail Kel)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="f-kec"
+              className="block text-[11px] font-bold text-[#16326E] uppercase"
+            >
+              Kecamatan Medan
+            </label>
+            <select
+              id="f-kec"
+              value={filters.kecamatan}
+              disabled={!allowMedanDrilldown}
+              onChange={(e) =>
+                applyFilters({
+                  ...filters,
+                  kabkota: e.target.value === "all" ? filters.kabkota : "12.71",
+                  kecamatan: e.target.value,
+                  kelurahan: "all",
+                })
+              }
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900 disabled:opacity-55"
+            >
+              <option value="all">
+                {allowMedanDrilldown ? "Semua 21 kec. Medan" : "Khusus Kota Medan"}
+              </option>
               {data.filterOptions.kecamatan.map((k) => (
                 <option key={k.code} value={k.code}>
                   {k.name}
@@ -296,18 +343,25 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
               htmlFor="f-kel"
               className="block text-[11px] font-bold text-[#16326E] uppercase"
             >
-              Kelurahan
+              Kelurahan Medan
             </label>
             <select
               id="f-kel"
               value={filters.kelurahan}
+              disabled={!allowMedanDrilldown}
               onChange={(e) =>
-                applyFilters({ ...filters, kelurahan: e.target.value })
+                applyFilters({
+                  ...filters,
+                  kabkota: e.target.value === "all" ? filters.kabkota : "12.71",
+                  kelurahan: e.target.value,
+                })
               }
-              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900"
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-semibold text-slate-900 disabled:opacity-55"
             >
               <option value="all">
-                Semua kelurahan ({availableKelurahan.length})
+                {allowMedanDrilldown
+                  ? `Semua kelurahan (${availableKelurahan.length})`
+                  : "Khusus Kota Medan"}
               </option>
               {availableKelurahan.map((k) => (
                 <option key={k.code} value={k.code}>
@@ -419,6 +473,7 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
                 onClick={() =>
                   applyFilters({
                     year: "all",
+                    kabkota: "all",
                     kecamatan: "all",
                     kelurahan: "all",
                     cause: "all",
@@ -475,13 +530,17 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
 
         <div className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
           <p className="text-[11px] font-bold text-slate-600 uppercase">
-            Kecamatan Terbanyak
+            {isMedanOnly ? "Kecamatan Terbanyak" : "Cakupan Kab/Kota Sumut"}
           </p>
           <p className="mt-1 text-base leading-tight font-black text-[#0E4A2E] sm:text-xl">
-            {data.kpis.topKecamatanName}
+            {isMedanOnly
+              ? data.kpis.topKecamatanName
+              : `${data.kpis.coveredKabKotaCount} / 33 Kab/Kota`}
           </p>
           <p className="tabular-nums mt-1 text-[11px] font-medium text-slate-600">
-            {data.kpis.topKecamatanCount} kejadian tercatat
+            {isMedanOnly
+              ? `${data.kpis.topKecamatanCount} kejadian tercatat`
+              : `Tertinggi: ${data.kpis.topKabKotaName} (${data.kpis.topKabKotaCount})`}
           </p>
         </div>
 
@@ -507,11 +566,13 @@ export function HistoryDashboard({ initialData }: HistoryDashboardProps) {
         >
           <div className={viewMode === "map" ? "min-w-0 lg:col-span-8" : "min-w-0"}>
             <HistoryInteractiveMap
+              kabkotaCounts={data.choroplethKabKota}
               kecCounts={data.choroplethKec}
               kelCounts={data.choroplethKel}
               events={data.timeline}
               years={data.filterOptions.years}
               activeYear={filters.year}
+              activeKabKota={filters.kabkota}
               onChangeYear={handleChangeYear}
               onSelectAreaFilter={handleSelectAreaFilter}
               focusedEventId={focusedEventId}

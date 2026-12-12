@@ -8,15 +8,18 @@ export interface KelurahanJumpTarget {
   code: string;
   name: string;
   kecamatan: string;
+  level?: "kabkota" | "kelurahan";
+  zoom?: number;
   coordinates: [number, number]; // [lon, lat]
 }
 
 const HOTSPOT_PRESETS: KelurahanJumpTarget[] = [
-  { code: "12.71.15.1001", name: "Aur", kecamatan: "Medan Maimun", coordinates: [98.6806, 3.5819] },
-  { code: "12.71.11.1001", name: "Gedung Johor", kecamatan: "Medan Johor", coordinates: [98.6744, 3.5326] },
-  { code: "12.71.15.1005", name: "Sei Mati", kecamatan: "Medan Maimun", coordinates: [98.6838, 3.5754] },
-  { code: "12.71.08.1001", name: "Belawan I", kecamatan: "Medan Belawan", coordinates: [98.6868, 3.7752] },
-  { code: "12.71.21.1004", name: "Beringin", kecamatan: "Medan Selayang", coordinates: [98.6345, 3.5592] },
+  { code: "12.71.15.1001", name: "Kel. Aur (Kampung Aur)", kecamatan: "Kota Medan", level: "kelurahan", zoom: 15.2, coordinates: [98.6806, 3.5819] },
+  { code: "12.07", name: "Kab. Deli Serdang", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 11.4, coordinates: [98.813, 3.524] },
+  { code: "12.75", name: "Kota Binjai", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 12.6, coordinates: [98.4854, 3.6001] },
+  { code: "12.05", name: "Kab. Langkat", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 10.6, coordinates: [98.451, 3.758] },
+  { code: "12.76", name: "Kota Tebing Tinggi", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 13.0, coordinates: [99.1625, 3.3285] },
+  { code: "12.01", name: "Kab. Tapanuli Tengah", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 10.5, coordinates: [98.826, 1.693] },
 ];
 
 function computeFeatureCentroid(geom: GeoJSON.Geometry): [number, number] | null {
@@ -51,38 +54,78 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   useEffect(() => {
     if (!open || loadedFull) return;
     let cancelled = false;
-    fetch("/data/admin_areas.geojson")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((fc: GeoJSON.FeatureCollection | null) => {
-        if (cancelled || !fc?.features) return;
-        const kecNames = new Map<string, string>();
-        for (const f of fc.features) {
-          const p = f.properties as Record<string, string | null> | null;
-          if (p?.level === "kecamatan" && p.code && p.name) {
-            kecNames.set(p.code, p.name);
+    Promise.all([
+      fetch("/data/sumut_kabkota.geojson").then((r) => (r.ok ? r.json() : null)),
+      fetch("/data/admin_areas.geojson").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(
+        ([sumutFc, medanFc]: [
+          GeoJSON.FeatureCollection | null,
+          GeoJSON.FeatureCollection | null,
+        ]) => {
+          if (cancelled) return;
+          const results: KelurahanJumpTarget[] = [];
+
+          if (sumutFc?.features) {
+            for (const f of sumutFc.features) {
+              const p = f.properties as Record<string, unknown> | null;
+              const code = typeof p?.code === "string" ? p.code : "";
+              const shortName =
+                typeof p?.short_name === "string"
+                  ? p.short_name
+                  : typeof p?.name === "string"
+                    ? p.name
+                    : "";
+              const lon = Number(p?.centroid_lon);
+              const lat = Number(p?.centroid_lat);
+              if (!code || !shortName || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+              results.push({
+                code,
+                name: shortName,
+                kecamatan: "Sumatera Utara",
+                level: "kabkota",
+                zoom: code === "12.71" ? 13.0 : 11.2,
+                coordinates: [lon, lat],
+              });
+            }
+          }
+
+          if (medanFc?.features) {
+            const kecNames = new Map<string, string>();
+            for (const f of medanFc.features) {
+              const p = f.properties as Record<string, string | null> | null;
+              if (p?.level === "kecamatan" && p.code && p.name) {
+                kecNames.set(p.code, p.name);
+              }
+            }
+            for (const f of medanFc.features) {
+              const p = f.properties as Record<string, string | null> | null;
+              if (p?.level !== "kelurahan" || !p.code || !p.name || !f.geometry) continue;
+              const center = computeFeatureCentroid(f.geometry);
+              if (!center) continue;
+              results.push({
+                code: p.code,
+                name: `Kel. ${p.name}`,
+                kecamatan: `${(p.parent_code ? kecNames.get(p.parent_code) : "") ?? "Medan"}, Kota Medan`,
+                level: "kelurahan",
+                zoom: 15.2,
+                coordinates: center,
+              });
+            }
+          }
+
+          if (results.length > 0) {
+            results.sort((a, b) => {
+              if (a.level !== b.level) return a.level === "kabkota" ? -1 : 1;
+              return a.name.localeCompare(b.name, "id");
+            });
+            setAllAreas(results);
+            setLoadedFull(true);
           }
         }
-        const kels: KelurahanJumpTarget[] = [];
-        for (const f of fc.features) {
-          const p = f.properties as Record<string, string | null> | null;
-          if (p?.level !== "kelurahan" || !p.code || !p.name || !f.geometry) continue;
-          const center = computeFeatureCentroid(f.geometry);
-          if (!center) continue;
-          kels.push({
-            code: p.code,
-            name: p.name,
-            kecamatan: (p.parent_code ? kecNames.get(p.parent_code) : "") ?? "Kota Medan",
-            coordinates: center,
-          });
-        }
-        if (kels.length > 0) {
-          kels.sort((a, b) => a.name.localeCompare(b.name, "id"));
-          setAllAreas(kels);
-          setLoadedFull(true);
-        }
-      })
+      )
       .catch(() => {
-        // Tetap pakai 5 preset hotspot jika gagal memuat GeoJSON
+        // Tetap pakai preset hotspot Sumut jika gagal memuat GeoJSON
       });
     return () => {
       cancelled = true;
@@ -118,21 +161,21 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
         (a) =>
           a.name.toLowerCase().includes(q) ||
           a.kecamatan.toLowerCase().includes(q) ||
-          a.code.includes(q),
+          a.code.includes(q)
       )
       .slice(0, 8);
   }, [allAreas, query]);
 
   return (
-    <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[290px] sm:max-w-[330px]">
-      <h1 className="sr-only">Peta Banjir Medan &amp; Sumatera Utara</h1>
+    <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[290px] sm:max-w-[340px]">
+      <h1 className="sr-only">Siaga Banjir Sumut: Peta 3D/2D &amp; Analitik Banjir Sumatera Utara</h1>
       <div className="flex h-12 items-center gap-2 rounded-2xl bg-white/95 px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
         <span className="md:hidden">
           <MascotLogo size="sm" />
         </span>
         <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 md:block" aria-hidden="true" />
         <label htmlFor="quick-jump-kel-input" className="sr-only">
-          Cari kelurahan di Kota Medan
+          Cari 33 Kab/Kota Sumatera Utara atau 151 kelurahan Kota Medan
         </label>
         <input
           ref={inputRef}
@@ -151,7 +194,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
             setQuery(e.target.value);
             if (!open) setOpen(true);
           }}
-          placeholder="Cari kelurahan di Medan..."
+          placeholder="Cari Kab/Kota Sumut atau kelurahan..."
           className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none sm:text-[13px]"
         />
         {query ? (
@@ -172,17 +215,19 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
       {open ? (
         <div
           role="listbox"
-          aria-label="Daftar kelurahan Medan"
+          aria-label="Daftar wilayah Sumatera Utara"
           className="mt-2 w-full rounded-2xl bg-white/98 p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
         >
           <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            {query.trim() ? `Hasil (${matches.length} dari 151 kelurahan)` : "Lokasi Rawan Populer"}
+            {query.trim()
+              ? `Hasil (${matches.length} dari 184 wilayah Sumut)`
+              : "Wilayah Rawan Populer Sumut"}
           </p>
 
           <ul className="max-h-[220px] space-y-0.5 overflow-y-auto">
             {matches.length === 0 ? (
               <li className="rounded-xl px-2.5 py-2 text-xs text-slate-600">
-                Kelurahan tidak ditemukan.
+                Wilayah tidak ditemukan di Sumatera Utara.
               </li>
             ) : (
               matches.map((item) => (
@@ -196,11 +241,11 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                     }}
                     className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#EEF4FB]"
                   >
-                    <span className="flex items-center gap-1.5 font-bold text-[#16326E]">
+                    <span className="flex min-w-0 items-center gap-1.5 font-bold text-[#16326E]">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F0A818]" aria-hidden="true" />
-                      <span>{item.name}</span>
+                      <span className="truncate">{item.name}</span>
                     </span>
-                    <span className="truncate text-[11px] text-slate-600">{item.kecamatan}</span>
+                    <span className="shrink-0 truncate text-[11px] text-slate-600">{item.kecamatan}</span>
                   </button>
                 </li>
               ))

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RINGKASAN_NamaTim_NamaKampus - Peta Banjir Medan &amp; Sumut</title>
+    <title>RINGKASAN_NamaTim_NamaKampus - Siaga Banjir Sumut</title>
     <style>
       @page {
         size: A4;
@@ -140,7 +140,7 @@
 
     <div class="sheet">
       <h1>
-        Peta Banjir Medan &amp; Sumatera Utara: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat, dan Flood Score H3 Terkalibrasi
+        Siaga Banjir Sumut: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat 33 Kab/Kota, dan Flood Score H3 Terkalibrasi
       </h1>
 
       <table class="meta">
@@ -164,14 +164,14 @@
 
       <h2>1. Permasalahan &amp; Tujuan</h2>
       <p>
-        Kota Medan dan wilayah Sumatera Utara berulang kali mengalami banjir sungai (DAS Deli, Babura, Belawan, Percut) serta banjir rob pesisir (Medan Belawan, Marelan, Labuhan). Namun, rekap kejadian historis, peringatan cuaca BMKG, peta topografi, dan kondisi genangan ruas jalan masih tersebar terpisah tanpa keterbukaan sumber di tingkat kelurahan. Kami membangun <strong>Peta Banjir Medan &amp; Sumut</strong> sebagai web dashboard multi-perangkat 100% open data untuk membantu warga memantau dan melaporkan genangan berfoto secara anonim, sekaligus membantu pemangku kepentingan menganalisis pola berulang berbasis bukti.
+        Kota Medan dan wilayah Sumatera Utara berulang kali mengalami banjir sungai (DAS Deli, Babura, Belawan, Padang, Asahan, Barumun), banjir bandang pantai barat (Tapanuli Tengah, Sibolga, Tapsel, Langkat), serta banjir rob pesisir (Medan Belawan, Tanjungbalai). Namun, rekap kejadian historis, peringatan cuaca BMKG, peta topografi, dan kondisi genangan ruas jalan masih tersebar terpisah tanpa keterbukaan sumber. Kami membangun <strong>Siaga Banjir Sumut</strong> sebagai web dashboard multi-perangkat 100% open data untuk membantu warga memantau dan melaporkan genangan berfoto secara anonim lintas 33 Kab/Kota Sumut, dilengkapi pilot resolusi tinggi 151 kelurahan Kota Medan.
       </p>
 
       <h2>2. Sumber &amp; Kualitas Data (18 Sumber Terverifikasi)</h2>
       <p>
         Seluruh sumber tercatat transparan di halaman <code>/referensi</code> beserta tautan resmi dan hitungan rekaman aktual:
-        (a) poligon <strong>21/21 kecamatan &amp; 151/151 kelurahan</strong> Kota Medan berkode Kemendagri <code>12.71.*</code> (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 <em>unmatched</em>);
-        (b) <strong>67 kejadian banjir unik (2020–2026)</strong> menggunakan definisi konsisten <code>1 kejadian = kombinasi unik (kelurahan, tanggal WIB)</code> dari BPBD Kota Medan, BNPB/DIBI, serta fakta terstruktur + <code>source_url</code> dari 8 media kredibel (nol penyalinan teks artikel);
+        (a) poligon <strong>33/33 Kab/Kota Sumatera Utara</strong> + pilot detail <strong>21/21 kecamatan &amp; 151/151 kelurahan Kota Medan</strong> berkode Kemendagri <code>12.*</code> (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 <em>unmatched</em>);
+        (b) <strong>99 kejadian banjir unik (2020–2026)</strong> lintas 20 Kab/Kota Sumut (67 detail kelurahan Kota Medan + 32 lintas 19 Kab/Kota Sumut lainnya) dari BPBD, BNPB/DIBI, serta fakta terstruktur + <code>source_url</code> dari 8 media kredibel (nol penyalinan teks artikel);
         (c) topografi <strong>Copernicus DEM GLO-30 (30 m)</strong> (<code>N03_00_E098_00</code>, elevasi <code>0,0..75,2 m</code>), <strong>280 segmen sungai/kanal OSM</strong>, dan <strong>1.857 ruas jalan arteri OSM</strong> pada <strong>2.269 sel H3 res-9</strong>;
         (d) API Prakiraan Cuaca 3 Hari BMKG (<code>adm4</code>, cache server 3 jam), RSS Nowcast BMKG Sumut (15 mnt), dan Open-Meteo (arsip hujan 4.362 hari 2015–2026 + prakiraan 72 jam).
         Laporan warga mewajibkan bukti foto WebP <code>&lt;500 KB</code> yang dihapus metadata EXIF-nya di browser, dicek duplikasi 64-bit dHash, tanpa login/PII (UU PDP), dan kedaluwarsa otomatis 24 jam.

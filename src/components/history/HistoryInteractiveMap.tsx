@@ -23,25 +23,36 @@ import type { FloodEventRecord } from "@/lib/server/historyData";
 import { SourceChip } from "@/components/layout/SourceChip";
 
 export interface HistoryInteractiveMapProps {
+  kabkotaCounts: Record<string, number>;
   kecCounts: Record<string, number>;
   kelCounts: Record<string, number>;
   events: FloodEventRecord[];
   years: number[];
   activeYear: string;
+  activeKabKota: string;
   onChangeYear: (year: string) => void;
-  onSelectAreaFilter?: (level: "kecamatan" | "kelurahan", code: string) => void;
+  onSelectAreaFilter?: (
+    level: "kabkota" | "kecamatan" | "kelurahan",
+    code: string
+  ) => void;
   focusedEventId?: string | null;
   onClearFocusedEvent?: () => void;
   tall?: boolean;
 }
+
+const SUMUT_FIT_BOUNDS: [[number, number], [number, number]] = [
+  [97.05, 0.55],
+  [100.45, 4.3],
+];
 
 interface AdminFeatureCollection extends GeoJSON.FeatureCollection {
   features: (GeoJSON.Feature & {
     properties: {
       code: string;
       name: string;
-      level: "kecamatan" | "kelurahan";
-      parent_code: string | null;
+      short_name?: string;
+      level: "kabkota" | "kecamatan" | "kelurahan";
+      parent_code?: string | null;
       count?: number;
     };
   })[];
@@ -64,11 +75,13 @@ function getCauseColor(cause: string, origin: "history" | "report"): string {
 }
 
 export function HistoryInteractiveMap({
+  kabkotaCounts,
   kecCounts,
   kelCounts,
   events,
   years,
   activeYear,
+  activeKabKota,
   onChangeYear,
   onSelectAreaFilter,
   focusedEventId,
@@ -78,14 +91,17 @@ export function HistoryInteractiveMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const rawAdminRef = useRef<AdminFeatureCollection | null>(null);
+  const rawKabKotaRef = useRef<AdminFeatureCollection | null>(null);
 
   const [displayMode, setDisplayMode] = useState<MapDisplayMode>("hybrid");
-  const [level, setLevel] = useState<"kecamatan" | "kelurahan">("kecamatan");
+  const [level, setLevel] = useState<"kabkota" | "kecamatan" | "kelurahan">(
+    activeKabKota === "12.71" ? "kecamatan" : "kabkota"
+  );
   const [selectedArea, setSelectedArea] = useState<{
     code: string;
     name: string;
     count: number;
-    level: "kecamatan" | "kelurahan";
+    level: "kabkota" | "kecamatan" | "kelurahan";
   } | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -142,10 +158,10 @@ export function HistoryInteractiveMap({
     const map = new MapLibreMap({
       container: containerRef.current,
       style: createMedanPastelStyle("2d"),
-      bounds: MEDAN_BOUNDS,
-      fitBoundsOptions: { padding: 26 },
+      bounds: activeKabKota === "12.71" ? MEDAN_BOUNDS : SUMUT_FIT_BOUNDS,
+      fitBoundsOptions: { padding: 24 },
       maxBounds: SUMUT_MAX_BOUNDS,
-      minZoom: 9.8,
+      minZoom: 6.4,
       maxZoom: 16.5,
       attributionControl: false,
     });
@@ -154,9 +170,14 @@ export function HistoryInteractiveMap({
 
     map.on("load", async () => {
       try {
-        const resp = await fetch("/data/admin_areas.geojson");
-        const gj = (await resp.json()) as AdminFeatureCollection;
+        const [medanResp, sumutResp] = await Promise.all([
+          fetch("/data/admin_areas.geojson"),
+          fetch("/data/sumut_kabkota.geojson"),
+        ]);
+        const gj = (await medanResp.json()) as AdminFeatureCollection;
+        const sumutGj = (await sumutResp.json()) as AdminFeatureCollection;
         rawAdminRef.current = gj;
+        rawKabKotaRef.current = sumutGj;
 
         map.addSource("history-choropleth-src", {
           type: "geojson",
@@ -280,12 +301,17 @@ export function HistoryInteractiveMap({
           if (!feat?.properties) return;
           setSelectedEventId(null);
           onClearFocusedEvent?.();
+          const rawLvl = String(feat.properties.level);
           setSelectedArea({
             code: String(feat.properties.code),
-            name: String(feat.properties.name),
+            name: String(feat.properties.short_name || feat.properties.name),
             count: Number(feat.properties.count ?? 0),
             level:
-              feat.properties.level === "kelurahan" ? "kelurahan" : "kecamatan",
+              rawLvl === "kelurahan"
+                ? "kelurahan"
+                : rawLvl === "kecamatan"
+                  ? "kecamatan"
+                  : "kabkota",
           });
         });
 
@@ -308,7 +334,7 @@ export function HistoryInteractiveMap({
       map.remove();
       mapRef.current = null;
     };
-  }, [onClearFocusedEvent]);
+  }, [activeKabKota, onClearFocusedEvent]);
 
   // Resize otomatis ketika tinggi peta berubah (mode Semua vs Peta Langsung).
   useEffect(() => {
@@ -318,15 +344,26 @@ export function HistoryInteractiveMap({
     return () => window.clearTimeout(t);
   }, [tall]);
 
-  // Sinkronisasi data koroplet + titik kejadian ke MapLibre.
+  // Sinkronisasi data koroplet (33 Kab/Kota Sumut / 21 Kec Medan / 151 Kel Medan) + titik kejadian ke MapLibre.
   useEffect(() => {
     const map = mapRef.current;
-    const raw = rawAdminRef.current;
-    if (!map || !raw || !mapReady) return;
+    const rawMedan = rawAdminRef.current;
+    const rawSumut = rawKabKotaRef.current;
+    if (!map || !rawMedan || !rawSumut || !mapReady) return;
 
-    const countsMap = level === "kecamatan" ? kecCounts : kelCounts;
-    const areaFeatures = raw.features
-      .filter((f) => f.properties.level === level && f.geometry)
+    const countsMap =
+      level === "kabkota"
+        ? kabkotaCounts
+        : level === "kecamatan"
+          ? kecCounts
+          : kelCounts;
+    const sourceFeatures =
+      level === "kabkota"
+        ? rawSumut.features
+        : rawMedan.features.filter((f) => f.properties.level === level);
+
+    const areaFeatures = sourceFeatures
+      .filter((f) => Boolean(f.geometry))
       .map((f) => ({
         ...f,
         properties: {
@@ -365,7 +402,7 @@ export function HistoryInteractiveMap({
     });
 
     map.triggerRepaint();
-  }, [kecCounts, kelCounts, level, eventsWithCoords, mapReady]);
+  }, [kabkotaCounts, kecCounts, kelCounts, level, eventsWithCoords, mapReady]);
 
   // Sinkronisasi visibilitas layer (Gabungan / Titik Saja / Koroplet).
   useEffect(() => {
@@ -431,7 +468,21 @@ export function HistoryInteractiveMap({
   function handleResetView() {
     const map = mapRef.current;
     if (!map) return;
-    map.fitBounds(MEDAN_BOUNDS, { padding: 26, duration: 500 });
+    map.fitBounds(level === "kabkota" ? SUMUT_FIT_BOUNDS : MEDAN_BOUNDS, {
+      padding: 24,
+      duration: 550,
+    });
+  }
+
+  function handleLevelSwitch(nextLvl: "kabkota" | "kecamatan" | "kelurahan") {
+    setLevel(nextLvl);
+    setSelectedArea(null);
+    const map = mapRef.current;
+    if (!map) return;
+    map.fitBounds(nextLvl === "kabkota" ? SUMUT_FIT_BOUNDS : MEDAN_BOUNDS, {
+      padding: 24,
+      duration: 600,
+    });
   }
 
   return (
@@ -448,7 +499,7 @@ export function HistoryInteractiveMap({
             <span>Peta Riwayat Banjir Langsung</span>
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            Menampilkan {eventsWithCoords.length} titik kejadian pada peta jalan &amp; sungai Medan. Ketuk titik untuk detail atau wilayah untuk menyaring.
+            Menampilkan {eventsWithCoords.length} titik kejadian banjir se-Sumatera Utara. Ketuk titik untuk detail atau wilayah untuk menyaring.
           </p>
         </div>
 
@@ -488,23 +539,26 @@ export function HistoryInteractiveMap({
               aria-label="Tingkat wilayah koroplet"
               className="inline-flex rounded-xl bg-[#FAF8F3] p-1 ring-1 ring-[#16326E]/12"
             >
-              {(["kecamatan", "kelurahan"] as const).map((lvl) => (
+              {(
+                [
+                  { id: "kabkota", label: "33 Kab/Kota" },
+                  { id: "kecamatan", label: "21 Kec Medan" },
+                  { id: "kelurahan", label: "151 Kel Medan" },
+                ] as const
+              ).map((lvl) => (
                 <button
-                  key={lvl}
+                  key={lvl.id}
                   type="button"
                   role="radio"
-                  aria-checked={level === lvl}
-                  onClick={() => {
-                    setLevel(lvl);
-                    setSelectedArea(null);
-                  }}
-                  className={`min-h-9 rounded-lg px-2.5 text-[11px] font-bold transition ${
-                    level === lvl
+                  aria-checked={level === lvl.id}
+                  onClick={() => handleLevelSwitch(lvl.id)}
+                  className={`min-h-9 rounded-lg px-2 text-[11px] font-bold transition ${
+                    level === lvl.id
                       ? "bg-[#0E4A2E] text-white"
                       : "text-[#0E4A2E] hover:bg-white"
                   }`}
                 >
-                  {lvl === "kecamatan" ? "21 Kec" : "151 Kel"}
+                  {lvl.label}
                 </button>
               ))}
             </div>

@@ -44,7 +44,7 @@ export default async function ReferensiPage() {
           Referensi Data, Lisensi &amp; Metodologi
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-700">
-          Menjawab &ldquo;datanya dari mana?&rdquo; secara terbuka. Seluruh angka riwayat, cuaca, dan peta pada Peta Banjir Medan &amp; Sumut bersumber dari {sources.length} sumber terverifikasi dengan tautan langsung ke rujukan asli.
+          Menjawab &ldquo;datanya dari mana?&rdquo; secara terbuka. Seluruh angka riwayat (33 Kab/Kota Sumut + pilot detail 151 kelurahan Kota Medan), cuaca BMKG, dan peta pada <strong>Siaga Banjir Sumut</strong> bersumber dari {sources.length} sumber terverifikasi dengan tautan langsung ke rujukan asli.
         </p>
       </header>
 

@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { loadAdminAreas, type AdminAreaSummary } from "@/lib/server/historyData";
+import {
+  loadAdminAreas,
+  loadSumutKabKota,
+  type AdminAreaSummary,
+  type SumutKabKotaSummary,
+} from "@/lib/server/historyData";
 
 function createWeatherSupabaseClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -89,6 +94,7 @@ export interface WeatherPayload {
   fetchedAt: string;
   cacheTtlHours: number;
   isFallbackCache: boolean;
+  kabkotaOptions: SumutKabKotaSummary[];
   kecamatanOptions: AdminAreaSummary[];
   kelurahanOptions: AdminAreaSummary[];
 }
@@ -582,6 +588,7 @@ export async function getWeatherPayload(rawAdm4?: string): Promise<WeatherPayloa
     fetchedAt: forecastEntry.fetchedAt,
     cacheTtlHours: 3,
     isFallbackCache: forecastEntry.isFallback || nowcast.isFallbackCache,
+    kabkotaOptions: loadSumutKabKota(),
     kecamatanOptions: areas
       .filter((a) => a.level === "kecamatan")
       .sort((a, b) => a.name.localeCompare(b.name, "id")),

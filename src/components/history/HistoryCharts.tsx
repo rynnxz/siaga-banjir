@@ -163,12 +163,14 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
     ],
   };
 
-  const rankedActive = data.kecamatanRank.filter((k) => k.count > 0).slice(0, 12);
-  const rankDisplay = (rankedActive.length > 0 ? rankedActive : data.kecamatanRank.slice(0, 8)).slice().reverse();
+  const isMedanFiltered = data.filtersApplied.kabkota === "12.71";
+  const rankSource = isMedanFiltered ? data.kecamatanRank : data.kabkotaRank;
+  const rankedActive = rankSource.filter((k) => k.count > 0).slice(0, 12);
+  const rankDisplay = (rankedActive.length > 0 ? rankedActive : rankSource.slice(0, 8)).slice().reverse();
 
   const rankOption: echarts.EChartsCoreOption = {
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    grid: { left: 118, right: 28, top: 12, bottom: 24 },
+    grid: { left: 132, right: 28, top: 12, bottom: 24 },
     xAxis: {
       type: "value",
       minInterval: 1,
@@ -177,7 +179,11 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
     },
     yAxis: {
       type: "category",
-      data: rankDisplay.map((k) => k.name.replace(/^Medan\s+/i, "")),
+      data: rankDisplay.map((k) =>
+        isMedanFiltered
+          ? k.name.replace(/^Medan\s+/i, "")
+          : k.name.replace(/^Kabupaten\s+/i, "Kab. ")
+      ),
       axisLabel: { color: "#0F172A", fontSize: 11, fontWeight: 600 },
     },
     series: [
@@ -258,17 +264,25 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <EChartCard
-            title="Kecamatan mana paling sering terdampak?"
-            subtitle="Peringkat frekuensi kejadian tercatat (top kecamatan terdampak)."
-            filename="peringkat-kecamatan-banjir-medan"
+            title={
+              isMedanFiltered
+                ? "Kecamatan Medan mana paling sering terdampak?"
+                : "Kab/Kota Sumatera Utara mana paling sering tercatat?"
+            }
+            subtitle={
+              isMedanFiltered
+                ? "Peringkat frekuensi kejadian tercatat pada pilot detail Kota Medan."
+                : "Peringkat 12 teratas lintas 33 Kab/Kota Sumut (Kota Medan mencakup detail 151 kelurahan)."
+            }
+            filename="peringkat-wilayah-banjir-sumut"
             option={rankOption}
             heightClass="h-[420px]"
           />
         </div>
         <div className="lg:col-span-7">
           <EChartCard
-            title="Matriks panas 21 kecamatan × 12 bulan"
-            subtitle="Semakin gelap biru, semakin sering kelurahan pada kecamatan itu mencatat banjir."
+            title="Matriks panas 21 kecamatan Kota Medan × 12 bulan"
+            subtitle="Pilot resolusi tinggi Kota Medan: semakin gelap biru, semakin sering kelurahan mencatat banjir."
             filename="matriks-panas-banjir-medan"
             option={heatmapOption}
             heightClass="h-[460px]"

@@ -600,6 +600,24 @@ export function FloodMap() {
       setMapErrorMsg(null);
       setMapInstance(map);
 
+      map.addSource("sumut-kabkota", {
+        type: "geojson",
+        data: "/data/sumut_kabkota.geojson",
+      });
+      map.addLayer(
+        {
+          id: "sumut-kabkota-line",
+          type: "line",
+          source: "sumut-kabkota",
+          paint: {
+            "line-color": "#0E4A2E",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 6.5, 1.4, 11, 2.0, 14, 1.0],
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0.52, 12.5, 0.35, 14.5, 0.16],
+          },
+        },
+        "buildings-2d"
+      );
+
       map.addSource("medan-admin", {
         type: "geojson",
         data: "/data/admin_areas.geojson",
@@ -1166,13 +1184,14 @@ export function FloodMap() {
     (target: KelurahanJumpTarget) => {
       const map = mapRef.current;
       if (!map) return;
+      const targetZoom = target.zoom ?? 15.2;
       map.flyTo({
         center: target.coordinates,
-        zoom: 15.2,
-        pitch: modeRef.current === "3d" ? CAMERA_3D.pitch : 0,
-        duration: 700,
+        zoom: targetZoom,
+        pitch: modeRef.current === "3d" && targetZoom >= 13.5 ? CAMERA_3D.pitch : 0,
+        duration: 750,
       });
-      showToast(`Fokus ke Kel. ${target.name}, Kec. ${target.kecamatan}.`);
+      showToast(`Fokus ke ${target.name} (${target.kecamatan}).`);
     },
     [showToast]
   );

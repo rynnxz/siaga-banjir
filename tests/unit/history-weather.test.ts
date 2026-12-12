@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildHistoryCsv } from "@/lib/exportCsv";
-import { getHistoryAnalytics, getSourcesCatalog, loadAdminAreas } from "@/lib/server/historyData";
+import {
+  getHistoryAnalytics,
+  getSourcesCatalog,
+  loadAdminAreas,
+  loadSumutKabKota,
+} from "@/lib/server/historyData";
 import {
   isValidAdm4Code,
   parseBmkgForecast,
@@ -11,20 +16,29 @@ import {
 } from "@/lib/server/weatherData";
 
 describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () => {
-  it("loads all 21 kecamatan and 151 kelurahan Kota Medan from admin_areas.geojson", () => {
+  it("loads all 33 Kab/Kota Sumatera Utara plus 21 kecamatan and 151 kelurahan Kota Medan", () => {
+    const sumutKabs = loadSumutKabKota();
+    expect(sumutKabs).toHaveLength(33);
+    expect(sumutKabs.every((k) => /^12\.\d{2}$/.test(k.code) && isValidAdm4Code(k.adm4))).toBe(true);
+
     const areas = loadAdminAreas();
     expect(areas.filter((a) => a.level === "kecamatan").length).toBe(21);
     expect(areas.filter((a) => a.level === "kelurahan").length).toBe(151);
   });
 
-  it("computes history analytics using unique (kelurahan, tanggal) definition with >=3 insights & >=2 recommendations", async () => {
+  it("computes history analytics across Sumatera Utara with unique (area, tanggal) definition & >=3 insights", async () => {
     const analytics = await getHistoryAnalytics({});
-    expect(analytics.kpis.totalIncidents).toBeGreaterThanOrEqual(50);
+    expect(analytics.kpis.totalIncidents).toBeGreaterThanOrEqual(95);
+    expect(analytics.kpis.coveredKabKotaCount).toBeGreaterThanOrEqual(18);
+    expect(analytics.filterOptions.kabkota).toHaveLength(33);
     expect(analytics.monthlySeries).toHaveLength(12);
     expect(analytics.heatmapMatrix.kecamatanNames.length).toBe(21);
     expect(analytics.heatmapMatrix.monthLabels).toHaveLength(12);
     expect(analytics.insights.length).toBeGreaterThanOrEqual(3);
     expect(analytics.recommendations.length).toBeGreaterThanOrEqual(2);
+
+    const filteredMedan = await getHistoryAnalytics({ kabkota: "12.71" });
+    expect(filteredMedan.kpis.totalIncidents).toBe(67);
 
     const filtered2024 = await getHistoryAnalytics({ year: "2024" });
     expect(filtered2024.kpis.totalIncidents).toBeGreaterThan(0);

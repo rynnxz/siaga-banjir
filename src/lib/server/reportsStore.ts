@@ -202,54 +202,58 @@ interface HistoricalPoint {
 let cachedHistoricalPoints: HistoricalPoint[] | null = null;
 
 /**
- * Memuat titik kejadian banjir historis terverifikasi dari data/flood_events_geocoded.csv
- * untuk layer heatmap & hex grid (gabungan riwayat + laporan warga).
+ * Memuat titik kejadian banjir historis terverifikasi se-Sumatera Utara
+ * (67 kejadian detail Kota Medan + 32 kejadian lintas 19 Kab/Kota Sumut = 99 titik)
+ * untuk layer heatmap & hex grid.
  */
 export function loadHistoricalFloodPoints(): HistoricalPoint[] {
   if (cachedHistoricalPoints) return cachedHistoricalPoints;
-  const csvPath = path.join(process.cwd(), "data", "flood_events_geocoded.csv");
-  if (!fs.existsSync(csvPath)) {
-    cachedHistoricalPoints = [];
-    return [];
-  }
 
-  const lines = fs.readFileSync(csvPath, "utf-8").split(/\r?\n/).filter(Boolean);
-  if (lines.length <= 1) return [];
-  const header = lines[0].split(",");
-  const lonIdx = header.indexOf("lon");
-  const latIdx = header.indexOf("lat");
-  const confIdx = header.indexOf("confidence");
-  const labelIdx = header.indexOf("location_label");
+  const parsePointCsv = (csvPath: string): HistoricalPoint[] => {
+    if (!fs.existsSync(csvPath)) return [];
+    const lines = fs.readFileSync(csvPath, "utf-8").split(/\r?\n/).filter(Boolean);
+    if (lines.length <= 1) return [];
+    const header = lines[0].split(",");
+    const lonIdx = header.indexOf("lon");
+    const latIdx = header.indexOf("lat");
+    const confIdx = header.indexOf("confidence");
+    const labelIdx = header.indexOf("location_label");
 
-  const pts: HistoricalPoint[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    // Parse CSV baris sederhana dengan dukungan kutip ganda
-    const cols: string[] = [];
-    let cur = "";
-    let inQuotes = false;
-    for (const ch of lines[i]) {
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-      } else if (ch === "," && !inQuotes) {
-        cols.push(cur);
-        cur = "";
-      } else {
-        cur += ch;
+    const out: HistoricalPoint[] = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols: string[] = [];
+      let cur = "";
+      let inQuotes = false;
+      for (const ch of lines[i]) {
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          cols.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
       }
-    }
-    cols.push(cur);
+      cols.push(cur);
 
-    const lon = Number(cols[lonIdx]);
-    const lat = Number(cols[latIdx]);
-    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
-    const conf = Number(cols[confIdx]) || 2;
-    pts.push({
-      lon,
-      lat,
-      weight: conf / 3,
-      label: cols[labelIdx] || "Kejadian historis Medan",
-    });
-  }
+      const lon = Number(cols[lonIdx]);
+      const lat = Number(cols[latIdx]);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+      const conf = Number(cols[confIdx]) || 2;
+      out.push({
+        lon,
+        lat,
+        weight: conf / 3,
+        label: cols[labelIdx] || "Kejadian historis Sumatera Utara",
+      });
+    }
+    return out;
+  };
+
+  const pts: HistoricalPoint[] = [
+    ...parsePointCsv(path.join(process.cwd(), "data", "flood_events_geocoded.csv")),
+    ...parsePointCsv(path.join(process.cwd(), "data", "sumut_flood_events.csv")),
+  ];
 
   cachedHistoricalPoints = pts;
   return pts;

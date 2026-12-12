@@ -1,8 +1,8 @@
-# RINGKASAN PROYEK: PETA BANJIR MEDAN & SUMATERA UTARA
+# RINGKASAN PROYEK: SIAGA BANJIR SUMUT
 
 > **Petunjuk format PDF final (Guidebook AI & Coding Dashboard Challenge 2026)**: Salin dokumen ini ke Word/Google Docs, atur ukuran **A4**, font **Times New Roman 12 pt**, spasi **1,5**, maksimal **3 halaman**, lalu ekspor sebagai `RINGKASAN_NamaTim_NamaKampus.pdf`.
 
-- **Judul Proyek**: Peta Banjir Medan & Sumut: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat, dan Flood Score H3 Terkalibrasi
+- **Judul Proyek**: Siaga Banjir Sumut: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat 33 Kab/Kota, dan Flood Score H3 Terkalibrasi
 - **Nama Tim / Anggota**: `[Isi Nama Tim & Anggota]`
 - **Asal Perguruan Tinggi**: `[Isi Nama Kampus]`
 - **Tautan Dashboard Publik**: `[Isi URL Vercel setelah deploy]`
@@ -15,8 +15,8 @@ Kota Medan dan wilayah Sumatera Utara berulang kali menghadapi banjir sungai (DA
 
 ## 2. Sumber Data & Kualitas Data (18 Sumber Terverifikasi)
 Seluruh data bersifat terbuka (non-komersial) dan dapat diaudit langsung di halaman `/referensi` dengan tautan sumber asli:
-1. **Batas Administratif**: Poligon **21/21 kecamatan & 151/151 kelurahan** Kota Medan berkode Kemendagri `12.71.*` (GADM 4.1 + `cahyadsn/wilayah`, 0 unmatched).
-2. **Riwayat Banjir 2020–2026**: **67 kejadian unik** terkurasi (definisi konsisten: `1 kejadian = kombinasi unik (kelurahan, tanggal WIB)`) dari BPBD Kota Medan, BNPB/DIBI, serta fakta terstruktur + `source_url` dari 8 media kredibel (tanpa menyalin teks artikel).
+1. **Batas Administratif**: Poligon **33/33 Kab/Kota Sumatera Utara** + pilot detail **21/21 kecamatan & 151/151 kelurahan Kota Medan** berkode Kemendagri `12.*` (GADM 4.1 + `cahyadsn/wilayah`, 0 unmatched).
+2. **Riwayat Banjir 2020–2026**: **99 kejadian unik** terkurasi lintas 20 Kab/Kota Sumut (67 detail kelurahan Kota Medan + 32 kejadian terverifikasi di 19 Kab/Kota Sumut lainnya) dari BPBD, BNPB/DIBI, serta fakta terstruktur + `source_url` dari 8 media kredibel (tanpa menyalin teks artikel).
 3. **Topografi & Hidrologi**: Tile resmi **Copernicus DEM GLO-30 (30 m)** (`N03_00_E098_00`, rentang elevasi `0,0..75,2 m`), **280 segmen sungai/kanal OSM**, dan **1.857 ruas jalan arteri/kolektor OSM** diekstrak ke **2.269 sel H3 res-9**.
 4. **Cuaca & Peringatan Dini**: API Prakiraan Cuaca 3 Hari BMKG (`adm4`, cache server 3 jam agar patuh batas 60 req/mnt), RSS Nowcast BMKG Sumatera Utara (interval 15 mnt), dan Open-Meteo (arsip hujan 4.362 hari 2015–2026 + prakiraan 72 jam).
 5. **Laporan Warga Anonim (Live 24 Jam)**: Wajib unggah foto (kompresi WebP `<500 KB`, EXIF GPS dicek lokal ≤300 m lalu **dihapus total via Canvas**, duplikasi dicek dengan 64-bit dHash, tanpa login/PII, auto-expire 24 jam).

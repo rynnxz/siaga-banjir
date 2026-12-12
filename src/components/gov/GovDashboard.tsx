@@ -55,7 +55,7 @@ export function GovDashboard({ data }: GovDashboardProps) {
       `Catatan lapangan / usulan tindak lanjut:`,
       fieldNote.trim() || "(Tambahkan keterangan situasi terkini di lapangan.)",
       ``,
-      `Sumber terbuka: Peta Banjir Medan & Sumut (OSM ODbL, BMKG, Copernicus DEM GLO-30, rekap BPBD/BNPB).`,
+      `Sumber terbuka: Siaga Banjir Sumut (OSM ODbL, BMKG, Copernicus DEM GLO-30, rekap BPBD/BNPB Sumut & Medan).`,
     ];
 
     return lines.filter((l, idx) => l !== "" || (idx > 0 && lines[idx - 1] !== "")).join("\n");

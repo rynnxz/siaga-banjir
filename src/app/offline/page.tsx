@@ -19,7 +19,7 @@ export default function OfflinePage() {
           Koneksi Internet Terputus
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          Peta Banjir Medan &amp; Sumut sedang berjalan dalam mode offline. Data batas wilayah dan halaman yang sudah pernah dibuka tetap tersimpan di cache perangkatmu.
+          Siaga Banjir Sumut sedang berjalan dalam mode offline. Data batas wilayah dan halaman yang sudah pernah dibuka tetap tersimpan di cache perangkatmu.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">

@@ -163,10 +163,10 @@ export function BottomNav() {
             <MascotLogo size="sm" />
             <div className="hidden min-w-0 flex-col leading-tight lg:flex">
               <span className="truncate text-xs font-black tracking-wider text-white uppercase">
-                Peta Banjir
+                Siaga Banjir
               </span>
               <span className="truncate text-[10px] font-semibold text-[#FCD34D]">
-                Medan &amp; Sumut
+                Sumatera Utara
               </span>
             </div>
           </Link>
@@ -214,9 +214,9 @@ export function BottomNav() {
         </div>
 
         <div className="mt-4 hidden rounded-xl bg-white/8 px-3 py-2.5 text-[10.5px] leading-relaxed text-blue-100 lg:block">
-          <p className="font-bold text-[#FCD34D]">Cakupan Wilayah</p>
+          <p className="font-bold text-[#FCD34D]">Cakupan Provinsi</p>
           <p className="mt-0.5 text-blue-100/90">
-            Sumatera Utara · detail 21 kecamatan &amp; 151 kelurahan Kota Medan.
+            33 Kab/Kota Sumatera Utara · pilot detail 151 kelurahan &amp; H3 30 m Kota Medan.
           </p>
         </div>
       </aside>

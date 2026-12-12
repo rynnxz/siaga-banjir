@@ -22,9 +22,9 @@ describe("F5-04 Labs: Valhalla Safe Route & Copernicus DEM Simulator", () => {
 
   it("extracts valid exclude_polygons rings from active flood blocks", () => {
     const polys = extractExcludePolygons(PHASE1_PREVIEW_FLOOD_BLOCKS);
-    expect(polys.length).toBe(3);
+    expect(polys.length).toBe(5);
     expect(polys[0].length).toBeGreaterThanOrEqual(4);
-    // Koordinat [lon, lat] Medan
+    // Koordinat [lon, lat] Sumatera Utara (titik pertama di Kota Medan)
     expect(polys[0][0][0]).toBeGreaterThan(98);
     expect(polys[0][0][1]).toBeGreaterThan(3);
   });

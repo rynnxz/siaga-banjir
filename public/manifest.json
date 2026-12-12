@@ -1,7 +1,7 @@
 {
-  "name": "Peta Banjir Medan & Sumut",
-  "short_name": "Siaga Banjir",
-  "description": "Peta 3D/2D kerawanan banjir Sumatera Utara (fokus Kota Medan): laporan warga berfoto, riwayat per kelurahan, cuaca BMKG, dan skor risiko indikatif.",
+  "name": "Siaga Banjir Sumut",
+  "short_name": "Siaga Sumut",
+  "description": "Peta 3D/2D kerawanan banjir se-Sumatera Utara (33 Kab/Kota & pilot detail 151 kelurahan Kota Medan): laporan warga berfoto, riwayat banjir, cuaca BMKG, dan skor risiko indikatif.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

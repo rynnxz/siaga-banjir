@@ -155,6 +155,9 @@ function RainChartCard({
 
 export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
   const [data, setData] = useState<WeatherPayload>(initialData);
+  const [selectedKab, setSelectedKab] = useState<string>(() =>
+    initialData.adm4.slice(0, 5) || "12.71"
+  );
   const [selectedKel, setSelectedKel] = useState<string>(initialData.adm4);
   const [selectedKec, setSelectedKec] = useState<string>(() => {
     const found = initialData.kelurahanOptions.find((k) => k.code === initialData.adm4);
@@ -167,6 +170,8 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
   useEffect(() => {
     recordBadgeActivity({ type: "weather_checked" });
   }, []);
+
+  const isMedan = selectedKab === "12.71";
 
   const filteredKelurahan = useMemo(() => {
     return data.kelurahanOptions.filter((k) => k.parentCode === selectedKec);
@@ -187,6 +192,26 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
       setErrorMsg(err instanceof Error ? err.message : "Gagal memuat prakiraan cuaca.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleKabKotaChange = (nextKab: string) => {
+    setSelectedKab(nextKab);
+    if (nextKab === "12.71") {
+      const firstKel =
+        data.kelurahanOptions.find((k) => k.code === selectedKel) ??
+        data.kelurahanOptions[0];
+      if (firstKel) {
+        setSelectedKec(firstKel.parentCode ?? "12.71.15");
+        setSelectedKel(firstKel.code);
+        void fetchForAdm4(firstKel.code);
+      }
+      return;
+    }
+    const kabObj = data.kabkotaOptions.find((k) => k.code === nextKab);
+    if (kabObj?.adm4) {
+      setSelectedKel(kabObj.adm4);
+      void fetchForAdm4(kabObj.adm4);
     }
   };
 
@@ -323,31 +348,58 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
         )}
       </section>
 
-      {/* Pemilih Kecamatan & Kelurahan */}
+      {/* Pemilih 33 Kab/Kota Sumatera Utara + Detail 151 Kelurahan Kota Medan */}
       <section
-        aria-label="Pilih lokasi prakiraan cuaca"
+        aria-label="Pilih lokasi prakiraan cuaca Sumatera Utara"
         className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+          <div>
+            <label
+              htmlFor="cuaca-kabkota"
+              className="block text-xs font-bold text-[#16326E]"
+            >
+              Kabupaten / Kota Sumut ({data.kabkotaOptions.length})
+            </label>
+            <select
+              id="cuaca-kabkota"
+              value={selectedKab}
+              onChange={(e) => handleKabKotaChange(e.target.value)}
+              disabled={loading}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E]"
+            >
+              {data.kabkotaOptions.map((kab) => (
+                <option key={kab.code} value={kab.code}>
+                  {kab.shortName}
+                  {kab.hasHighResPilot ? " (Detail 151 Kel)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label
               htmlFor="cuaca-kecamatan"
               className="block text-xs font-bold text-[#16326E]"
             >
-              Kecamatan Kota Medan ({data.kecamatanOptions.length})
+              Kecamatan {isMedan ? `Kota Medan (${data.kecamatanOptions.length})` : "(Khusus Medan)"}
             </label>
             <select
               id="cuaca-kecamatan"
               value={selectedKec}
               onChange={(e) => handleKecamatanChange(e.target.value)}
-              disabled={loading}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E]"
+              disabled={loading || !isMedan}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E] disabled:opacity-55"
             >
-              {data.kecamatanOptions.map((kec) => (
-                <option key={kec.code} value={kec.code}>
-                  {kec.name}
-                </option>
-              ))}
+              {isMedan ? (
+                data.kecamatanOptions.map((kec) => (
+                  <option key={kec.code} value={kec.code}>
+                    {kec.name}
+                  </option>
+                ))
+              ) : (
+                <option value="">Ibu kota {data.location.kecamatan || "terpilih"}</option>
+              )}
             </select>
           </div>
 
@@ -356,31 +408,37 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
               htmlFor="cuaca-kelurahan"
               className="block text-xs font-bold text-[#16326E]"
             >
-              Kelurahan (adm4 BMKG)
+              Kelurahan / Desa (adm4 BMKG)
             </label>
             <select
               id="cuaca-kelurahan"
               value={selectedKel}
               onChange={(e) => handleKelurahanChange(e.target.value)}
-              disabled={loading}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E]"
+              disabled={loading || !isMedan}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E] disabled:opacity-55"
             >
-              {filteredKelurahan.map((kel) => (
-                <option key={kel.code} value={kel.code}>
-                  {kel.name} ({kel.code})
+              {isMedan ? (
+                filteredKelurahan.map((kel) => (
+                  <option key={kel.code} value={kel.code}>
+                    {kel.name} ({kel.code})
+                  </option>
+                ))
+              ) : (
+                <option value={selectedKel}>
+                  {data.location.kelurahan} ({data.location.adm4})
                 </option>
-              ))}
+              )}
             </select>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EEF4FB] px-3.5 py-2.5 text-xs text-[#16326E]">
             <div>
               <p className="font-bold">
-                Kel. {data.location.kelurahan}, Kec. {data.location.kecamatan}
+                {data.location.kelurahan}, {data.location.kotkab || data.location.kecamatan}
               </p>
               <p className="mt-0.5 text-[11px] text-slate-600 tabular-nums">
                 {data.location.lat.toFixed(4)}° LU, {data.location.lon.toFixed(4)}° BT
-                {data.isFallbackCache ? " · Cache cadangan lokal" : " · Sumber langsung BMKG"}
+                {data.isFallbackCache ? " · Cache cadangan" : " · Live BMKG"}
               </p>
             </div>
             {loading && (

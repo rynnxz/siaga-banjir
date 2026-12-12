@@ -15,7 +15,7 @@ export const SUMUT_MAX_BOUNDS: [[number, number], [number, number]] = [
   [100.55, 4.4],
 ];
 
-export const MAP_MIN_ZOOM = 7.4;
+export const MAP_MIN_ZOOM = 6.4;
 export const MAP_MAX_ZOOM = 18.5;
 
 export const CAMERA_3D = {
@@ -68,7 +68,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
 
   return {
     version: 8,
-    name: "Peta Banjir Medan (Pastel 3D/2D)",
+    name: "Siaga Banjir Sumut (Pastel 3D/2D)",
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     light: {
       anchor: "viewport",
