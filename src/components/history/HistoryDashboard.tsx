@@ -11,7 +11,6 @@ import {
   Filter,
   Info,
   Lightbulb,
-  Map as MapIcon,
   MapPin,
   RefreshCw,
   RotateCcw,
@@ -33,23 +32,19 @@ interface HistoryDashboardProps {
   initialTab?: "all" | "map" | "charts" | "instansi";
 }
 
-type HistoryViewMode = "map" | "charts" | "instansi";
+type HistoryViewMode = "analytics" | "instansi";
 
 export function HistoryDashboard({
   initialData,
   govData,
-  initialTab = "map",
+  initialTab = "all",
 }: HistoryDashboardProps) {
   const [data, setData] = useState<HistoryAnalytics>(initialData);
   const [filters, setFilters] = useState<Required<HistoryFilters>>(
     initialData.filtersApplied
   );
   const [viewMode, setViewMode] = useState<HistoryViewMode>(
-    initialTab === "instansi"
-      ? "instansi"
-      : initialTab === "charts"
-        ? "charts"
-        : "map"
+    initialTab === "instansi" ? "instansi" : "analytics"
   );
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [focusedEventId, setFocusedEventId] = useState<string | null>(null);
@@ -160,7 +155,7 @@ export function HistoryDashboard({
 
   const handleFocusEventOnMap = useCallback((eventId: string) => {
     setFocusedEventId(eventId);
-    setViewMode("map");
+    setViewMode("analytics");
     window.setTimeout(() => {
       const el = document.getElementById("peta-riwayat");
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -240,7 +235,7 @@ export function HistoryDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Switcher 3 sub-tab sesuai K-2 / AUDIT §4 */}
+          {/* Switcher 2 sub-tab ringkas: Analitik & Peta (disatukan) vs Untuk Instansi */}
           <div
             role="tablist"
             aria-label="Sub-tab halaman riwayat"
@@ -248,8 +243,7 @@ export function HistoryDashboard({
           >
             {(
               [
-                { id: "map", label: "Peta & Koroplet", icon: MapIcon },
-                { id: "charts", label: "Grafik & Insight", icon: BarChart3 },
+                { id: "analytics", label: "Analitik & Peta", icon: BarChart3 },
                 { id: "instansi", label: "Untuk Instansi", icon: Building2 },
               ] as const
             ).map((tab) => {
@@ -600,230 +594,228 @@ export function HistoryDashboard({
             </div>
           </section>
 
-          {/* Sub-tab 1: Peta & Koroplet */}
-          {viewMode === "map" ? (
-            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-8">
-                <HistoryInteractiveMap
-                  kabkotaCounts={data.choroplethKabKota}
-                  kecCounts={data.choroplethKec}
-                  kelCounts={data.choroplethKel}
-                  events={data.timeline}
-                  years={data.filterOptions.years}
-                  activeYear={filters.year}
-                  activeKabKota={filters.kabkota}
-                  onChangeYear={handleChangeYear}
-                  onSelectAreaFilter={handleSelectAreaFilter}
-                  focusedEventId={focusedEventId}
-                  onClearFocusedEvent={handleClearFocusedEvent}
-                  tall
-                />
-              </div>
+          {/* 3 Insight Utama & 2 Rekomendasi Aksi terbuka default agar langsung terbaca juri (Guidebook Hal. 9) */}
+          <details
+            open
+            className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs"
+          >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
+              <span className="font-editorial inline-flex items-center gap-2 text-base font-bold text-[#16326E]">
+                <Lightbulb className="h-4 w-4 text-[#F0A818]" aria-hidden="true" />
+                Ringkasan Temuan: 3 Insight Utama &amp; 2 Rekomendasi Aksi
+              </span>
+              <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
+                Tutup/Buka
+              </span>
+            </summary>
 
-              <aside
-                aria-label="Daftar cepat kejadian di peta"
-                className="flex max-h-[540px] min-w-0 flex-col rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs lg:col-span-4 lg:max-h-[630px]"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-                  <div>
-                    <h2 className="font-editorial text-base font-bold text-[#16326E]">
-                      Titik Riwayat
-                    </h2>
-                    <p className="text-[11px] text-slate-600">
-                      Ketuk untuk sorot di peta.
+            <div className="mt-3 grid gap-4 border-t border-slate-200 pt-3 lg:grid-cols-2">
+              <div className="space-y-2.5">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#16326E]">
+                  3 Insight Utama
+                </h2>
+                {data.insights.map((ins, i) => (
+                  <div key={ins.title} className="rounded-xl bg-[#EEF4FB]/70 p-3">
+                    <p className="text-xs font-extrabold text-[#16326E]">
+                      {i + 1}. {ins.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                      {ins.detail}
                     </p>
                   </div>
-                  <span className="tabular-nums rounded-full bg-[#EEF4FB] px-2.5 py-0.5 text-[11px] font-extrabold text-[#16326E]">
-                    {data.timeline.length}
-                  </span>
-                </div>
+                ))}
+              </div>
 
-                <div className="mt-2.5 flex-1 space-y-2 overflow-y-auto pr-1">
-                  {data.timeline.length === 0 ? (
-                    <p className="rounded-xl bg-[#FAF8F3] p-4 text-center text-xs text-slate-600">
-                      Tidak ada kejadian untuk filter ini.
+              <div className="space-y-2.5">
+                <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span>2 Rekomendasi Aksi</span>
+                </h3>
+                {data.recommendations.map((rec, i) => (
+                  <div key={rec.title} className="rounded-xl bg-[#F6EFE0]/80 p-3">
+                    <p className="text-xs font-bold text-[#0E4A2E]">
+                      {i + 1}. {rec.title}
                     </p>
-                  ) : (
-                    data.timeline.map((ev) => {
-                      const isFocused = focusedEventId === ev.id;
-                      return (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => handleFocusEventOnMap(ev.id)}
-                          className={`w-full rounded-xl border p-3 text-left transition ${
-                            isFocused
-                              ? "border-[#F0A818] bg-[#FFF8E6] shadow-xs"
-                              : "border-slate-200 bg-[#FAF8F3]/60 hover:bg-[#EEF4FB]/70"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[10px] font-bold text-white">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                      {rec.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </details>
+
+          {/* 4 Grafik ECharts + Matriks Panas 21x12 */}
+          <div className="mt-4">
+            <HistoryCharts data={data} />
+          </div>
+
+          {/* Peta Koroplet Interaktif + Daftar Titik Riwayat (disatukan dalam 1 tampilan Analitik & Peta) */}
+          <div id="peta-riwayat" className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-8">
+              <HistoryInteractiveMap
+                kabkotaCounts={data.choroplethKabKota}
+                kecCounts={data.choroplethKec}
+                kelCounts={data.choroplethKel}
+                events={data.timeline}
+                years={data.filterOptions.years}
+                activeYear={filters.year}
+                activeKabKota={filters.kabkota}
+                onChangeYear={handleChangeYear}
+                onSelectAreaFilter={handleSelectAreaFilter}
+                focusedEventId={focusedEventId}
+                onClearFocusedEvent={handleClearFocusedEvent}
+                tall
+              />
+            </div>
+
+            <aside
+              aria-label="Daftar cepat kejadian di peta"
+              className="flex max-h-[540px] min-w-0 flex-col rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs lg:col-span-4 lg:max-h-[630px]"
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <div>
+                  <h2 className="font-editorial text-base font-bold text-[#16326E]">
+                    Titik Riwayat
+                  </h2>
+                  <p className="text-[11px] text-slate-600">
+                    Ketuk untuk sorot di peta.
+                  </p>
+                </div>
+                <span className="tabular-nums rounded-full bg-[#EEF4FB] px-2.5 py-0.5 text-[11px] font-extrabold text-[#16326E]">
+                  {data.timeline.length}
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex-1 space-y-2 overflow-y-auto pr-1">
+                {data.timeline.length === 0 ? (
+                  <p className="rounded-xl bg-[#FAF8F3] p-4 text-center text-xs text-slate-600">
+                    Tidak ada kejadian untuk filter ini.
+                  </p>
+                ) : (
+                  data.timeline.map((ev) => {
+                    const isFocused = focusedEventId === ev.id;
+                    return (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => handleFocusEventOnMap(ev.id)}
+                        className={`w-full rounded-xl border p-3 text-left transition ${
+                          isFocused
+                            ? "border-[#F0A818] bg-[#FFF8E6] shadow-xs"
+                            : "border-slate-200 bg-[#FAF8F3]/60 hover:bg-[#EEF4FB]/70"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[10px] font-bold text-white">
+                            {ev.eventDate}
+                          </span>
+                          <span className="text-[10px] font-bold text-[#0E4A2E] capitalize">
+                            {ev.cause}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs font-extrabold text-slate-900">
+                          {ev.locationLabel}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-600">
+                          {ev.kelurahanName ? `Kel. ${ev.kelurahanName}, ` : ""}
+                          {ev.kecamatanName}
+                        </p>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </aside>
+          </div>
+
+          {/* Linimasa Kejadian */}
+          <section
+            aria-label="Daftar linimasa kejadian"
+            className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+                Linimasa Kejadian ({data.timeline.length})
+              </h2>
+            </div>
+
+            {data.timeline.length === 0 ? (
+              <div className="mt-4 rounded-xl bg-[#FAF8F3] p-6 text-center text-xs text-slate-700">
+                <p className="font-bold text-[#16326E]">
+                  Tidak ada kejadian untuk filter ini.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 divide-y divide-slate-200">
+                {data.timeline.slice(0, 20).map((ev) => {
+                  const hasCoord =
+                    typeof ev.lat === "number" && typeof ev.lon === "number";
+                  return (
+                    <article key={ev.id} className="py-3 first:pt-1">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <time className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[11px] font-bold text-white">
                               {ev.eventDate}
-                            </span>
-                            <span className="text-[10px] font-bold text-[#0E4A2E] capitalize">
+                            </time>
+                            <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[11px] font-bold text-[#16326E] capitalize">
                               {ev.cause}
                             </span>
+                            {ev.origin === "report" ? (
+                              <span className="rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                                Laporan Warga
+                              </span>
+                            ) : null}
+                            {ev.housesAffected ? (
+                              <span className="tabular-nums text-[11px] font-bold text-[#0E4A2E]">
+                                {ev.housesAffected.toLocaleString("id-ID")} rumah
+                              </span>
+                            ) : null}
                           </div>
-                          <p className="mt-1.5 text-xs font-extrabold text-slate-900">
+                          <h3 className="mt-1 text-sm font-bold text-slate-900">
                             {ev.locationLabel}
-                          </p>
-                          <p className="mt-0.5 truncate text-[11px] text-slate-600">
+                          </h3>
+                          <p className="text-xs text-slate-600">
                             {ev.kelurahanName ? `Kel. ${ev.kelurahanName}, ` : ""}
                             {ev.kecamatanName}
                           </p>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-              </aside>
-            </div>
-          ) : null}
+                        </div>
 
-          {/* Sub-tab 2: Grafik & Insight */}
-          {viewMode === "charts" ? (
-            <>
-              <div className="mt-4">
-                <HistoryCharts data={data} />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <SourceChip
+                            sourceName={ev.sourceName}
+                            dateLabel={ev.eventDate}
+                            confidence={ev.confidence}
+                            sourceUrl={ev.sourceUrl}
+                          />
+                          {hasCoord ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleFocusEventOnMap(ev.id)}
+                                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-2.5 text-[11px] font-bold text-[#16326E] transition hover:bg-[#dce9f8]"
+                              >
+                                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Peta</span>
+                              </button>
+                              <Link
+                                href={`/?lat=${(ev.lat as number).toFixed(5)}&lon=${(ev.lon as number).toFixed(5)}&label=${encodeURIComponent(ev.locationLabel)}`}
+                                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#16326E] px-2.5 text-[11px] font-bold text-white transition hover:bg-[#0e2250]"
+                              >
+                                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>3D</span>
+                              </Link>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-
-              <details className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
-                  <span className="font-editorial inline-flex items-center gap-2 text-base font-bold text-[#16326E]">
-                    <Lightbulb className="h-4 w-4 text-[#F0A818]" aria-hidden="true" />
-                    Ringkasan Temuan (3 Insight &amp; 2 Rekomendasi)
-                  </span>
-                  <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
-                    Buka
-                  </span>
-                </summary>
-
-                <div className="mt-3 grid gap-4 border-t border-slate-200 pt-3 lg:grid-cols-2">
-                  <div className="space-y-2.5">
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#16326E]">
-                      3 Insight Utama
-                    </h2>
-                    {data.insights.map((ins, i) => (
-                      <div key={ins.title} className="rounded-xl bg-[#EEF4FB]/70 p-3">
-                        <p className="text-xs font-extrabold text-[#16326E]">
-                          {i + 1}. {ins.title}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {ins.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0E4A2E]">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      <span>2 Rekomendasi Aksi</span>
-                    </h3>
-                    {data.recommendations.map((rec, i) => (
-                      <div key={rec.title} className="rounded-xl bg-[#F6EFE0]/80 p-3">
-                        <p className="text-xs font-bold text-[#0E4A2E]">
-                          {i + 1}. {rec.title}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {rec.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </details>
-
-              {/* Linimasa Kejadian */}
-              <section
-                aria-label="Daftar linimasa kejadian"
-                className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-editorial text-lg font-bold text-[#16326E]">
-                    Linimasa Kejadian ({data.timeline.length})
-                  </h2>
-                </div>
-
-                {data.timeline.length === 0 ? (
-                  <div className="mt-4 rounded-xl bg-[#FAF8F3] p-6 text-center text-xs text-slate-700">
-                    <p className="font-bold text-[#16326E]">
-                      Tidak ada kejadian untuk filter ini.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-3 divide-y divide-slate-200">
-                    {data.timeline.slice(0, 30).map((ev) => {
-                      const hasCoord =
-                        typeof ev.lat === "number" && typeof ev.lon === "number";
-                      return (
-                        <article key={ev.id} className="py-3 first:pt-1">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <time className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[11px] font-bold text-white">
-                                  {ev.eventDate}
-                                </time>
-                                <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[11px] font-bold text-[#16326E] capitalize">
-                                  {ev.cause}
-                                </span>
-                                {ev.origin === "report" ? (
-                                  <span className="rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
-                                    Laporan Warga
-                                  </span>
-                                ) : null}
-                                {ev.housesAffected ? (
-                                  <span className="tabular-nums text-[11px] font-bold text-[#0E4A2E]">
-                                    {ev.housesAffected.toLocaleString("id-ID")} rumah
-                                  </span>
-                                ) : null}
-                              </div>
-                              <h3 className="mt-1 text-sm font-bold text-slate-900">
-                                {ev.locationLabel}
-                              </h3>
-                              <p className="text-xs text-slate-600">
-                                {ev.kelurahanName ? `Kel. ${ev.kelurahanName}, ` : ""}
-                                {ev.kecamatanName}
-                              </p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <SourceChip
-                                sourceName={ev.sourceName}
-                                dateLabel={ev.eventDate}
-                                confidence={ev.confidence}
-                                sourceUrl={ev.sourceUrl}
-                              />
-                              {hasCoord ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleFocusEventOnMap(ev.id)}
-                                    className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-2.5 text-[11px] font-bold text-[#16326E] transition hover:bg-[#dce9f8]"
-                                  >
-                                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Peta</span>
-                                  </button>
-                                  <Link
-                                    href={`/?lat=${(ev.lat as number).toFixed(5)}&lon=${(ev.lon as number).toFixed(5)}&label=${encodeURIComponent(ev.locationLabel)}`}
-                                    className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#16326E] px-2.5 text-[11px] font-bold text-white transition hover:bg-[#0e2250]"
-                                  >
-                                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>3D</span>
-                                  </Link>
-                                </>
-                              ) : null}
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            </>
-          ) : null}
+            )}
+          </section>
         </>
       )}
 

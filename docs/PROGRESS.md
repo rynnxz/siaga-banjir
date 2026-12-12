@@ -87,7 +87,7 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint` → `main` @ `v1.0-lomba`)**: Seluruh 5 stage (Stage 0–5) selesai dan di-merge ke `main` dengan tag **`v1.0-lomba`**. Tinggal eksekusi langkah manual user (deploy Vercel, env Turnstile, rotasi kunci, seed opsional, rekam video demo & kumpul berkas PDF sebelum 16 Des 2026 23.59 WIB).
+- **Audit Sprint (`fix/audit-sprint` → `main` @ `v1.1-lomba`)**: Seluruh 5 stage (Stage 0–5) + penyelarasan final Guidebook 2026 selesai di `main` (3 halaman inti web + 9/9 komponen wajib Hal. 9 langsung terbuka + seluruh berkas `docs/proposal/*` dipersingkat & disinkronkan: `RINGKASAN` pas 3 hal A4, `DASHBOARD` 1 hal, `ORISINALITAS` 1 hal, dek 7 slide). Tinggal aksi manual user (deploy Vercel, env Turnstile, rotasi kunci, rekam video demo & unggah berkas sebelum 16 Des 2026 23.59 WIB).
 
 ## Audit Sprint — Stage 5 Selesai: Demo, Verifikasi & Rilis `v1.0-lomba` (12 Des 2026)
 - **Skrip Demo 3 Babak**: [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) ditulis ulang menjadi 3 babak (WOW peta 3D + skor H3 jujur · lapor ≤4 ketukan + blok biru 3D + Bagikan WA · riwayat + Untuk Instansi + sumber & mobile), maksimal 1 tap pindah tab antar babak.

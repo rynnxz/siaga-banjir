@@ -100,9 +100,40 @@ export default async function ReferensiPage() {
         </div>
       </section>
 
-      {/* Metodologi & UU PDP dalam accordion tertutup/terbuka rapi (AUDIT §5) */}
+      {/* Ringkasan Permasalahan, Tujuan & Dataset (Komponen wajib Guidebook Hal. 9) */}
+      <section
+        aria-label="Permasalahan dan tujuan analisis"
+        className="mt-4 grid gap-3 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs md:grid-cols-3"
+      >
+        <div>
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#16326E]">
+            Permasalahan
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+            Banjir sungai (DAS Deli, Babura, Belawan) dan rob pesisir Medan berulang tiap tahun, namun rekap riwayat, cuaca BMKG, elevasi DEM, dan kondisi genangan jalan terpisah tanpa peta terbuka.
+          </p>
+        </div>
+        <div>
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+            Tujuan Analisis
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+            Menjawab: (1) kelurahan &amp; bulan mana paling berulang (2020-2026)? (2) seberapa akurat skor fisik H3 30 m memetakan risiko banjir secara transparan dan dapat diaudit?
+          </p>
+        </div>
+        <div>
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
+            Dataset &amp; Cakupan
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+            <strong>67 kejadian unik Kota Medan</strong> (21 kec / 151 kel) + 32 kejadian Pratinjau Sumut (beta), <strong>2.269 sel H3 res-9</strong> (Copernicus DEM 30 m + OSM), BMKG &amp; Open-Meteo.
+          </p>
+        </div>
+      </section>
+
+      {/* Metodologi & UU PDP dalam accordion terbuka untuk audit juri */}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <details className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+        <details open className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
             <h2 className="font-editorial text-base font-bold text-[#16326E]">
               Metodologi, Rumus &amp; Validasi ROC-AUC

@@ -1,26 +1,25 @@
 # Daftar Periksa Pengumpulan Lomba (Deadline: 16 Des 2026 23.59 WIB)
 
-Rujukan: **Guidebook AI & Coding Dashboard Challenge · Festival & Expo Sains Data Nasional 2026** (UIN Raden Intan Lampung).
+Rujukan: **Guidebook AI & Coding Dashboard Challenge · Festival & Expo Sains Data Nasional 2026** (UIN Raden Intan Lampung, Hal. 7–16).
 
 ## Tautan Resmi Panitia (Guidebook Hal. 7 & Hal. 12)
 - **Formulir Pendaftaran Tim**: https://forms.gle/sddtCfw1H6TkBo5o6 (Rp45.000/tim)
 - **Formulir Pengumpulan Karya**: https://forms.gle/JRfgFmwBh9vfLyWA8 (tutup **16 Desember 2026, 23.59 WIB**)
-- **Pengumuman Finalis**: 19 Desember 2026 · **Technical Meeting**: 20 Desember 2026 · **Final (5 mnt paparan + 3 mnt demo + 5 mnt Q&A)**: 22 Desember 2026
+- **Jadwal**: Seleksi 17–18 Des · Finalis 19 Des · Tech Meeting 20 Des · Final Hybrid (5 mnt paparan + 3 mnt demo + 5 mnt Q&A) **22 Desember 2026**
 
-## 6 Berkas Wajib Pengumpulan
-- [ ] **1. `RINGKASAN_NamaTim_NamaKampus.pdf`**: Buka [RINGKASAN_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/RINGKASAN_A4_SIAP_PDF.html) di browser (format A4, Times New Roman 12 pt, spasi 1,5, maks 3 halaman + tabel Lampiran 2 AI Disclosure persis 4 kolom Guidebook hal. 16), isi nama tim/kampus/URL Vercel, lalu klik **Cetak / Simpan PDF** (sumber markdown: [ringkasan-proyek.md](file:///c:/dashbor-banjir/docs/proposal/ringkasan-proyek.md)).
-- [ ] **2. `DASHBOARD_NamaTim_NamaKampus.pdf`**: Buka [DASHBOARD_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/DASHBOARD_A4_SIAP_PDF.html), isi URL Vercel publik yang aktif, lalu klik **Cetak / Simpan PDF**.
-- [ ] **3. `ORISINALITAS_NamaTim_NamaKampus.pdf`**: Buka [ORISINALITAS_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/ORISINALITAS_A4_SIAP_PDF.html) (verbatim Lampiran 1 Guidebook hal. 15), isi identitas Ketua Tim & Dosen Pembimbing, tanda tangani, lalu simpan sebagai PDF.
-- [ ] **4. Tautan Repositori Kode**: Pastikan repositori `https://github.com/rynnxz/siaga-banjir` dapat diakses juri (atau ubah ke public setelah rotasi `SUPABASE_SECRET_KEY`), bebas `.env.local` dan kunci rahasia.
-- [ ] **5. Video Demo (2–3 menit)**: Rekam mengikuti alur detik-per-detik di [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) dari deployment live Vercel.
-- [ ] **6. Dek Presentasi Final**: Buka [DEK_PRESENTASI_FINAL.html](file:///c:/dashbor-banjir/docs/proposal/DEK_PRESENTASI_FINAL.html) (8 slide 16:9 interaktif dengan panah kiri/kanan + tombol **Simpan PDF 16:9**), isi nama tim/kampus/URL di Slide 1 (catatan pembicara: [slide-notes.md](file:///c:/dashbor-banjir/docs/proposal/slide-notes.md)).
+## 6 Berkas Wajib Pengumpulan (Guidebook Hal. 11–12 & Lampiran 3 Hal. 16)
+- [ ] **1. `DASHBOARD_NamaTim_NamaKampus.pdf`** (1 hal A4): Buka [DASHBOARD_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/DASHBOARD_A4_SIAP_PDF.html), isi nama tim, kampus, URL Vercel publik (tanpa login) & tautan video demo, lalu klik **Cetak / Simpan PDF**.
+- [ ] **2. `RINGKASAN_NamaTim_NamaKampus.pdf`** (**pas ≤3 hal A4**, Times New Roman 12pt, spasi 1,5 + Tabel Lampiran 2 AI Disclosure 4 kolom): Buka [RINGKASAN_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/RINGKASAN_A4_SIAP_PDF.html), isi identitas & URL Vercel, verifikasi pratinjau cetak **≤3 halaman**, lalu klik **Cetak / Simpan PDF**.
+- [ ] **3. `ORISINALITAS_NamaTim_NamaKampus.pdf`** (1 hal A4, verbatim Lampiran 1 Hal. 15): Buka [ORISINALITAS_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/ORISINALITAS_A4_SIAP_PDF.html), isi identitas Ketua Tim & Dosen Pembimbing, tanda tangani, lalu simpan PDF.
+- [ ] **4. Dataset & Source Code**: Pastikan `https://github.com/rynnxz/siaga-banjir` dapat diakses juri setelah **rotasi `SUPABASE_SECRET_KEY`** dan `git push origin main --tags` (`v1.0-lomba`). Dataset terbuka berada di folder `data/`.
+- [ ] **5. Tautan Video Demo (≤3 menit)**: Rekam 3 babak mengikuti [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) dari deployment live Vercel (maks 1 tap pindah tab).
+- [ ] **6. Dek Presentasi Final (7 slide 16:9)**: Buka [DEK_PRESENTASI_FINAL.html](file:///c:/dashbor-banjir/docs/proposal/DEK_PRESENTASI_FINAL.html) (untuk babak final 5 mnt + 3 mnt demo; catatan di [slide-notes.md](file:///c:/dashbor-banjir/docs/proposal/slide-notes.md)).
 
-## Daftar Periksa Kepatuhan Teknis & Etika
-- [x] Atribusi **OSM (ODbL)**, **OpenFreeMap**, **BMKG**, dan **Open-Meteo** tampil di setiap halaman dan menaut ke `/referensi`.
-- [x] Disclaimer **"Skor indikatif, bukan peringatan resmi"** tampil di peta, panel "Kenapa Skor Ini?", `/referensi`, dan `/pemerintah`.
-- [x] Nol permintaan jaringan ke `tile.openstreetmap.org` (memakai OpenFreeMap vektor 3D/2D gratis).
-- [x] Foto laporan wajib, dikompres WebP `<500 KB`, EXIF dihapus di browser, dHash dicek di server, dan tanpa login/PII.
-- [x] Tidak menyimpan teks artikel berita (hanya fakta terstruktur + `source_url` kanonik).
-- [x] Definisi `1 kejadian banjir = kombinasi unik (kelurahan, tanggal WIB)` konsisten di DB, `/riwayat`, dan `/pemerintah`.
-- [x] CI GitHub Actions ([ci.yml](file:///c:/dashbor-banjir/.github/workflows/ci.yml)) & tes kepatuhan otomatis ([security-compliance.test.ts](file:///c:/dashbor-banjir/tests/unit/security-compliance.test.ts)) lulus penuh.
-- [ ] **Aktivasi Live Supabase (1× tempel)**: Tempel isi [ALL_IN_ONE_SQL_EDITOR.sql](file:///c:/dashbor-banjir/supabase/migrations/ALL_IN_ONE_SQL_EDITOR.sql) di **Supabase Dashboard -> SQL Editor -> Run**, lalu jalankan `.\.venv\Scripts\python.exe scripts\seed_flood_events.py` dan `.\.venv\Scripts\python.exe scripts\compute_scores.py --upsert-db` sebelum presentasi juri (serta rotasi `SUPABASE_SECRET_KEY` bila repo dibuka publik).
+## Kepatuhan Teknis, Produk & Etika (Terverifikasi)
+- [x] **9/9 Komponen Minimal Produk (Hal. 9)** hadir langsung di **3 halaman inti** (`/` Peta, `/riwayat` Analitik & Instansi, `/referensi` Data & Metodologi): Judul, Permasalahan, Tujuan, Dataset, ≥3 Visualisasi, Interaktivitas, 3 Insight (terbuka default), 2 Rekomendasi (terbuka default), dan 18 Sumber.
+- [x] **Atribusi & Disclaimer**: OSM (ODbL), OpenFreeMap, BMKG, Open-Meteo, Copernicus DEM (dinamis saat H3 aktif), dan disclaimer *"indikatif, bukan peringatan resmi"*.
+- [x] **0 `tile.openstreetmap.org`** di seluruh kode dan bundle produksi.
+- [x] **Privasi UU PDP**: tanpa login/PII, foto WebP <500 KB bebas EXIF, dHash anti-duplikat, tanpa IP mentah, Turnstile fail-closed di produksi.
+- [x] **Kualitas terverifikasi**: `typecheck` + `lint` + **57/57 unit & smoke test** + `next build --webpack` lulus; Lighthouse Mobile **Accessibility 100 · Best Practices 100 · SEO 100**.
+- [x] **SQL Migrasi Supabase**: sudah dipasang user (`storageMode=supabase` aktif).
+- [ ] **Deploy Vercel + Smoke Test Live**: isi env Vercel (Supabase + Turnstile), jalankan `node scripts/smoke_post_deploy.mjs <URL_VERCEL>`, serta jalankan `seed_flood_events.py` & `compute_scores.py --upsert-db` bila belum.
