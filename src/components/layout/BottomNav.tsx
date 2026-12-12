@@ -156,16 +156,28 @@ export function BottomNav() {
           <p className="mt-0.5 text-blue-100/90">
             Fokus Sumatera Utara (detail 21 kecamatan &amp; 151 kelurahan Kota Medan).
           </p>
-          <Link
-            href="/pemerintah"
-            className={`mt-2.5 inline-flex min-h-9 w-full items-center justify-center rounded-lg px-2.5 text-[11px] font-bold transition ${
-              pathname.startsWith("/pemerintah")
-                ? "bg-[#F0A818] text-[#0E2250]"
-                : "bg-[#0E2250] text-[#FCD34D] hover:bg-white/15"
-            }`}
-          >
-            Ringkasan Instansi (/pemerintah)
-          </Link>
+          <div className="mt-2.5 flex flex-col gap-1.5">
+            <Link
+              href="/labs"
+              className={`inline-flex min-h-9 w-full items-center justify-center rounded-lg px-2.5 text-[11px] font-bold transition ${
+                pathname.startsWith("/labs")
+                  ? "bg-[#F0A818] text-[#0E2250]"
+                  : "bg-[#0E2250] text-[#FCD34D] hover:bg-white/15"
+              }`}
+            >
+              Labs: Rute Aman &amp; DEM
+            </Link>
+            <Link
+              href="/pemerintah"
+              className={`inline-flex min-h-9 w-full items-center justify-center rounded-lg px-2.5 text-[11px] font-bold transition ${
+                pathname.startsWith("/pemerintah")
+                  ? "bg-[#F0A818] text-[#0E2250]"
+                  : "bg-[#0E2250] text-blue-100 hover:bg-white/15"
+              }`}
+            >
+              Ringkasan Instansi (/pemerintah)
+            </Link>
+          </div>
         </div>
       </aside>
 

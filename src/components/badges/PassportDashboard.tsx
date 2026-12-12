@@ -97,12 +97,20 @@ export function PassportDashboard() {
           <h2 className="font-editorial text-lg font-bold text-[#16326E]">
             6 Stempel Kontribusi Warga
           </h2>
-          <Link
-            href="/pemerintah"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#EEF4FB] px-3.5 text-xs font-bold text-[#16326E] transition hover:bg-[#dce9f8]"
-          >
-            Ringkasan Instansi (/pemerintah)
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/labs"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#FFF8E6] px-3.5 text-xs font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
+            >
+              Labs: Rute Aman &amp; DEM
+            </Link>
+            <Link
+              href="/pemerintah"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#EEF4FB] px-3.5 text-xs font-bold text-[#16326E] transition hover:bg-[#dce9f8]"
+            >
+              Ringkasan Instansi (/pemerintah)
+            </Link>
+          </div>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">

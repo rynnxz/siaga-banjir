@@ -270,9 +270,9 @@ dashbor-banjir/
   - **File yang disentuh**: `src/lib/map/markerCluster.ts`, `src/components/map/FloodMap.tsx`, `src/lib/server/govDashboard.ts`, `src/components/gov/GovDashboard.tsx`, `src/app/pemerintah/page.tsx`.
   - **Kriteria selesai**: Halaman peta tetap responsif dengan 300 marker simulasi (cluster aktif); halaman `/pemerintah` menampilkan agregat riil dari DB tanpa nomor kontak hardcode yang belum terverifikasi.
   - **Estimasi**: M | **Dependensi**: `F3-02`, `F2-05`
-- [ ] **F5-04 — *(Opsional/COULD)* `/labs`: Rute Hindari Banjir & Simulasi DEM**
+- [x] **F5-04 — *(Opsional/COULD)* `/labs`: Rute Hindari Banjir & Simulasi DEM**
   - **Tujuan**: Menyediakan fitur pembeda lomba di `/labs`: pencarian rute aman memakai Valhalla/OSRM (`exclude_polygons` dari `flood_geom` aktif) dan/atau slider simulasi curah hujan berbasis ambang elevasi DEM.
-  - **File yang disentuh**: `src/app/labs/page.tsx`, `src/lib/routing/safeRoute.ts`.
+  - **File yang disentuh**: `src/app/labs/page.tsx`, `src/components/labs/LabsDashboard.tsx`, `src/app/api/safe-route/route.ts`, `src/lib/routing/safeRoute.ts`, `tests/unit/labs.test.ts`.
   - **Kriteria selesai**: Rute yang dihasilkan memutar menghindari poligon banjir aktif dan tergambar sebagai garis amber pada peta; jika layanan routing publik dibatasi rate-limit, tampil pesan fallback yang jelas.
   - **Estimasi**: L | **Dependensi**: `F2-05`, `F4-01`
 
