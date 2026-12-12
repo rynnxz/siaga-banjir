@@ -675,7 +675,7 @@ export function HistoryInteractiveMap({
 
         {/* Kartu detail wilayah koroplet saat diklik */}
         {selectedArea && !selectedEvent ? (
-          <div className="absolute left-3 top-3 z-10 max-w-[260px] rounded-xl bg-white/96 p-3 text-xs shadow-lg ring-1 ring-[#16326E]/15 backdrop-blur-xs">
+          <div className="absolute left-3 top-3 z-10 max-w-[260px] rounded-xl bg-[#FAF8F3] p-3 text-xs shadow-lg ring-1 ring-[#16326E]/15">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-extrabold text-[#16326E]">
@@ -714,7 +714,7 @@ export function HistoryInteractiveMap({
 
         {/* Kartu detail kejadian saat titik riwayat diklik */}
         {selectedEvent ? (
-          <div className="absolute inset-x-2.5 bottom-2.5 z-10 max-h-[65%] overflow-y-auto rounded-2xl bg-white/98 p-3.5 text-xs shadow-xl ring-1 ring-[#16326E]/18 backdrop-blur-md sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:w-[320px]">
+          <div className="absolute inset-x-2.5 bottom-2.5 z-10 max-h-[65%] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3.5 text-xs shadow-xl ring-1 ring-[#16326E]/18 sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:w-[320px]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[10px] font-bold text-white">
@@ -799,7 +799,7 @@ export function HistoryInteractiveMap({
 
         {/* Legenda ringkas penyebab & koroplet (sembunyikan di mobile saat kartu detail terbuka agar tak bertabrakan) */}
         <div
-          className={`absolute bottom-2.5 left-2.5 flex flex-wrap items-center gap-2 rounded-xl bg-white/94 px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 shadow-xs ring-1 ring-[#16326E]/10 backdrop-blur-xs ${
+          className={`absolute bottom-2.5 left-2.5 flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF8F3] px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 shadow-xs ring-1 ring-[#16326E]/12 ${
             selectedEvent ? "hidden sm:flex" : "flex"
           }`}
         >

@@ -49,7 +49,15 @@ import {
   type SelectedH3CellScore,
 } from "@/components/map/ScoreExplanationSheet";
 import type { LiveScoreContext } from "@/lib/server/scoresData";
-import { recordBadgeActivity } from "@/lib/badges";
+import {
+  MapOverlayModals,
+  type MapOverlayPanel,
+} from "@/components/map/MapOverlayModals";
+import {
+  evaluateBadges,
+  readPassportActivity,
+  recordBadgeActivity,
+} from "@/lib/badges";
 import { clusterMarkersForViewport } from "@/lib/map/markerCluster";
 import {
   notifyRealtimeReportChange,
@@ -174,6 +182,8 @@ export function FloodMap() {
   const [layerMenuOpen, setLayerMenuOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [activeOverlay, setActiveOverlay] = useState<MapOverlayPanel>(null);
+  const [passportCount, setPassportCount] = useState<number>(0);
   const [locating, setLocating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -186,9 +196,9 @@ export function FloodMap() {
     href: string;
   }>({
     isAlert: false,
-    headline: "SIAGA BANJIR SUMUT",
+    headline: "PETA BANJIR MEDAN",
     subline: "BMKG · BNPB · OSM",
-    href: "/referensi",
+    href: "/?panel=cuaca",
   });
 
   const [feed, setFeed] = useState<ReportsFeedResponse>({
@@ -280,6 +290,19 @@ export function FloodMap() {
     storageMode: feed.storageMode,
     onRefresh: refreshFeed,
   });
+
+  // Sinkronkan jumlah cap Paspor & tangani deep-link ?panel=cuaca|paspor|alat (K-2).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const { earnedCount } = evaluateBadges(readPassportActivity());
+    const panel = new URLSearchParams(window.location.search).get("panel");
+    queueMicrotask(() => {
+      setPassportCount(earnedCount);
+      if (panel === "cuaca" || panel === "paspor" || panel === "alat") {
+        setActiveOverlay(panel);
+      }
+    });
+  }, []);
 
   // Tangani deep-link dari halaman /riwayat (?lat=...&lon=...&label=...) begitu peta siap.
   const deepLinkAppliedRef = useRef(false);
@@ -1018,7 +1041,7 @@ export function FloodMap() {
       },
       () => {
         setLocating(false);
-        showToast("Izin lokasi ditolak, menampilkan pusat Kota Medan.");
+        showToast("Lokasi belum diizinkan. Peta kami arahkan ke pusat Medan ya.");
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -1049,10 +1072,11 @@ export function FloodMap() {
       setSheetOpen(true);
       setMode("3d");
 
-      recordBadgeActivity({
+      const { earnedCount } = recordBadgeActivity({
         type: "report_submitted",
         kind: created.kind,
       });
+      setPassportCount(earnedCount);
 
       const map = mapRef.current;
       if (
@@ -1086,7 +1110,8 @@ export function FloodMap() {
       reportId: string,
       patch: { status?: "active" | "receded"; confirms?: number; recededVotes?: number }
     ) => {
-      recordBadgeActivity({ type: "vote_cast" });
+      const { earnedCount } = recordBadgeActivity({ type: "vote_cast" });
+      setPassportCount(earnedCount);
       notifyRealtimeReportChange();
       setFeed((prev) => ({
         ...prev,
@@ -1195,6 +1220,17 @@ export function FloodMap() {
         <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 md:left-[84px] lg:left-[216px]">
           <MapControls
             onJumpKelurahan={handleJumpKelurahan}
+            passportEarnedCount={passportCount}
+            onOpenPassport={() => {
+              setSheetOpen(false);
+              setLayerMenuOpen(false);
+              setActiveOverlay("paspor");
+            }}
+            onOpenWeather={() => {
+              setSheetOpen(false);
+              setLayerMenuOpen(false);
+              setActiveOverlay("cuaca");
+            }}
             alertBanner={nowcastBanner}
           />
 
@@ -1208,6 +1244,10 @@ export function FloodMap() {
             onLocateUser={handleLocateUser}
             onFitAll={handleFitAll}
             onOpenInsights={() => setInsightsOpen(true)}
+            onOpenTools={() => {
+              setLayerMenuOpen(false);
+              setActiveOverlay("alat");
+            }}
             locating={locating}
             liveReportCount={feed.reports.length}
             historicalCount={feed.heatmapPoints.features.length}
@@ -1296,6 +1336,10 @@ export function FloodMap() {
             locationName={timelineLocation}
             loading={timelineLoading}
             onSelectIndex={setTimelineIdx}
+            onOpenFullWeather={() => {
+              setTimelineOpen(false);
+              setActiveOverlay("cuaca");
+            }}
             onClose={() => setTimelineOpen(false)}
           />
           <BottomCtaBar
@@ -1340,6 +1384,14 @@ export function FloodMap() {
         map={mapInstance}
         onClose={() => setWizardOpen(false)}
         onSubmitted={handleReportSubmitted}
+      />
+
+      <MapOverlayModals
+        activePanel={activeOverlay}
+        onClose={() => {
+          setActiveOverlay(null);
+          setPassportCount(evaluateBadges(readPassportActivity()).earnedCount);
+        }}
       />
     </div>
   );

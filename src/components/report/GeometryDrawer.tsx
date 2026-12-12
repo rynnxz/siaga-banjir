@@ -375,7 +375,7 @@ export function GeometryDrawer({
 
       {/* Bilah alat gambar di bagian atas peta */}
       <div className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 md:left-[84px] lg:left-[216px]">
-        <div className="pointer-events-auto w-full max-w-lg rounded-2xl bg-white/97 p-3 shadow-[0_12px_28px_rgba(15,40,90,0.32)] ring-1 ring-[#1E3A8A]/15 backdrop-blur-sm">
+        <div className="pointer-events-auto w-full max-w-lg rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_12px_28px_rgba(15,40,90,0.32)] ring-1 ring-[#1E3A8A]/18">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-extrabold text-[#1E3A8A]">
