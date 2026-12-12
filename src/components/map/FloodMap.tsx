@@ -1079,6 +1079,7 @@ export function FloodMap() {
 
   const handleLayersChange = useCallback(
     (next: MapLayerVisibility) => {
+      const prev = layersRef.current;
       setLayers(next);
       const map = mapRef.current;
       if (map) {
@@ -1087,8 +1088,13 @@ export function FloodMap() {
       if (!next.hexGrid) {
         setSelectedH3Cell(null);
       }
+      if (!prev.hexGrid && next.hexGrid) {
+        showToast("Skor Kerawanan H3 (2.269 sel Medan) aktif. Ketuk sel untuk rincian.");
+      } else if (!prev.heatmap && next.heatmap) {
+        showToast("Heatmap riwayat & laporan banjir aktif.");
+      }
     },
-    [syncLayerVisibility]
+    [showToast, syncLayerVisibility]
   );
 
   const handleJumpKelurahan = useCallback(
@@ -1104,31 +1110,6 @@ export function FloodMap() {
       showToast(`Fokus ke Kel. ${target.name}, Kec. ${target.kecamatan}.`);
     },
     [showToast]
-  );
-
-  const handleToggleLayerQuick = useCallback(
-    (key: keyof MapLayerVisibility) => {
-      const next: MapLayerVisibility = { ...layersRef.current, [key]: !layersRef.current[key] };
-      handleLayersChange(next);
-      if (key === "hexGrid") {
-        showToast(
-          next.hexGrid
-            ? "Layer Skor Kerawanan H3 (2.269 sel Medan) aktif. Ketuk sel untuk rincian."
-            : "Layer Skor H3 disembunyikan."
-        );
-      } else if (key === "heatmap") {
-        showToast(
-          next.heatmap
-            ? "Layer Heatmap riwayat & laporan banjir aktif."
-            : "Layer Heatmap disembunyikan."
-        );
-      } else if (key === "floodBlocks") {
-        showToast(
-          next.floodBlocks ? "Blok genangan biru 3D/2D aktif." : "Blok genangan disembunyikan."
-        );
-      }
-    },
-    [handleLayersChange, showToast]
   );
 
   const activeTimelineSlot = timelineSlots[timelineIdx] ?? null;
@@ -1256,12 +1237,10 @@ export function FloodMap() {
           />
           <BottomCtaBar
             mode={mode}
-            layers={layers}
             timelineOpen={timelineOpen}
             timelineRainLabel={
               activeTimelineSlot ? `${activeTimelineSlot.rainMm3h}mm` : undefined
             }
-            onToggleLayer={handleToggleLayerQuick}
             onToggleTimeline={() => setTimelineOpen((v) => !v)}
             onOpenReport={() => {
               setSheetOpen(false);
