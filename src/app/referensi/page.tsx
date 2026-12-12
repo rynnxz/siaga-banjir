@@ -200,19 +200,28 @@ export default async function ReferensiPage() {
                   Per sel H3 res-9 (~0,1 km²): <code>static</code> (rendah relatif HAND DEM 30%, jarak sungai OSM 20%, kepadatan terbangun 10%, datar 10%) dikombinasikan 60% dengan <code>history</code> ber-decay 5 tahun (40%), lalu diperkuat pengali <code>live</code> hujan + laporan aktif radius 500 m.
                 </p>
                 {calibration ? (
-                  <p className="rounded-xl bg-[#EEF6F0] px-3 py-2 text-[11px] text-[#0E4A2E] tabular-nums">
-                    <strong>Hasil kalibrasi ({calibration.total_cells.toLocaleString("id-ID")} sel H3 Medan):</strong>{" "}
-                    ROC-AUC 5-fold CV fitur fisik = <strong>{calibration.roc_auc_static_cv_mean.toFixed(3)}</strong> (±
-                    {calibration.roc_auc_static_cv_std.toFixed(3)})
-                    {calibration.roc_auc_temporal_2025_2026 !== null ? (
-                      <>
-                        {" "}· Validasi temporal 2025–2026 ={" "}
-                        <strong>{calibration.roc_auc_temporal_2025_2026.toFixed(3)}</strong>
-                      </>
-                    ) : null}
-                    {" "}· Rata-rata skor koridor rawan BPBD = <strong>{calibration.sanity_check.high_risk_corridor_mean_score}</strong> vs wilayah lain{" "}
-                    <strong>{calibration.sanity_check.other_kecamatan_mean_score}</strong>.
-                  </p>
+                  <div className="space-y-2 rounded-xl bg-[#EEF6F0] px-3 py-2.5 text-[11px] text-[#0E4A2E] tabular-nums">
+                    <p>
+                      <strong>Hasil kalibrasi ({calibration.total_cells.toLocaleString("id-ID")} sel H3 Medan):</strong>{" "}
+                      AUC hipotesis statis = <strong>{calibration.roc_auc_static_hypothesis.toFixed(3)}</strong> ·
+                      AUC 5-fold CV fitur fisik = <strong>{calibration.roc_auc_static_cv_mean.toFixed(3)}</strong> (±
+                      {calibration.roc_auc_static_cv_std.toFixed(3)})
+                      {calibration.roc_auc_temporal_2025_2026 !== null ? (
+                        <>
+                          {" "}· Validasi temporal 2025-2026 ={" "}
+                          <strong>{calibration.roc_auc_temporal_2025_2026.toFixed(3)}</strong>
+                        </>
+                      ) : null}
+                      {" "}· Rata-rata skor koridor rawan BPBD = <strong>{calibration.sanity_check.high_risk_corridor_mean_score}</strong> vs wilayah lain{" "}
+                      <strong>{calibration.sanity_check.other_kecamatan_mean_score}</strong>.
+                    </p>
+                    <p className="text-slate-800">
+                      <strong>Keterbatasan metodologi (DEM 30 m &amp; centroid kelurahan):</strong>{" "}
+                      Copernicus DEM GLO-30 beresolusi 30 m belum memetakan drainase mikro/gorong-gorong, dan label 67 kejadian historis masih diagregasi pada tingkat centroid/batas kelurahan sehingga AUC fisik hipotesis terbatas di{" "}
+                      <strong>{calibration.roc_auc_static_hypothesis.toFixed(3)}</strong>. Pada regresi logistik 4 fitur fisik, 3 dari 4 koefisien mentah bernilai negatif sehingga bobot terkalibrasi didominasi jarak sungai (
+                      {Math.round((calibration.learned_static_weights.dekat_sungai ?? 0) * 100)}%). Skor peta mempertahankan bobot hipotesis multi-faktor (60% fisik + 40% riwayat) agar faktor topografi, sungai, kepadatan, dan kemiringan tetap terbaca seimbang.
+                    </p>
+                  </div>
                 ) : null}
               </dd>
             </div>

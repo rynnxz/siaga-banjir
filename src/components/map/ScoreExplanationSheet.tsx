@@ -214,26 +214,60 @@ export function ScoreExplanationSheet({
         {cell.nearbyActiveReports} laporan aktif radius 500 m.
       </div>
 
-      {/* Metrik Kalibrasi Ilmiah */}
+      {/* Metrik Kalibrasi Ilmiah (Transparansi A-05 / K-5) */}
       {metrics ? (
         <div className="mt-3 rounded-xl bg-[#EEF6F0] p-2.5 text-[11px] text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20 tabular-nums">
           <p className="font-extrabold">
             Validasi Ilmiah ({metrics.total_cells.toLocaleString("id-ID")} sel H3 Kota Medan)
           </p>
-          <p className="mt-0.5 text-slate-800">
-            ROC-AUC 5-fold CV fitur fisik:{" "}
-            <strong>{metrics.roc_auc_static_cv_mean.toFixed(3)}</strong> (±
-            {metrics.roc_auc_static_cv_std.toFixed(3)})
-            {metrics.roc_auc_temporal_2025_2026 !== null ? (
-              <>
-                {" "}· ROC-AUC temporal 2025–2026:{" "}
-                <strong>{metrics.roc_auc_temporal_2025_2026.toFixed(3)}</strong>
-              </>
-            ) : null}
-          </p>
+          <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
+            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
+              <span className="block text-[9px] font-semibold text-slate-600">AUC Hipotesis</span>
+              <strong className="text-xs font-extrabold text-[#16326E]">
+                {metrics.roc_auc_static_hypothesis.toFixed(3)}
+              </strong>
+            </div>
+            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
+              <span className="block text-[9px] font-semibold text-slate-600">AUC 5-Fold CV</span>
+              <strong className="text-xs font-extrabold text-[#16326E]">
+                {metrics.roc_auc_static_cv_mean.toFixed(3)}
+              </strong>
+              <span className="block text-[9px] text-slate-600">
+                ±{metrics.roc_auc_static_cv_std.toFixed(3)}
+              </span>
+            </div>
+            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
+              <span className="block text-[9px] font-semibold text-slate-600">AUC Temporal</span>
+              <strong className="text-xs font-extrabold text-[#0E4A2E]">
+                {metrics.roc_auc_temporal_2025_2026 !== null
+                  ? metrics.roc_auc_temporal_2025_2026.toFixed(3)
+                  : "N/A"}
+              </strong>
+              <span className="block text-[9px] text-slate-600">2025-2026</span>
+            </div>
+          </div>
+
+          <details className="mt-2 rounded-lg bg-white/70 px-2 py-1.5 text-[10px] leading-relaxed text-slate-800 ring-1 ring-[#0E4A2E]/15">
+            <summary className="cursor-pointer font-bold text-[#16326E]">
+              Batasan DEM 30 m, centroid &amp; bobot kalibrasi
+            </summary>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4">
+              <li>
+                <strong>Batas DEM 30 m:</strong> Copernicus DEM GLO-30 belum menangkap saluran drainase mikro atau tanggul sempit perkotaan.
+              </li>
+              <li>
+                <strong>Label centroid kelurahan:</strong> kejadian historis 2020-2026 dicatat di tingkat kelurahan/centroid, bukan koordinat genangan persis.
+              </li>
+              <li>
+                <strong>Bobot hipotesis vs kalibrasi:</strong> 3 dari 4 koefisien regresi logistik fitur fisik bernilai negatif sehingga bobot terkalibrasi didominasi jarak sungai (
+                {Math.round((metrics.learned_static_weights.dekat_sungai ?? 0) * 100)}%). Skor peta memakai bobot hipotesis multi-faktor (60% fisik + 40% riwayat) dengan ketiga AUC ditampilkan terbuka.
+              </li>
+            </ul>
+          </details>
+
           <Link
             href="/referensi"
-            className="mt-1 inline-block font-bold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
+            className="mt-1.5 inline-block font-bold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
           >
             Baca metodologi &amp; sumber lengkap di Referensi
           </Link>
