@@ -57,4 +57,29 @@ describe("Fase 4: Flood Score v1, H3 Res-9 GeoJSON & ROC-AUC Calibration", () =>
       expect(Math.abs(contribSum - Number(p.score))).toBeLessThanOrEqual(0.5);
     }
   });
+
+  it("displays honest hypothesis, CV, and temporal ROC-AUC alongside DEM 30 m & centroid limits (A-05/K-5)", () => {
+    const metrics = loadCalibrationMetrics();
+    expect(metrics).not.toBeNull();
+    expect(metrics?.roc_auc_static_hypothesis).toBeCloseTo(0.5414, 3);
+    expect(metrics?.roc_auc_static_cv_mean).toBeCloseTo(0.6091, 3);
+    expect(metrics?.roc_auc_temporal_2025_2026).toBeCloseTo(0.7295, 3);
+
+    const sheetCode = fs.readFileSync(
+      path.join(process.cwd(), "src", "components", "map", "ScoreExplanationSheet.tsx"),
+      "utf8",
+    );
+    const refCode = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "referensi", "page.tsx"),
+      "utf8",
+    );
+
+    for (const src of [sheetCode, refCode]) {
+      expect(src).toContain("roc_auc_static_hypothesis");
+      expect(src).toContain("roc_auc_static_cv_mean");
+      expect(src).toContain("roc_auc_temporal_2025_2026");
+      expect(src).toMatch(/DEM.*30\s*m/i);
+      expect(src).toMatch(/centroid/i);
+    }
+  });
 });

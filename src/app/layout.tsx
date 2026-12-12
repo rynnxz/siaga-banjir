@@ -26,9 +26,9 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "Siaga Banjir Sumut: Peta 3D/2D, Laporan Warga & Analitik Sumatera Utara",
+  title: "Peta Banjir Medan: Peta 3D/2D, Laporan Warga & Analitik (Pratinjau Sumut)",
   description:
-    "Dashboard peta 3D/2D kerawanan banjir se-Sumatera Utara (33 Kab/Kota + pilot detail 151 kelurahan Kota Medan) berbasis open data: laporan warga berfoto, riwayat 2020-2026, prakiraan BMKG, dan skor risiko indikatif.",
+    "Dashboard peta 3D/2D kerawanan banjir Kota Medan (151 kelurahan & H3 30 m) dengan Pratinjau Sumut (beta): laporan warga berfoto anonim, riwayat 2020-2026, prakiraan BMKG, dan skor risiko indikatif.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Siaga Banjir Sumut",
+    title: "Peta Banjir Medan",
   },
 };
 

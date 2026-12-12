@@ -1,7 +1,7 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Semua fase teknis (`P`, `0`–`6`) selesai & siap deploy Vercel / submit lomba
-- **Terakhir diperbarui**: 12 Des 2026
+- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 4 (`A-08, A-09, A-10, A-12`) selesai → **FEATURE FREEZE AKTIF**; siap masuk Stage 5 (Demo & Rilis)
+- **Terakhir diperbarui**: 12 Des 2026 (Stage 4 — Feature Freeze)
 
 ## Selesai
 - **Fase P (`FP-01`, `FP-02`)**:
@@ -87,7 +87,84 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Seluruh 100% tugas di `docs/PLAN.md` (Fase P & 0–6 termasuk `F5-04` `/labs`) dan seluruh 6 templat berkas lomba telah selesai & di-push ke `main`.** Tinggal deploy Vercel, tempel `ALL_IN_ONE_SQL_EDITOR.sql` di Supabase, isi nama tim/kampus pada 4 templat HTML -> Simpan PDF, dan rekam video demo.
+- **Audit Sprint (`fix/audit-sprint` → `main` @ `v1.0-lomba`)**: Seluruh 5 stage (Stage 0–5) selesai dan di-merge ke `main` dengan tag **`v1.0-lomba`**. Tinggal eksekusi langkah manual user (deploy Vercel, env Turnstile, rotasi kunci, seed opsional, rekam video demo & kumpul berkas PDF sebelum 16 Des 2026 23.59 WIB).
+
+## Audit Sprint — Stage 5 Selesai: Demo, Verifikasi & Rilis `v1.0-lomba` (12 Des 2026)
+- **Skrip Demo 3 Babak**: [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) ditulis ulang menjadi 3 babak (WOW peta 3D + skor H3 jujur · lapor ≤4 ketukan + blok biru 3D + Bagikan WA · riwayat + Untuk Instansi + sumber & mobile), maksimal 1 tap pindah tab antar babak.
+- **README Publik**: [README.md](file:///c:/dashbor-banjir/README.md) diperbarui sebagai panduan publik siap juri (cara jalan lokal, env, reproduksibilitas Python, katalog 18 sumber, metodologi & ROC-AUC jujur + batasan DEM 30 m / centroid / Pratinjau Sumut beta, atribusi lengkap & privasi UU PDP).
+- **Smoke Test Alur Lapor 10×**: [smoke-report-10x.test.ts](file:///c:/dashbor-banjir/tests/unit/smoke-report-10x.test.ts) & [smoke_report_10x.mjs](file:///c:/dashbor-banjir/scripts/smoke_report_10x.mjs) — **10/10 lulus** (point/line/polygon, kedalaman 1–4, 3 status verifikasi foto `true`/`null`/`false→confirm`, konsensus `receded` ≥2 suara & 1 suara + foto bukti, serta sembunyikan marker template).
+- **Smoke Test Produksi Lokal (`next start`)**: [smoke_post_deploy.mjs](file:///c:/dashbor-banjir/scripts/smoke_post_deploy.mjs) (diperbaiki field `timeline`/`kpis.totalIncidents` pada `GET /api/history`) — **14/14 lulus** (`storageMode=supabase`, `POST /api/reports` tanpa Turnstile ditolak `HTTP 503` fail-closed, 0 `tile.openstreetmap.org`).
+- **Audit 0 `tile.openstreetmap.org`**: **0 kemunculan** di seluruh kode produksi, `public/`, `supabase/`, dan seluruh bundle hasil build `.next/static` & `.next/server/app` (hanya komentar dokumentasi di `style.ts:57`).
+- **Lighthouse Mobile (terukur pada build produksi `next start` lokal via Edge Headless)**:
+  - `/` (Peta 3D WebGL): Performance **36** (FCP `1,2 s` · LCP `9,9 s` · TBT `12,25 s` · CLS `0,02` — wajar karena kanvas MapLibre WebGL di-render software/SwiftShader + 4× CPU throttle), Accessibility **100**, Best Practices **100**, SEO **100**.
+  - `/riwayat`: Performance **65** (FCP `1,2 s` · LCP `1,2 s` · TBT `12,13 s` · CLS `0`), Accessibility **100**, Best Practices **100**, SEO **100**.
+  - `/referensi`: Performance **68** (FCP `1,3 s` · LCP `1,3 s` · TBT `3,88 s` · CLS `0,001`), Accessibility **100**, Best Practices **100**, SEO **100**.
+- **Daftar Jujur yang BELUM Selesai (Langkah Manual User)**:
+  1. Deploy produksi **Vercel** + isi variabel env (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, Supabase keys) lalu jalankan `node scripts/smoke_post_deploy.mjs <URL_VERCEL>`.
+  2. Rotasi `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_SECRET_KEY` sebelum publikasi repositori/source code lomba.
+  3. Jalankan `.\.venv\Scripts\python.exe scripts\seed_flood_events.py` dan `compute_scores.py --upsert-db` bila belum dieksekusi setelah migrasi SQL (plus hapus 1 laporan uji Stage 3 di `Kel. Bantan` bila ingin DB bersih saat demo).
+  4. Rekam video demo 3 babak mengikuti [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md), ekspor 6 berkas PDF lomba (`RINGKASAN`, `DASHBOARD`, `ORISINALITAS`, dek final) dengan data tim/kampus, dan push tag `v1.0-lomba` ke remote jika siap.
+
+## Audit Sprint — Stage 4 Selesai & FEATURE FREEZE (12 Des 2026)
+- **Verifikasi A-08, A-09, A-10, A-12**: Seluruh 4 ID **TERBUKTI NYATA** (12+ tombol `<44 px`, `logo-siaga-medan.png` 236,5 KB, `h3_scores_medan.geojson` 1,2 MB eager-fetch, `outputFileTracingIncludes: "/**"`, Valhalla auto-fetch tanpa cache, nol Bagikan WA / 112 / onboarding / sync `adm4`, 18 path `/logos/*.svg` hilang, nol atribusi Copernicus DEM di footer peta).
+- **`A-08` (`fix(A-08)`)**: Seluruh kontrol interaktif peta & wizard dinaikkan ke `≥44 px` (`min-h-11` / `h-11 w-11`); popover `LayerToggle` menjadi bottom-sheet di `<640 px`; kolom cari menyesuaikan `360 px` dengan placeholder ringkas (`Cari 151 kelurahan Medan...`).
+- **`A-09 / K-7` (`fix(A-09)`)**: `h3_scores_medan.geojson` (1,2 MB) kini lazy-fetch hanya saat toggle H3/tab DEM aktif; logo dikompres ke [logo-siaga-medan.webp](file:///c:/dashbor-banjir/public/brand/logo-siaga-medan.webp) (**3,6 KB**, turun 98,5% dari 236,5 KB); [next.config.ts](file:///c:/dashbor-banjir/next.config.ts) membatasi `outputFileTracingIncludes` per rute tanpa `h3_features.json`; [LabsDashboard.tsx](file:///c:/dashbor-banjir/src/components/labs/LabsDashboard.tsx) memicu Valhalla manual lewat tombol **"Hitung Rute Aman"** + cache 10 menit di [safe-route/route.ts](file:///c:/dashbor-banjir/src/app/api/safe-route/route.ts); fallback auto-2D aktif bila `prefers-reduced-motion`, CPU ≤2 core, atau WebGL lambat (`<8 FPS`).
+- **`A-10` (`fix(A-10)`)**: Menambah tombol **"Bagikan WA"** (Web Share + `wa.me` deep-link) di [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx), onboarding 1× (3 ikon, 7 kata) & sinkronisasi `adm4` timeline/sheet cuaca saat cari lokasi di [FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx), akses darurat **112** + tautan resmi `bpbd.medan.go.id` di `LayerToggle` & `/referensi`, pita **`CONTOH DATA RIWAYAT`** pada marker template (otomatis hilang bila ≥1 laporan riil masuk), baris privasi *"Hindari memotret wajah & pelat kendaraan"* di `PhotoUploader`, serta perbaikan 2 bug live Stage 3 (filter ketat Nowcast Sumut di [weatherData.ts](file:///c:/dashbor-banjir/src/lib/server/weatherData.ts) agar alert Jambi tak bocor; filter kelurahan kosong di [govDashboard.ts](file:///c:/dashbor-banjir/src/lib/server/govDashboard.ts) agar Top-10 Instansi akurat).
+- **`A-12` (`fix(A-12)`)**: Menambahkan atribusi dinamis **`Copernicus DEM (ESA/Airbus)`** di [BottomCtaBar.tsx](file:///c:/dashbor-banjir/src/components/map/BottomCtaBar.tsx) saat layer H3 aktif, membersihkan 18 referensi `/logos/*.svg` hilang di [sources.csv](file:///c:/dashbor-banjir/data/sources.csv), serta menambah 5 tes regresi di [stage4-quality-demo.test.ts](file:///c:/dashbor-banjir/tests/unit/stage4-quality-demo.test.ts).
+- **Verifikasi Stage 4**: `typecheck` PASS, `lint` PASS, `vitest` **15 file / 56 tes PASS**, `next build --webpack` PASS (17 rute). Ukuran terukur pasca-Stage-4: logo WebP **3,6 KB** (dari 236,5 KB), H3 GeoJSON awal `/` **0 KB** (deferred 1.216,1 KB hingga toggle), JS awal `/` **2.263,0 KB** raw / **644,0 KB** gzip (14 chunk).
+
+## Audit Sprint — Stage 3 Selesai (12 Des 2026)
+- **Verifikasi A-06, A-07, A-11**: Ketiganya **NYATA** (7 rute desktop vs 5 tab mobile, dead code `ChoroplethMap.tsx`/`PassportCard.tsx`/`TornBanner.tsx`, 15 pemakaian `backdrop-blur`, teks berlebih & dev-speak `60 permintaan/menit`, `Mode Template · Siap DB`, `(/pemerintah)`).
+- **`A-06 / K-1 / K-2` (`fix(A-06)`)**: Menyatukan navigasi menjadi **3 tab inti** (`Peta · Riwayat · Data & Info`) di [BottomNav.tsx](file:///c:/dashbor-banjir/src/components/layout/BottomNav.tsx); memindahkan Cuaca 3 Hari, Paspor, dan Alat (Rute Aman/Simulasi DEM) menjadi sheet/modal lazy-loaded di `/` ([MapOverlayModals.tsx](file:///c:/dashbor-banjir/src/components/map/MapOverlayModals.tsx)) dan `Untuk Instansi` menjadi sub-tab di [HistoryDashboard.tsx](file:///c:/dashbor-banjir/src/components/history/HistoryDashboard.tsx) (`/riwayat?tab=instansi`); rute lama `/cuaca`, `/lencana`, `/labs`, `/pemerintah` tetap hidup sebagai server `redirect()` deep-link; mengembalikan merek utama ke **"Peta Banjir Medan"** dengan label jujur **"Pratinjau Sumut (beta)"**.
+- **`A-07 / K-3` (`fix(A-07)`)**: Menghidupkan kembali polaroid mini miring `Paspor 0/6` ([PassportCard.tsx](file:///c:/dashbor-banjir/src/components/map/PassportCard.tsx)) + sobekan kertas tipis kondisional hanya saat nowcast aktif ([TornBanner.tsx](file:///c:/dashbor-banjir/src/components/map/TornBanner.tsx)), menambah tekstur kertas SVG `<400 B` di [globals.css](file:///c:/dashbor-banjir/src/app/globals.css), menurunkan `backdrop-blur` di `/` dari 15 → ≤2 elemen, dan menghapus dead code `ChoroplethMap.tsx`.
+- **`A-11 / K-8` (`fix(A-11)`)**: Menerapkan anggaran teks AUDIT §5 (accordion `Pelajari` di [referensi/page.tsx](file:///c:/dashbor-banjir/src/app/referensi/page.tsx), chip definisi & drawer insight/filter di `HistoryDashboard.tsx`, tooltip ringkas di `LayerToggle.tsx`, chip `Skala 3D ×8 ⓘ` di `ReportDetailSheet.tsx`) + seluruh 10 copy hangat Medan (`K-8`) tanpa mengubah sifat formal disclaimer & data; tambah tes regresi [stage3-ia-identity.test.ts](file:///c:/dashbor-banjir/tests/unit/stage3-ia-identity.test.ts).
+
+## Audit Sprint — Stage 2 Selesai (12 Des 2026)
+- **`A-03 / K-4` (`fix(A-03)`)**: Memangkas alur lapor dari **9–10 ketukan + ketik wajib** menjadi **3–4 ketukan tanpa ketik wajib**:
+  - **Hitungan ketukan akhir**: `Lapor Banjir` (1) → `Ambil Foto`/`Pilih Galeri` (2, auto-pin EXIF/GPS + auto-isi kelurahan) → pilih tinggi air di sheet yang sama (3, atau 0 ketukan bila default Lutut) → `Kirim ke Peta` (4). Opsi `Garis 3D` / `Area 3D` / `Geser Titik` tersedia 1-tap.
+  - Menambahkan reverse-lookup poligon 151 kelurahan Kota Medan ([kelurahanLookup.ts](file:///c:/dashbor-banjir/src/lib/map/kelurahanLookup.ts)) dari `public/data/admin_areas.geojson` + auto-pin EXIF/GPS di [ReportWizard.tsx](file:///c:/dashbor-banjir/src/components/report/ReportWizard.tsx) & [PhotoUploader.tsx](file:///c:/dashbor-banjir/src/components/report/PhotoUploader.tsx).
+  - Menambahkan penyimpanan draf otomatis di `sessionStorage` + pelacak kuota per jam ([reportDraft.ts](file:///c:/dashbor-banjir/src/lib/reportDraft.ts), disinkronkan dengan `quotaRemaining` di [reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts)), dialog konfirmasi keluar (`Lanjut Mengisi` / `Simpan Draf & Tutup` / `Buang Draf`), pratinjau GeoJSON + bidik pusat peta nyata saat klik **"Pakai Pusat Peta"** ([GeometryDrawer.tsx](file:///c:/dashbor-banjir/src/components/report/GeometryDrawer.tsx)), serta empty/error/quota state (GPS gagal + retry, kuota tersisa 1 / habis, filter `Surut` kosong dengan tombol `Tampilkan Semua Titik` di [FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx)).
+  - Menambahkan 4 unit test di [report-flow.test.ts](file:///c:/dashbor-banjir/tests/unit/report-flow.test.ts).
+
+## Audit Sprint — Stage 1 Selesai (12 Des 2026)
+- **`A-01` (`fix(A-01)`)**: Mengganti `btn.innerHTML` pada marker peta ([FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx)) menjadi DOM API aman (`createElement`/`textContent`) di [markerDom.ts](file:///c:/dashbor-banjir/src/lib/map/markerDom.ts) + sanitasi URL gambar ketat (`https:` / `data:image/` aman saja, ikut dipakai di [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx)) + 3 unit test di [marker-xss.test.ts](file:///c:/dashbor-banjir/tests/unit/marker-xss.test.ts).
+- **`A-02` (`fix(A-02)`)**: Memetakan respons `INSERT` Supabase pada `createFloodReport()` ([reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts)) & [submit-report/index.ts](file:///c:/dashbor-banjir/supabase/functions/submit-report/index.ts) ke shape `PublicFloodReport` lengkap (`centroid`, `geometry`, `floodPolygon`, `thumbUrls`) + guard defensif di `FloodMap.tsx` + mocked Supabase unit test di [supabase-reports-path.test.ts](file:///c:/dashbor-banjir/tests/unit/supabase-reports-path.test.ts).
+- **`A-04 + K-6` (`fix(A-04)`)**: Status `Surut` kini mensyaratkan **≥2 suara warga** atau **1 suara + foto bukti bebas EXIF** (di [reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts), [vote-report/index.ts](file:///c:/dashbor-banjir/supabase/functions/vote-report/index.ts), [report.ts](file:///c:/dashbor-banjir/src/lib/validators/report.ts), [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx)); badge **"Belum terverifikasi"** tampil pada laporan tanpa EXIF/GPS cocok & 0 konfirmasi; Turnstile **fail-closed** (`HTTP 503`) di produksi bila `TURNSTILE_SECRET_KEY` kosong.
+- **`A-05 + K-5` (`fix(A-05)`)**: Menampilkan jujur ketiga metrik ROC-AUC (`0,541` hipotesis fisik · `0,609 ± 0,039` 5-fold CV · `0,730` temporal 2025–2026) beserta penjelasan batas Copernicus DEM 30 m, label centroid kelurahan, dan catatan bobot regresi (86,4% jarak sungai) di [ScoreExplanationSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ScoreExplanationSheet.tsx) & [referensi/page.tsx](file:///c:/dashbor-banjir/src/app/referensi/page.tsx) + tes regresi di [flood-score.test.ts](file:///c:/dashbor-banjir/tests/unit/flood-score.test.ts).
+- **Deploy & Smoke Test**: Menyiapkan [DEPLOY_CHECKLIST.md](file:///c:/dashbor-banjir/docs/DEPLOY_CHECKLIST.md) (verifikasi SQL, rotasi key, seed, env Vercel, Turnstile) & skrip [smoke_post_deploy.mjs](file:///c:/dashbor-banjir/scripts/smoke_post_deploy.mjs). Catatan: migrasi SQL Supabase sudah ditempel oleh user; proyek Firebase `medanfloodmap` terdeteksi aktif di Firebase MCP (menunggu konfirmasi ruang lingkup: Firebase Auth Google Sign-In opsional saja di atas Supabase PostGIS vs migrasi DB).
+
+## Audit Sprint — Baseline Stage 0 (12 Des 2026)
+
+### Status Git & Kualitas Awal
+| Pemeriksaan | Hasil Baseline | Catatan |
+|---|---|---|
+| Git status awal (`main`) | 1 untracked (`docs/AUDIT.md`), 0 modified | Branch baru `fix/audit-sprint` dibuat dari `60ec466` (`main` tidak disentuh) |
+| `npm run typecheck` | PASS (0 error) | `tsc --noEmit` |
+| `npm run lint` | PASS (0 error, 0 warning) | `eslint .` |
+| `npm test` | PASS (10 file, **36/36** tes) | Audit statis menyebut 35; aktual terukur 36 |
+| `npx next build --webpack` | PASS (17 rute, 24s) | Sesuai CI `.github/workflows/ci.yml` |
+| `npm run build` (Turbopack) | PASS (17 rute, 14s) | Muncul log non-fatal `Couldn't load fs/zlib` saat SSR |
+
+### Metrik Aset & UX Terukur (Baseline)
+| Metrik | Terukur Aktual | Sumber / Catatan |
+|---|---:|---|
+| `public/data/h3_scores_medan.geojson` | **1.216,1 KB** (1.245.325 B · gzip **186,6 KB**) | Di-fetch eager saat mount di `FloodMap.tsx:450` meski layer H3 OFF |
+| `public/brand/logo-siaga-medan.png` | **236,5 KB** (242.147 B) | Dipakai untuk ikon kecil 36 px |
+| `data/h3_features.json` | **1.260,0 KB** (1.290.192 B) | Ikut ter-trace ke semua route via `outputFileTracingIncludes: "/**"` |
+| JS awal halaman `/` (webpack) | **2.232,0 KB** raw / **635,8 KB** gzip (16 file) | Chunk terbesar ~1.054,7 KB raw (291,1 KB gzip); Turbopack: 2.251,6 KB / 646,5 KB |
+| Ketukan alur lapor saat ini | **9–10 ketukan** (default Garis) + **ketik wajib** | Jalur cepat "Pakai Pusat Peta": 7–8 ketukan + ketik wajib (preview tidak tampil di peta) |
+
+### Verifikasi Temuan A-01…A-05
+| ID | Status | Bukti 1 Baris (Kode Aktual) |
+|---|---|---|
+| **A-01** | **NYATA** | `src/components/map/FloodMap.tsx:179-249` menyisipkan `item.title`, `item.subtitleItalic`, `item.photoDataUri` mentah ke `btn.innerHTML`; `src/lib/validators/report.ts:49` mengizinkan HTML (`<`, `>`, `"`). |
+| **A-02** | **NYATA** | `createFloodReport()` di `src/lib/server/reportsStore.ts:603-639` (bukan `submitFloodReport`) mengembalikan raw snake_case tanpa `centroid`/`geometry`/`thumbUrls`, sementara `FloodMap.tsx:1155` memanggil `map.easeTo({ center: created.centroid })`. |
+| **A-03** | **NYATA** | `ReportWizard.tsx:42` default `kind="line"`, EXIF tidak auto-pin/auto-isi kelurahan, `locationLabel` wajib ketik (`:166,:498`), klik backdrop/`X` langsung `resetAndClose()` tanpa konfirmasi (`:184,:211`), `handleUseMapCenter` (`GeometryDrawer.tsx:136-168`) tidak merender preview di peta. |
+| **A-04** | **NYATA** | `reportsStore.ts:770-771,:816-817` & `vote-report/index.ts:93` langsung ubah status ke `receded` dengan 1 suara; `reportsStore.ts:264` return `true` saat `TURNSTILE_SECRET_KEY` kosong; `ReportDetailSheet.tsx:147-152` tanpa badge "Belum terverifikasi" saat `photoGeoOk !== true`. |
+| **A-05** | **NYATA** | `calibration_metrics.json:9-30` mencatat AUC hipotesis `0,5414` (CV `0,6091 ± 0,0393`, temporal `0,7295`) & 3/4 koefisien logistik negatif; `ScoreExplanationSheet.tsx:223-233` & `referensi/page.tsx:203-215` menyembunyikan AUC `0,541` & batas DEM 30 m/centroid; `compute_scores.py:100-115` belum punya switch ke `learned_static_weights` (86,4% `dekat_sungai`). |
+
+## Nanti (Scope Lock — Pasca-Lomba)
+- Antrean lapor offline (IndexedDB + Background Sync), mode gelap / outdoor high-contrast, i18n ID+EN, panel moderasi admin, build `medan.pmtiles` lokal, push real-time cron teruji, rute aman multi-titik bebas klik, perluasan penuh 33 Kab/Kota Sumut.
 
 ## Blokir / Aksi User yang Disarankan
 - **Migrasi Supabase (1× tempel)**: Tempel isi [ALL_IN_ONE_SQL_EDITOR.sql](file:///c:/dashbor-banjir/supabase/migrations/ALL_IN_ONE_SQL_EDITOR.sql) di **Supabase Dashboard -> SQL Editor -> Run**, lalu jalankan `.\.venv\Scripts\python.exe scripts\seed_flood_events.py` dan `.\.venv\Scripts\python.exe scripts\compute_scores.py --upsert-db`.

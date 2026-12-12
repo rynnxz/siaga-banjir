@@ -6,7 +6,7 @@ interface MascotLogoProps {
 }
 
 /**
- * Logo resmi & maskot datar Siaga Banjir Sumut:
+ * Logo resmi & maskot datar Peta Banjir Medan:
  * Maskot tetes air ramah berhelm keselamatan kuning amber di dalam pin peta
  * berombak biru dengan siluet tiga atap Istana Maimun di belakangnya.
  */
@@ -24,8 +24,8 @@ export function MascotLogo({ size = "md", className = "" }: MascotLogoProps) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/logo-siaga-medan.png"
-        alt="Maskot Siaga Banjir Sumut"
+        src="/brand/logo-siaga-medan.webp"
+        alt="Maskot Peta Banjir Medan"
         width={64}
         height={64}
         className="h-full w-full rounded-full object-contain"

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
+  ExternalLink,
   FlaskConical,
   Layers,
   Lightbulb,
   LocateFixed,
+  PhoneCall,
   Scan,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ interface LayerToggleProps {
   onLocateUser: () => void;
   onFitAll: () => void;
   onOpenInsights: () => void;
+  onOpenTools?: () => void;
   locating: boolean;
   liveReportCount: number;
   historicalCount: number;
@@ -51,6 +53,7 @@ export function LayerToggle({
   onLocateUser,
   onFitAll,
   onOpenInsights,
+  onOpenTools,
   locating,
   liveReportCount,
   historicalCount,
@@ -84,8 +87,8 @@ export function LayerToggle({
 
   return (
     <div className="pointer-events-auto relative flex flex-col items-end">
-      {/* Satu kapsul vertikal tipis di kanan atas (3 kontrol esensial, tanpa tumpukan ramai) */}
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-white/95 shadow-[0_8px_22px_rgba(14,34,80,0.2)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
+      {/* Satu kapsul vertikal tipis di kanan atas (tanpa glassmorphism berlebihan, K-3) */}
+      <div className="flex flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_8px_22px_rgba(14,34,80,0.2)] ring-1 ring-[#16326E]/15">
         <button
           type="button"
           onClick={onToggleMode}
@@ -134,17 +137,17 @@ export function LayerToggle({
         </button>
       </div>
 
-      {/* Popover Terklasifikasi 3 Kategori (Pantau Lapangan · Analisis Risiko · Eksplorasi) */}
+      {/* Popover Terklasifikasi: bottom-sheet di <640px agar lega di 360px, popover kanan di >=640px (A-08) */}
       {open ? (
         <div
           role="region"
           aria-label="Pengaturan layer dan kategori peta"
-          className="absolute right-13 top-0 z-30 max-h-[75dvh] w-[272px] overflow-y-auto rounded-2xl bg-white/98 p-3 shadow-[0_14px_34px_rgba(14,34,80,0.3)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
+          className="fixed inset-x-3 bottom-[84px] z-40 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[76dvh] sm:w-[272px]"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
               <span className="block text-xs font-extrabold text-[#16326E]">
-                Kategori Tampilan Peta
+                Layer &amp; Alat Peta
               </span>
               <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
                 <span
@@ -159,10 +162,10 @@ export function LayerToggle({
                 />
                 <span>
                   {syncState === "realtime-db"
-                    ? `Live Realtime · ${lastSyncedLabel}`
+                    ? `Live · ${lastSyncedLabel}`
                     : syncState === "polling-db"
-                      ? `Live DB · ${lastSyncedLabel}`
-                      : `Mode Template · Siap DB (${lastSyncedLabel})`}
+                      ? `Sinkron · ${lastSyncedLabel}`
+                      : `Data contoh aktif · perbarui ${lastSyncedLabel}`}
                 </span>
               </span>
             </div>
@@ -170,9 +173,9 @@ export function LayerToggle({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Tutup panel kategori peta"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -183,33 +186,31 @@ export function LayerToggle({
                 1. Pantau Lapangan
               </p>
               <div className="space-y-1.5">
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Blok Banjir 3D/2D</span>
-                    <span className="text-[10px] text-slate-600">
-                      {liveReportCount > 0
-                        ? `${liveReportCount} laporan warga aktif`
-                        : "Pratinjau blok 3D (×8)"}
-                    </span>
-                  </div>
+                <label
+                  title="Tampilkan blok biru 3D/2D laporan genangan warga"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Blok Banjir 3D ({liveReportCount})
+                  </span>
                   <input
                     type="checkbox"
                     checked={layers.floodBlocks}
                     onChange={() => toggle("floodBlocks")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Gabung Genangan (Union)</span>
-                    <span className="text-[10px] text-slate-600">Satukan blok bersinggungan</span>
-                  </div>
+                <label
+                  title="Satukan blok genangan yang bersinggungan"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">Gabung Blok</span>
                   <input
                     type="checkbox"
                     checked={layers.useUnionedBlocks}
                     onChange={() => toggle("useUnionedBlocks")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
@@ -232,7 +233,7 @@ export function LayerToggle({
                         role="radio"
                         aria-checked={markerFilter === opt.id}
                         onClick={() => onChangeMarkerFilter(opt.id)}
-                        className={`min-h-8 rounded-lg text-[11px] font-bold transition ${
+                        className={`min-h-11 rounded-lg text-[11px] font-bold transition ${
                           markerFilter === opt.id
                             ? "bg-[#16326E] text-white"
                             : "bg-white text-slate-700 hover:bg-[#EEF4FB]"
@@ -252,28 +253,26 @@ export function LayerToggle({
                 2. Analisis Risiko
               </p>
               <div className="space-y-1.5">
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Skor Kerawanan H3 (0–100)</span>
-                    <span className="text-[10px] text-slate-600">
-                      Ketuk sel untuk &ldquo;Kenapa skor ini?&rdquo;
-                    </span>
-                  </div>
+                <label
+                  title="Ketuk sel H3 untuk melihat 5 faktor skor & validasi ROC-AUC"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">Skor H3 Medan</span>
                   <input
                     type="checkbox"
                     checked={layers.hexGrid}
                     onChange={() => toggle("hexGrid")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
 
                 {layers.hexGrid ? (
-                  <div className="rounded-xl bg-[#FAF8F3] px-2.5 py-1.5 text-[10px] text-slate-700 ring-1 ring-[#16326E]/10">
+                  <div className="rounded-xl bg-white px-2.5 py-1.5 text-[10px] text-slate-700 ring-1 ring-[#16326E]/10">
                     <div className="flex items-center justify-between font-bold text-[#16326E]">
                       <span>Rendah</span>
                       <span>Sedang</span>
                       <span>Tinggi</span>
-                      <span>Sangat Tinggi</span>
+                      <span>Ekstrem</span>
                     </div>
                     <div className="mt-1 grid h-2 grid-cols-4 overflow-hidden rounded-full">
                       <span className="bg-[#A6E3FA]" />
@@ -284,18 +283,18 @@ export function LayerToggle({
                   </div>
                 ) : null}
 
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Heatmap Riwayat</span>
-                    <span className="text-[10px] text-slate-600">
-                      {historicalCount} titik banjir 2020–2026
-                    </span>
-                  </div>
+                <label
+                  title="Sebaran titik banjir historis 2020-2026"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Heatmap ({historicalCount})
+                  </span>
                   <input
                     type="checkbox"
                     checked={layers.heatmap}
                     onChange={() => toggle("heatmap")}
-                    className="h-4 w-4 accent-[#16326E]"
+                    className="h-5 w-5 accent-[#16326E]"
                   />
                 </label>
               </div>
@@ -313,7 +312,7 @@ export function LayerToggle({
                     setOpen(false);
                     onFitAll();
                   }}
-                  className="flex min-h-9 items-center justify-center gap-1 rounded-xl bg-[#FAF8F3] px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-white px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
                 >
                   <Scan className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset Peta</span>
@@ -324,20 +323,46 @@ export function LayerToggle({
                     setOpen(false);
                     onOpenInsights();
                   }}
-                  className="flex min-h-9 items-center justify-center gap-1 rounded-xl bg-[#EEF4FB] px-2 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#EEF4FB] px-2 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
                 >
                   <Lightbulb className="h-3.5 w-3.5 text-[#F0A818]" aria-hidden="true" />
                   <span>3 Insight</span>
                 </button>
               </div>
 
-              <Link
-                href="/labs"
-                className="mt-1.5 flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
-              >
-                <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Labs: Rute Aman &amp; Simulasi DEM</span>
-              </Link>
+              {onOpenTools ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenTools();
+                  }}
+                  className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Alat: Rute Aman &amp; Simulasi DEM</span>
+                </button>
+              ) : null}
+
+              {/* A-10: Akses cepat darurat 112 (resmi nasional) & tautan resmi BPBD Medan */}
+              <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-2">
+                <a
+                  href="tel:112"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-red-700 px-2 text-[11px] font-extrabold text-white transition hover:bg-red-800"
+                >
+                  <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Darurat 112</span>
+                </a>
+                <a
+                  href="https://bpbd.medan.go.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-white px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-[#16326E]/20 transition hover:bg-[#EEF4FB]"
+                >
+                  <span>BPBD Medan</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

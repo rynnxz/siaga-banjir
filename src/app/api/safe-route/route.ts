@@ -10,6 +10,58 @@ import {
   type SafeRouteResponse,
 } from "@/lib/routing/safeRoute";
 
+const SAFE_ROUTE_CACHE_TTL_MS = 10 * 60 * 1000; // K-7: cache 10 menit mencegah HTTP 429 Valhalla
+const MAX_SAFE_ROUTE_CACHE_ENTRIES = 100;
+
+interface SafeRouteCacheEntry {
+  expiresAt: number;
+  data: SafeRouteResponse;
+}
+
+const globalForRouteCache = globalThis as unknown as {
+  __medanSafeRouteCache?: Map<string, SafeRouteCacheEntry>;
+};
+const safeRouteCache = (globalForRouteCache.__medanSafeRouteCache ??= new Map());
+
+function buildRouteCacheKey(
+  origin: [number, number],
+  destination: [number, number],
+  mode: string,
+  includeSampleBlocks: boolean,
+  polygonSignature: string,
+): string {
+  return [
+    origin[0].toFixed(4),
+    origin[1].toFixed(4),
+    destination[0].toFixed(4),
+    destination[1].toFixed(4),
+    mode,
+    includeSampleBlocks ? "1" : "0",
+    polygonSignature,
+  ].join("|");
+}
+
+function getCachedSafeRoute(key: string): SafeRouteResponse | null {
+  const entry = safeRouteCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    safeRouteCache.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCachedSafeRoute(key: string, data: SafeRouteResponse): void {
+  if (safeRouteCache.size >= MAX_SAFE_ROUTE_CACHE_ENTRIES) {
+    const oldestKey = safeRouteCache.keys().next().value;
+    if (oldestKey) safeRouteCache.delete(oldestKey);
+  }
+  safeRouteCache.set(key, {
+    expiresAt: Date.now() + SAFE_ROUTE_CACHE_TTL_MS,
+    data,
+  });
+}
+
 const coordSchema = z.tuple([
   z.number().min(97.0).max(100.55),
   z.number().min(0.4).max(4.4),
@@ -134,6 +186,28 @@ export async function POST(request: NextRequest) {
       features: activeFloodFeatures,
     });
 
+    const polygonSignature = activeFloodFeatures
+      .map((f) => String(f.properties?.id ?? ""))
+      .sort()
+      .join(",");
+    const cacheKey = buildRouteCacheKey(
+      origin,
+      destination,
+      mode,
+      includeSampleBlocks,
+      polygonSignature,
+    );
+
+    const cached = getCachedSafeRoute(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          "X-Route-Cache": "HIT",
+          "Cache-Control": "private, max-age=60",
+        },
+      });
+    }
+
     const [normalResult, safeResult] = await Promise.allSettled([
       queryValhalla(origin, destination, mode),
       queryValhalla(origin, destination, mode, excludePolygons),
@@ -163,7 +237,13 @@ export async function POST(request: NextRequest) {
           warning:
             "Sebagian titik asal/tujuan sangat dekat poligon genangan sehingga tidak ada jalur memutar penuh; menampilkan rute utama dengan peringatan kehati-hatian.",
         };
-        return NextResponse.json(fallbackResp);
+        setCachedSafeRoute(cacheKey, fallbackResp);
+        return NextResponse.json(fallbackResp, {
+          headers: {
+            "X-Route-Cache": "MISS",
+            "Cache-Control": "private, max-age=60",
+          },
+        });
       }
 
       return NextResponse.json(
@@ -191,7 +271,13 @@ export async function POST(request: NextRequest) {
       provider: "Valhalla OSM (openstreetmap.de)",
     };
 
-    return NextResponse.json(response);
+    setCachedSafeRoute(cacheKey, response);
+    return NextResponse.json(response, {
+      headers: {
+        "X-Route-Cache": "MISS",
+        "Cache-Control": "private, max-age=60",
+      },
+    });
   } catch (err) {
     console.error("[POST /api/safe-route] gagal:", err);
     return NextResponse.json(

@@ -1,9 +1,5 @@
-import { GovDashboard } from "@/components/gov/GovDashboard";
-import { getGovDashboardData } from "@/lib/server/govDashboard";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function PemerintahPage() {
-  const data = await getGovDashboardData();
-  return <GovDashboard data={data} />;
+export default function PemerintahRedirectPage() {
+  redirect("/riwayat?tab=instansi");
 }

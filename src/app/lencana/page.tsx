@@ -1,5 +1,5 @@
-import { PassportDashboard } from "@/components/badges/PassportDashboard";
+import { redirect } from "next/navigation";
 
-export default function LencanaPage() {
-  return <PassportDashboard />;
+export default function LencanaRedirectPage() {
+  redirect("/?panel=paspor");
 }

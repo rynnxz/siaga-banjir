@@ -82,6 +82,22 @@ function hammingHex64(a: string, b: string): number {
   return dist;
 }
 
+function computeCentroidSimple(geom: SubmitPayload["geometry"]): [number, number] {
+  if (geom.type === "Point") return [geom.coordinates[0], geom.coordinates[1]];
+  const pts = geom.type === "LineString" ? geom.coordinates : geom.coordinates[0] ?? [];
+  if (pts.length === 0) return [98.6722, 3.5952];
+  let sumLon = 0;
+  let sumLat = 0;
+  for (const p of pts) {
+    sumLon += p[0];
+    sumLat += p[1];
+  }
+  return [
+    Number((sumLon / pts.length).toFixed(6)),
+    Number((sumLat / pts.length).toFixed(6)),
+  ];
+}
+
 function geometryToEwkt(geom: SubmitPayload["geometry"]): string {
   if (geom.type === "Point") {
     return `SRID=4326;POINT(${geom.coordinates[0]} ${geom.coordinates[1]})`;
@@ -117,8 +133,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: "Token perangkat anonim tidak valid." }, { status: 400, headers: corsHeaders });
     }
 
-    // Verifikasi Cloudflare Turnstile bila TURNSTILE_SECRET_KEY disetel
-    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    // Fail-closed di produksi: Turnstile wajib aktif kecuali mode dev eksplisit
+    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY")?.trim();
+    const allowUnverifiedDev = Deno.env.get("ALLOW_UNVERIFIED_DEV") === "true";
+    if (!turnstileSecret && !allowUnverifiedDev) {
+      return Response.json(
+        { error: "Verifikasi anti-bot Turnstile belum dikonfigurasi di server." },
+        { status: 503, headers: corsHeaders }
+      );
+    }
     if (turnstileSecret) {
       if (!body.turnstileToken) {
         return Response.json({ error: "Verifikasi anti-bot Turnstile diperlukan." }, { status: 403, headers: corsHeaders });
@@ -215,14 +238,14 @@ Deno.serve(async (req) => {
         photo_geo_ok: anyGeoOk,
         device_hash: deviceHash,
       })
-      .select("id, created_at, expires_at, kind, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, photo_geo_ok")
+      .select("id, created_at, expires_at, kind, geom, flood_geom, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, abuse_flags, photo_geo_ok")
       .single();
 
     if (insErr || !inserted) {
       return Response.json({ error: insErr?.message ?? "Gagal menyimpan laporan." }, { status: 500, headers: corsHeaders });
     }
 
-    const photoRecords = [];
+    const photoRecords: { report_id: unknown; storage_path: string; thumb_path: string; phash: string }[] = [];
     for (let i = 0; i < decodedPhotos.length; i++) {
       const p = decodedPhotos[i];
       const ext = p.mime === "image/webp" ? "webp" : p.mime === "image/png" ? "png" : "jpg";
@@ -250,8 +273,38 @@ Deno.serve(async (req) => {
     await supabase.from("report_photos").insert(photoRecords);
     await supabase.rpc("refresh_flood_incidents");
 
+    const baseUrl = supabaseUrl.replace(/\/$/, "");
+    const thumbUrls = photoRecords.map(
+      (pr) => `${baseUrl}/storage/v1/object/public/report-photos-public/${pr.thumb_path}`
+    );
+    const mappedReport = {
+      id: String(inserted.id),
+      createdAt: String(inserted.created_at),
+      expiresAt: String(inserted.expires_at),
+      kind: inserted.kind,
+      geometry: body.geometry,
+      floodPolygon: inserted.flood_geom ?? null,
+      centroid: computeCentroidSimple(body.geometry),
+      lengthM: inserted.length_m != null ? Number(inserted.length_m) : null,
+      areaM2: inserted.area_m2 != null ? Number(inserted.area_m2) : null,
+      affectedBuildingsEst: null,
+      depthClass: Number(inserted.depth_class),
+      depthM: Number(inserted.depth_m),
+      kelurahanCode: inserted.kelurahan_code ? String(inserted.kelurahan_code) : null,
+      locationLabel: String(inserted.location_label || body.locationLabel),
+      note: inserted.note ? String(inserted.note) : null,
+      status: inserted.status,
+      confirms: Number(inserted.confirms ?? 0),
+      denies: Number(inserted.denies ?? 0),
+      abuseFlags: Number(inserted.abuse_flags ?? 0),
+      photoGeoOk: inserted.photo_geo_ok ?? null,
+      thumbUrls,
+      isLocalPreview: false,
+      isTemplate: false,
+    };
+
     return Response.json(
-      { report: inserted, photosCount: photoRecords.length },
+      { storageMode: "supabase", report: mappedReport, photosCount: photoRecords.length },
       { status: 201, headers: corsHeaders }
     );
   } catch (err) {

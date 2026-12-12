@@ -117,12 +117,16 @@ export async function getGovDashboardData(): Promise<GovDashboardData> {
     }
   >();
 
+  // Agregasi kejadian unik (kelurahan, tanggal) khusus level kelurahan Medan yang teridentifikasi
   for (const ev of history.timeline) {
-    const key = ev.kelurahanCode || ev.kelurahanName;
+    const cleanKelCode = (ev.kelurahanCode ?? "").trim();
+    const cleanKelName = (ev.kelurahanName ?? "").trim();
+    if (!cleanKelCode && !cleanKelName) continue;
+    const key = cleanKelCode || cleanKelName;
     const cur = byKel.get(key) ?? {
-      kelurahanCode: ev.kelurahanCode,
-      kelurahanName: ev.kelurahanName,
-      kecamatanName: ev.kecamatanName,
+      kelurahanCode: cleanKelCode,
+      kelurahanName: cleanKelName || cleanKelCode,
+      kecamatanName: ev.kecamatanName || "Kota Medan",
       uniqueDates: new Set<string>(),
       years: new Set<number>(),
       latestDate: ev.eventDate,

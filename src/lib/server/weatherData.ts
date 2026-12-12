@@ -193,6 +193,15 @@ function extractXmlTag(block: string, tag: string): string {
   return m ? decodeXmlEntities(m[1]) : "";
 }
 
+const NON_SUMUT_PROVINCE_IN_TITLE_RE =
+  /\bdi\s+(aceh|sumatera barat|sumatra barat|riau|kepulauan riau|jambi|bengkulu|sumatera selatan|sumatra selatan|kepulauan bangka belitung|lampung|banten|dki jakarta|jawa barat|jawa tengah|di yogyakarta|jawa timur|bali|nusa tenggara|kalimantan|sulawesi|gorontalo|maluku|papua)\b/i;
+
+const SUMUT_TITLE_RE = /\b(sumatera utara|sumatra utara|sumut|kota medan)\b/i;
+
+const SUMUT_WORD_PATTERNS = SUMUT_KEYWORDS.map(
+  (kw) => new RegExp(`\\b${kw.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i")
+);
+
 export function parseBmkgNowcastRss(xml: string): NowcastAlert[] {
   const alerts: NowcastAlert[] = [];
   const itemRe = /<item>([\s\S]*?)<\/item>/gi;
@@ -204,8 +213,11 @@ export function parseBmkgNowcastRss(xml: string): NowcastAlert[] {
     const link = extractXmlTag(block, "link");
     const pubDate = extractXmlTag(block, "pubDate");
     const guid = extractXmlTag(block, "guid") || link || title;
-    const haystack = `${title} ${description}`.toLowerCase();
-    const isSumut = SUMUT_KEYWORDS.some((kw) => haystack.includes(kw));
+    const titleMentionsOtherProvince = NON_SUMUT_PROVINCE_IN_TITLE_RE.test(title);
+    const isSumut =
+      SUMUT_TITLE_RE.test(title) ||
+      (!titleMentionsOtherProvince &&
+        SUMUT_WORD_PATTERNS.some((re) => re.test(`${title} ${description}`)));
 
     if (title) {
       alerts.push({ guid, title, description, link, pubDate, isSumut });

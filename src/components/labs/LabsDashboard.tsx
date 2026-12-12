@@ -38,7 +38,11 @@ const EMPTY_FC: GeoJSON.FeatureCollection = {
   features: [],
 };
 
-export function LabsDashboard() {
+interface LabsDashboardProps {
+  embedded?: boolean;
+}
+
+export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const pinMarkersRef = useRef<Marker[]>([]);
@@ -73,8 +77,9 @@ export function LabsDashboard() {
     [h3BaseGeoJson, rainMmDay, tideSurgeM],
   );
 
-  // Muat GeoJSON H3 Copernicus DEM sekali untuk simulasi lokal 60 FPS
+  // A-09: Muat GeoJSON H3 Copernicus DEM secara lazy hanya saat tab simulasi DEM dibuka.
   useEffect(() => {
+    if (tab !== "dem" || h3BaseGeoJson.features.length > 0) return;
     let cancelled = false;
     fetch("/data/h3_scores_medan.geojson")
       .then((r) => (r.ok ? r.json() : null))
@@ -89,7 +94,7 @@ export function LabsDashboard() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tab, h3BaseGeoJson.features.length]);
 
   const fetchSafeRoute = useCallback(
     async (
@@ -128,22 +133,7 @@ export function LabsDashboard() {
     [],
   );
 
-  // Hitung rute contoh awal sekali saat halaman dibuka
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) {
-        void fetchSafeRoute(
-          MEDAN_LANDMARKS[0].coordinates,
-          MEDAN_LANDMARKS[1].coordinates,
-          "auto",
-        );
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [fetchSafeRoute]);
+  // K-7: Tanpa auto-fetch Valhalla saat mount agar bebas HTTP 429; pengguna menekan tombol "Hitung Rute Aman".
 
   // Inisialisasi peta MapLibre untuk /labs
   useEffect(() => {
@@ -356,20 +346,30 @@ export function LabsDashboard() {
     map.triggerRepaint();
   }, [demSim.geojson, destLandmark.coordinates, mapReady, originLandmark.coordinates, routeData, tab]);
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12">
+    <Wrapper
+      className={
+        embedded
+          ? "mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6"
+          : "mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12"
+      }
+    >
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#16326E]/12 pb-4">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/12 pb-3.5">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E4A2E]">
             <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-            Eksperimen Spasial · Fitur Pembeda Lomba
+            Alat Bantu Peta · Kota Medan
           </p>
-          <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
-            Labs: Rute Hindari Banjir &amp; Simulasi DEM
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Uji routing memutar menghindari poligon genangan aktif (Valhalla OSM) dan simulasi curah hujan/rob berbasis elevasi <strong>Copernicus DEM GLO-30 (30 m)</strong> pada 2.269 sel H3 Kota Medan.
+          {!embedded ? (
+            <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
+              Rute Hindari Banjir &amp; Simulasi DEM
+            </h1>
+          ) : null}
+          <p className="mt-1 max-w-xl text-xs text-slate-600 sm:text-sm">
+            Routing memutar hindari blok banjir (Valhalla OSM) &amp; simulasi hujan/rob berbasis Copernicus DEM 30 m.
           </p>
         </div>
 
@@ -513,10 +513,16 @@ export function LabsDashboard() {
                       ? "Pilih asal & tujuan yang berbeda"
                       : routeLoading
                         ? "Menghitung rute memutar..."
-                        : "Hitung Rute Hindari Banjir"}
+                        : "Hitung Rute Aman"}
                   </span>
                 </button>
               </div>
+
+              {!routeData && !routeLoading && !routeError ? (
+                <div className="mt-3 rounded-xl bg-[#EEF4FB] p-3 text-xs text-[#16326E]">
+                  Pilih asal, tujuan, dan moda, lalu tekan <strong>Hitung Rute Aman</strong> untuk menghitung jalur memutar menghindari genangan (cache 10 menit).
+                </div>
+              ) : null}
 
               {routeError ? (
                 <div
@@ -793,6 +799,6 @@ export function LabsDashboard() {
           </div>
         </section>
       </div>
-    </main>
+    </Wrapper>
   );
 }
