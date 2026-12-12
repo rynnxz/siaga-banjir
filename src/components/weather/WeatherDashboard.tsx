@@ -16,6 +16,7 @@ echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 interface WeatherDashboardProps {
   initialData: WeatherPayload;
+  embedded?: boolean;
 }
 
 function RainChartCard({
@@ -153,7 +154,10 @@ function RainChartCard({
   );
 }
 
-export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
+export function WeatherDashboard({
+  initialData,
+  embedded = false,
+}: WeatherDashboardProps) {
   const [data, setData] = useState<WeatherPayload>(initialData);
   const [selectedKab, setSelectedKab] = useState<string>(() =>
     initialData.adm4.slice(0, 5) || "12.71"
@@ -232,27 +236,35 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
   const activeDay = data.days[activeDayIdx] ?? data.days[0] ?? null;
   const firstSlot = data.days[0]?.slots[0] ?? null;
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12">
+    <Wrapper
+      className={
+        embedded
+          ? "mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6"
+          : "mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12"
+      }
+    >
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#16326E]/10 pb-4">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/10 pb-3.5">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E4A2E]">
-            Prakiraan Resmi &amp; Peringatan Dini · Sumatera Utara
+            Prakiraan Resmi BMKG · Medan (Pratinjau Sumut beta)
           </p>
-          <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
-            Cuaca &amp; Nowcast BMKG
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Prakiraan 3 hari per 3 jam level kelurahan (kode Kemendagri{" "}
-            <span className="font-mono text-xs text-[#16326E]">{data.location.adm4}</span>) di-cache{" "}
-            {data.cacheTtlHours} jam di server agar ramah batas kuota 60 permintaan/menit BMKG.
+          {!embedded ? (
+            <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
+              Cuaca &amp; Nowcast BMKG
+            </h1>
+          ) : null}
+          <p className="mt-1 max-w-xl text-xs text-slate-600 sm:text-sm">
+            Prakiraan 3 hari per kelurahan dari BMKG. Cek dulu sebelum keluar rumah.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SourceChip
             sourceName="BMKG API"
-            dateLabel="Cache 3 jam"
+            dateLabel="Resmi"
             confidence={3}
             sourceUrl="https://data.bmkg.go.id/"
           />
@@ -262,12 +274,14 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
             confidence={2}
             sourceUrl="https://open-meteo.com/"
           />
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0E2250]"
-          >
-            Kembali ke Peta
-          </Link>
+          {!embedded ? (
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0E2250]"
+            >
+              Kembali ke Peta
+            </Link>
+          ) : null}
         </div>
       </header>
 
@@ -329,12 +343,10 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
               </span>
               <div>
                 <p className="text-sm font-bold text-[#0E4A2E]">
-                  Tidak ada peringatan dini nowcast BMKG aktif untuk Sumatera Utara saat ini
+                  Aman, belum ada peringatan hujan lebat BMKG untuk Medan.
                 </p>
                 <p className="mt-0.5 text-xs text-slate-700">
-                  Feed RSS nowcast nasional BMKG dipantau otomatis setiap 15 menit (saat ini tercatat{" "}
-                  <span className="font-semibold tabular-nums">{data.nowcast.nationalCount}</span>{" "}
-                  peringatan di provinsi lain Indonesia).
+                  Pantauan nowcast BMKG aktif (<span className="font-semibold tabular-nums">{data.nowcast.nationalCount}</span> peringatan di provinsi lain).
                 </p>
               </div>
             </div>
@@ -652,18 +664,13 @@ export function WeatherDashboard({ initialData }: WeatherDashboardProps) {
       </div>
 
       {/* Atribusi wajib & catatan */}
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-xs text-slate-600 ring-1 ring-[#16326E]/10">
-        <p className="max-w-2xl leading-relaxed">
-          Data prakiraan cuaca &amp; peringatan dini bersumber dari{" "}
-          <strong className="text-[#16326E]">
-            BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)
-          </strong>{" "}
-          dan model curah hujan per jam dari{" "}
-          <strong className="text-[#16326E]">Open-Meteo (CC BY 4.0, non-komersial)</strong>.
-          Informasi bersifat indikatif sebagai pendukung kesiapsiagaan banjir.
+      <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-xs text-slate-600 ring-1 ring-[#16326E]/10">
+        <p className="max-w-xl leading-relaxed">
+          Sumber: <strong className="text-[#16326E]">BMKG</strong> &amp;{" "}
+          <strong className="text-[#16326E]">Open-Meteo (CC BY 4.0)</strong>. Informasi bersifat indikatif.
         </p>
         <AttributionFooter />
       </footer>
-    </main>
+    </Wrapper>
   );
 }

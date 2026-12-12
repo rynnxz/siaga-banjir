@@ -1,5 +1,5 @@
-import { LabsDashboard } from "@/components/labs/LabsDashboard";
+import { redirect } from "next/navigation";
 
-export default function LabsPage() {
-  return <LabsDashboard />;
+export default function LabsRedirectPage() {
+  redirect("/?panel=alat");
 }

@@ -8,9 +8,10 @@ import type { GovDashboardData } from "@/lib/server/govDashboard";
 
 interface GovDashboardProps {
   data: GovDashboardData;
+  embedded?: boolean;
 }
 
-export function GovDashboard({ data }: GovDashboardProps) {
+export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
   const [selectedKelCode, setSelectedKelCode] = useState<string>(
     data.top10Kelurahan[0]?.kelurahanCode ?? "",
   );
@@ -55,7 +56,7 @@ export function GovDashboard({ data }: GovDashboardProps) {
       `Catatan lapangan / usulan tindak lanjut:`,
       fieldNote.trim() || "(Tambahkan keterangan situasi terkini di lapangan.)",
       ``,
-      `Sumber terbuka: Siaga Banjir Sumut (OSM ODbL, BMKG, Copernicus DEM GLO-30, rekap BPBD/BNPB Sumut & Medan).`,
+      `Sumber terbuka: Peta Banjir Medan (OSM ODbL, BMKG, Copernicus DEM GLO-30, rekap BPBD/BNPB Medan & Pratinjau Sumut).`,
     ];
 
     return lines.filter((l, idx) => l !== "" || (idx > 0 && lines[idx - 1] !== "")).join("\n");
@@ -71,19 +72,27 @@ export function GovDashboard({ data }: GovDashboardProps) {
     }
   };
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#16326E]/12 pb-4">
+    <Wrapper
+      className={
+        embedded
+          ? "mt-4"
+          : "mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12"
+      }
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/12 pb-3.5">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E4A2E]">
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Ringkasan Kesiapan Instansi · Pemko Medan &amp; Sumut
+            Untuk Instansi · BPBD &amp; Pemko Medan
           </p>
-          <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
-            Ringkasan Prioritas &amp; Draft Laporan Resmi
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Agregasi otomatis Top-10 kelurahan berulang, pantauan laporan warga 24 jam, dan pembuat draft terstruktur ke kanal resmi BPBD/Pemko/SP4N-LAPOR!.
+          <h2 className="font-editorial mt-0.5 text-xl font-bold text-[#16326E] sm:text-2xl">
+            Prioritas Kelurahan &amp; Draft Laporan Resmi
+          </h2>
+          <p className="mt-1 max-w-xl text-xs text-slate-600">
+            Top-10 kelurahan berulang Medan + pembuat draft siap salin ke kanal resmi BPBD &amp; SP4N-LAPOR!.
           </p>
         </div>
 
@@ -96,38 +105,32 @@ export function GovDashboard({ data }: GovDashboardProps) {
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Cetak / PDF</span>
           </button>
-          <Link
-            href="/riwayat"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#EEF4FB] px-3.5 text-xs font-bold text-[#16326E] hover:bg-[#dce9f8]"
-          >
-            Buka Analitik Riwayat
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 text-xs font-bold text-white hover:bg-[#0E2250]"
-          >
-            Kembali ke Peta
-          </Link>
+          {!embedded ? (
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 text-xs font-bold text-white hover:bg-[#0E2250]"
+            >
+              Kembali ke Peta
+            </Link>
+          ) : null}
         </div>
       </header>
 
-      {/* 4 KPI Eksekutif */}
-      <section aria-label="KPI ringkasan instansi" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            Total Kejadian Unik
+      {/* 4 KPI Eksekutif Ringkas */}
+      <section aria-label="KPI ringkasan instansi" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+            Kejadian Unik
           </p>
           <p className="mt-1 text-2xl font-black text-[#16326E] tabular-nums">
             {data.totalUniqueIncidents}
           </p>
-          <p className="mt-1 text-xs text-slate-600">
-            Definisi unik (kelurahan, tanggal WIB) 2020–2026.
-          </p>
+          <p className="mt-0.5 text-[11px] text-slate-600">2020-2026 Medan</p>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            Konsentrasi Top-10 Kelurahan
+        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+            Top-10 Kelurahan
           </p>
           <p className="mt-1 text-2xl font-black text-[#0E4A2E] tabular-nums">
             {data.top10SharePct}%
@@ -354,20 +357,27 @@ export function GovDashboard({ data }: GovDashboardProps) {
           </div>
         </section>
 
-        {/* Kanal Resmi Terverifikasi */}
+        {/* Kanal Resmi Terverifikasi dalam accordion ringkas */}
         <section
           aria-label="Kanal resmi terverifikasi"
           className="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10 sm:p-5 lg:col-span-5"
         >
-          <div>
-            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
-              Kanal Resmi Terverifikasi
-            </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Hanya menautkan portal pemerintah resmi berdomain <code>.go.id</code> yang terverifikasi (tanpa nomor kontak tidak terverifikasi).
-            </p>
+          <details open className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+                  Kirim ke Portal Resmi (.go.id)
+                </h2>
+                <p className="text-[11px] text-slate-600">
+                  {data.officialChannels.length} tautan portal resmi terverifikasi
+                </p>
+              </div>
+              <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
+                Tampilkan
+              </span>
+            </summary>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3 space-y-2">
               {data.officialChannels.map((ch) => (
                 <a
                   key={ch.url}
@@ -381,24 +391,25 @@ export function GovDashboard({ data }: GovDashboardProps) {
                     <ExternalLink className="h-3.5 w-3.5 text-[#16326E]" aria-hidden="true" />
                   </div>
                   <p className="mt-0.5 text-[11px] font-semibold text-[#0E4A2E]">{ch.scope}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">{ch.note}</p>
                 </a>
               ))}
             </div>
-          </div>
+          </details>
 
           <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF8E6] p-3 text-[11px] font-medium text-[#7C2D12] ring-1 ring-[#F0A818]/50">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
             <span>
-              Ringkasan dan Flood Score bersifat indikatif berbasis open data, bukan penetapan status darurat resmi pemerintah.
+              Skor dan ringkasan bersifat indikatif berbasis open data, bukan penetapan darurat resmi pemerintah.
             </span>
           </div>
         </section>
       </div>
 
-      <footer className="mt-6 flex justify-end">
-        <AttributionFooter />
-      </footer>
-    </main>
+      {!embedded ? (
+        <footer className="mt-6 flex justify-end">
+          <AttributionFooter />
+        </footer>
+      ) : null}
+    </Wrapper>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { CloudRain, Pause, Play, X } from "lucide-react";
 
 export interface TimelineForecastSlot {
@@ -23,6 +22,7 @@ interface WeatherTimelineBarProps {
   locationName: string;
   loading: boolean;
   onSelectIndex: (idx: number) => void;
+  onOpenFullWeather?: () => void;
   onClose: () => void;
 }
 
@@ -33,6 +33,7 @@ export function WeatherTimelineBar({
   locationName,
   loading,
   onSelectIndex,
+  onOpenFullWeather,
   onClose,
 }: WeatherTimelineBarProps) {
   const [playing, setPlaying] = useState(false);
@@ -53,7 +54,7 @@ export function WeatherTimelineBar({
   return (
     <section
       aria-label="Timeline prakiraan cuaca BMKG"
-      className="pointer-events-auto w-full max-w-[600px] rounded-2xl bg-white/97 p-3 shadow-[0_12px_30px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
+      className="pointer-events-auto w-full max-w-[600px] rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_12px_30px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/18"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -96,12 +97,18 @@ export function WeatherTimelineBar({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Link
-            href="/cuaca"
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#EEF4FB] px-2.5 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
-          >
-            Detail
-          </Link>
+          {onOpenFullWeather ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPlaying(false);
+                onOpenFullWeather();
+              }}
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#EEF4FB] px-2.5 text-[11px] font-bold text-[#16326E] hover:bg-[#dce9f8]"
+            >
+              3 Hari
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {

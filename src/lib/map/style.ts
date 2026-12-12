@@ -75,7 +75,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
 
   return {
     version: 8,
-    name: "Siaga Banjir Sumut (Pastel 3D/2D)",
+    name: "Peta Banjir Medan (Pastel 3D/2D)",
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     light: {
       anchor: "viewport",
