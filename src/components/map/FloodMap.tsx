@@ -35,6 +35,7 @@ import { InsightsModal } from "@/components/map/InsightsModal";
 import {
   LayerToggle,
   type MapLayerVisibility,
+  type MarkerStatusFilter,
 } from "@/components/map/LayerToggle";
 import { ReportWizard } from "@/components/report/ReportWizard";
 import {
@@ -289,6 +290,7 @@ export function FloodMap() {
     heatmap: false,
     hexGrid: false,
   });
+  const [markerFilter, setMarkerFilter] = useState<MarkerStatusFilter>("all");
 
   const [scoreContext, setScoreContext] = useState<LiveScoreContext | null>(null);
   const [h3ScoresGeoJson, setH3ScoresGeoJson] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -322,8 +324,10 @@ export function FloodMap() {
       order: offset + i + 1,
       isLiveReport: false,
     }));
-    return [...liveItems, ...refItems];
-  }, [feed.reports]);
+    const merged = [...liveItems, ...refItems];
+    if (markerFilter === "all") return merged;
+    return merged.filter((m) => m.status === markerFilter);
+  }, [feed.reports, markerFilter]);
 
   const selectedItem =
     allMarkers.find((m) => m.id === selectedId) ?? null;
@@ -1187,7 +1191,9 @@ export function FloodMap() {
           <LayerToggle
             mode={mode}
             layers={layers}
+            markerFilter={markerFilter}
             onChange={handleLayersChange}
+            onChangeMarkerFilter={setMarkerFilter}
             onToggleMode={handleToggleMode}
             onLocateUser={handleLocateUser}
             onFitAll={handleFitAll}
