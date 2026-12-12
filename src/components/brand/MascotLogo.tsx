@@ -24,7 +24,7 @@ export function MascotLogo({ size = "md", className = "" }: MascotLogoProps) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/logo-siaga-medan.png"
+        src="/brand/logo-siaga-medan.webp"
         alt="Maskot Peta Banjir Medan"
         width={64}
         height={64}

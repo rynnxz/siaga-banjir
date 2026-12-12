@@ -77,8 +77,9 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
     [h3BaseGeoJson, rainMmDay, tideSurgeM],
   );
 
-  // Muat GeoJSON H3 Copernicus DEM sekali untuk simulasi lokal 60 FPS
+  // A-09: Muat GeoJSON H3 Copernicus DEM secara lazy hanya saat tab simulasi DEM dibuka.
   useEffect(() => {
+    if (tab !== "dem" || h3BaseGeoJson.features.length > 0) return;
     let cancelled = false;
     fetch("/data/h3_scores_medan.geojson")
       .then((r) => (r.ok ? r.json() : null))
@@ -93,7 +94,7 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tab, h3BaseGeoJson.features.length]);
 
   const fetchSafeRoute = useCallback(
     async (
@@ -132,22 +133,7 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
     [],
   );
 
-  // Hitung rute contoh awal sekali saat halaman dibuka
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) {
-        void fetchSafeRoute(
-          MEDAN_LANDMARKS[0].coordinates,
-          MEDAN_LANDMARKS[1].coordinates,
-          "auto",
-        );
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [fetchSafeRoute]);
+  // K-7: Tanpa auto-fetch Valhalla saat mount agar bebas HTTP 429; pengguna menekan tombol "Hitung Rute Aman".
 
   // Inisialisasi peta MapLibre untuk /labs
   useEffect(() => {
@@ -527,10 +513,16 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
                       ? "Pilih asal & tujuan yang berbeda"
                       : routeLoading
                         ? "Menghitung rute memutar..."
-                        : "Hitung Rute Hindari Banjir"}
+                        : "Hitung Rute Aman"}
                   </span>
                 </button>
               </div>
+
+              {!routeData && !routeLoading && !routeError ? (
+                <div className="mt-3 rounded-xl bg-[#EEF4FB] p-3 text-xs text-[#16326E]">
+                  Pilih asal, tujuan, dan moda, lalu tekan <strong>Hitung Rute Aman</strong> untuk menghitung jalur memutar menghindari genangan (cache 10 menit).
+                </div>
+              ) : null}
 
               {routeError ? (
                 <div

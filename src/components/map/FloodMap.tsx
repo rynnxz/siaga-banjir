@@ -376,15 +376,6 @@ export function FloodMap() {
         // Abaikan jika konteks skor gagal dimuat
       });
 
-    fetch("/data/h3_scores_medan.geojson")
-      .then((resp) => (resp.ok ? resp.json() : null))
-      .then((gj: GeoJSON.FeatureCollection | null) => {
-        if (!cancelled && gj?.features?.length) setH3ScoresGeoJson(gj);
-      })
-      .catch(() => {
-        // Fallback ke hex grid lokal jika berkas H3 belum tersedia
-      });
-
     queueMicrotask(() => {
       if (!cancelled) setTimelineLoading(true);
     });
@@ -447,6 +438,23 @@ export function FloodMap() {
     };
   }, []);
 
+  // A-09: Lazy-fetch h3_scores_medan.geojson (1,2 MB) HANYA saat toggle Skor H3 diaktifkan.
+  useEffect(() => {
+    if (!layers.hexGrid || h3ScoresGeoJson) return;
+    let cancelled = false;
+    fetch("/data/h3_scores_medan.geojson")
+      .then((resp) => (resp.ok ? resp.json() : null))
+      .then((gj: GeoJSON.FeatureCollection | null) => {
+        if (!cancelled && gj?.features?.length) setH3ScoresGeoJson(gj);
+      })
+      .catch(() => {
+        // Fallback ke hex grid lokal jika berkas H3 belum tersedia
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [layers.hexGrid, h3ScoresGeoJson]);
+
   const syncLayerVisibility = useCallback(
     (map: MapLibreMap, targetMode: "3d" | "2d", vis: MapLayerVisibility) => {
       // Jangan blokir dengan map.isStyleLoaded() karena tile vektor terus mengalir saat pan/zoom.
@@ -493,18 +501,35 @@ export function FloodMap() {
     if (!containerRef.current || mapRef.current) return;
     ensurePmtilesProtocol();
 
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const lowEndCpu =
+      typeof navigator !== "undefined" &&
+      typeof navigator.hardwareConcurrency === "number" &&
+      navigator.hardwareConcurrency <= 2;
+    const initialRenderMode: "3d" | "2d" =
+      prefersReducedMotion || lowEndCpu ? "2d" : "3d";
+
+    if (initialRenderMode === "2d") {
+      queueMicrotask(() => {
+        setMode("2d");
+        showToast("Mode 2D aktif untuk perangkat ringan/hemat gerak (bisa ubah ke 3D).");
+      });
+    }
+
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
         container: containerRef.current,
-        style: createMedanPastelStyle("3d"),
+        style: createMedanPastelStyle(initialRenderMode),
         center: MEDAN_CENTER,
-        zoom: CAMERA_3D.zoom,
+        zoom: initialRenderMode === "2d" ? CAMERA_2D.zoom : CAMERA_3D.zoom,
         minZoom: MAP_MIN_ZOOM,
         maxZoom: MAP_MAX_ZOOM,
         maxBounds: SUMUT_MAX_BOUNDS,
-        pitch: CAMERA_3D.pitch,
-        bearing: CAMERA_3D.bearing,
+        pitch: initialRenderMode === "2d" ? CAMERA_2D.pitch : CAMERA_3D.pitch,
+        bearing: initialRenderMode === "2d" ? CAMERA_2D.bearing : CAMERA_3D.bearing,
         maxPitch: 68,
         attributionControl: false,
       });
@@ -525,6 +550,7 @@ export function FloodMap() {
       }
     });
 
+    let perfRafId: number | null = null;
     map.on("load", () => {
       setMapStatus("ready");
       setMapErrorMsg(null);
@@ -838,6 +864,28 @@ export function FloodMap() {
 
       // Terapkan status layer terkini segera setelah seluruh layer selesai dipasang
       syncLayerVisibility(map, modeRef.current, layersRef.current);
+
+      // A-09: Monitor frame rate awal WebGL bila mode 3D aktif; fallback otomatis ke 2D bila sangat lambat (<8 FPS).
+      if (initialRenderMode === "3d" && typeof window !== "undefined") {
+        let frames = 0;
+        let slowFrames = 0;
+        let lastTs = performance.now();
+        const sampleFrames = (ts: number) => {
+          const dt = ts - lastTs;
+          lastTs = ts;
+          frames += 1;
+          if (dt > 125) slowFrames += 1;
+          if (frames < 14) {
+            perfRafId = window.requestAnimationFrame(sampleFrames);
+          } else if (slowFrames >= 10 && modeRef.current === "3d") {
+            setMode("2d");
+            syncLayerVisibility(map, "2d", layersRef.current);
+            map.easeTo({ pitch: 0, bearing: 0, duration: 350 });
+            showToast("Peta beralih otomatis ke mode 2D agar lebih lancar.");
+          }
+        };
+        perfRafId = window.requestAnimationFrame(sampleFrames);
+      }
     });
 
     map.on("zoomend", () => {
@@ -861,6 +909,7 @@ export function FloodMap() {
 
     const markersStore = markersRef.current;
     return () => {
+      if (perfRafId !== null) window.cancelAnimationFrame(perfRafId);
       markersStore.forEach((m) => m.remove());
       markersStore.clear();
       userMarkerRef.current?.remove();
@@ -868,7 +917,7 @@ export function FloodMap() {
       mapRef.current = null;
       setMapInstance(null);
     };
-  }, [reloadNonce, syncLayerVisibility]);
+  }, [reloadNonce, showToast, syncLayerVisibility]);
 
   // Sinkronkan sumber GeoJSON & visibilitas layer saat feed, mode, atau toggle layer berubah
   useEffect(() => {
