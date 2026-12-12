@@ -1,7 +1,7 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 0 selesai, menunggu persetujuan lanjut ke Stage 1
-- **Terakhir diperbarui**: 12 Des 2026 (Stage 0)
+- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 1 (P0 & live readiness) selesai, menunggu persetujuan lanjut ke Stage 2
+- **Terakhir diperbarui**: 12 Des 2026 (Stage 1)
 
 ## Selesai
 - **Fase P (`FP-01`, `FP-02`)**:
@@ -87,7 +87,14 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint`, bercabang dari `main` `60ec466`)**: Stage 0 (Baseline & verifikasi A-01…A-05) selesai. Siap masuk Stage 1 (P0 & live).
+- **Audit Sprint (`fix/audit-sprint`)**: Stage 1 (P0 & live readiness: `A-01`, `A-02`, `A-04 + K-6`, `A-05 + K-5`, `docs/DEPLOY_CHECKLIST.md`, `scripts/smoke_post_deploy.mjs`) selesai. Siap masuk Stage 2 (Alur lapor ≤4 ketukan `A-03`) setelah konfirmasi arah Firebase Auth.
+
+## Audit Sprint — Stage 1 Selesai (12 Des 2026)
+- **`A-01` (`fix(A-01)`)**: Mengganti `btn.innerHTML` pada marker peta ([FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx)) menjadi DOM API aman (`createElement`/`textContent`) di [markerDom.ts](file:///c:/dashbor-banjir/src/lib/map/markerDom.ts) + sanitasi URL gambar ketat (`https:` / `data:image/` aman saja, ikut dipakai di [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx)) + 3 unit test di [marker-xss.test.ts](file:///c:/dashbor-banjir/tests/unit/marker-xss.test.ts).
+- **`A-02` (`fix(A-02)`)**: Memetakan respons `INSERT` Supabase pada `createFloodReport()` ([reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts)) & [submit-report/index.ts](file:///c:/dashbor-banjir/supabase/functions/submit-report/index.ts) ke shape `PublicFloodReport` lengkap (`centroid`, `geometry`, `floodPolygon`, `thumbUrls`) + guard defensif di `FloodMap.tsx` + mocked Supabase unit test di [supabase-reports-path.test.ts](file:///c:/dashbor-banjir/tests/unit/supabase-reports-path.test.ts).
+- **`A-04 + K-6` (`fix(A-04)`)**: Status `Surut` kini mensyaratkan **≥2 suara warga** atau **1 suara + foto bukti bebas EXIF** (di [reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts), [vote-report/index.ts](file:///c:/dashbor-banjir/supabase/functions/vote-report/index.ts), [report.ts](file:///c:/dashbor-banjir/src/lib/validators/report.ts), [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx)); badge **"Belum terverifikasi"** tampil pada laporan tanpa EXIF/GPS cocok & 0 konfirmasi; Turnstile **fail-closed** (`HTTP 503`) di produksi bila `TURNSTILE_SECRET_KEY` kosong.
+- **`A-05 + K-5` (`fix(A-05)`)**: Menampilkan jujur ketiga metrik ROC-AUC (`0,541` hipotesis fisik · `0,609 ± 0,039` 5-fold CV · `0,730` temporal 2025–2026) beserta penjelasan batas Copernicus DEM 30 m, label centroid kelurahan, dan catatan bobot regresi (86,4% jarak sungai) di [ScoreExplanationSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ScoreExplanationSheet.tsx) & [referensi/page.tsx](file:///c:/dashbor-banjir/src/app/referensi/page.tsx) + tes regresi di [flood-score.test.ts](file:///c:/dashbor-banjir/tests/unit/flood-score.test.ts).
+- **Deploy & Smoke Test**: Menyiapkan [DEPLOY_CHECKLIST.md](file:///c:/dashbor-banjir/docs/DEPLOY_CHECKLIST.md) (verifikasi SQL, rotasi key, seed, env Vercel, Turnstile) & skrip [smoke_post_deploy.mjs](file:///c:/dashbor-banjir/scripts/smoke_post_deploy.mjs). Catatan: migrasi SQL Supabase sudah ditempel oleh user; proyek Firebase `medanfloodmap` terdeteksi aktif di Firebase MCP (menunggu konfirmasi ruang lingkup: Firebase Auth Google Sign-In opsional saja di atas Supabase PostGIS vs migrasi DB).
 
 ## Audit Sprint — Baseline Stage 0 (12 Des 2026)
 
