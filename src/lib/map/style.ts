@@ -9,13 +9,20 @@ export const MEDAN_BOUNDS: [[number, number], [number, number]] = [
   [98.76, 3.79],
 ];
 
-// Kunci kamera peta pada wilayah Provinsi Sumatera Utara agar pengguna tidak tersesat ke luar provinsi.
-export const SUMUT_MAX_BOUNDS: [[number, number], [number, number]] = [
-  [97.0, 0.4],
-  [100.55, 4.4],
+// Batas tampilan penuh Provinsi Sumatera Utara termasuk seluruh Kepulauan Nias & Pulau-Pulau Batu.
+export const SUMUT_FIT_BOUNDS: [[number, number], [number, number]] = [
+  [96.85, -0.75],
+  [100.6, 4.45],
 ];
 
-export const MAP_MIN_ZOOM = 6.4;
+// Batas geser kamera diberi ruang lega di sekitar Nias & pesisir agar Nias mudah dipusatkan di semua rasio layar,
+// sementara wilayah di luar Provinsi Sumatera Utara ditutupi masker putih bersih (sumut_mask.geojson).
+export const SUMUT_MAX_BOUNDS: [[number, number], [number, number]] = [
+  [94.8, -2.0],
+  [102.6, 5.6],
+];
+
+export const MAP_MIN_ZOOM = 5.0;
 export const MAP_MAX_ZOOM = 18.5;
 
 export const CAMERA_3D = {

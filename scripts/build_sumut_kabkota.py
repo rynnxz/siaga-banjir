@@ -14,11 +14,14 @@ import re
 import zipfile
 from typing import Any
 
-from shapely.geometry import mapping, shape
+from shapely.geometry import box, mapping, shape
+from shapely.ops import unary_union
 
 RAW_DIR = pathlib.Path("data/raw")
 OUT_DATA = pathlib.Path("data/sumut_kabkota.geojson")
 OUT_PUBLIC = pathlib.Path("public/data/sumut_kabkota.geojson")
+OUT_MASK_DATA = pathlib.Path("data/sumut_mask.geojson")
+OUT_MASK_PUBLIC = pathlib.Path("public/data/sumut_mask.geojson")
 
 # Pemetaan nama GADM 4.1 -> kode Kemendagri resmi Provinsi Sumatera Utara (33 Kab/Kota).
 GADM_TO_KEMENDAGRI: dict[str, str] = {
@@ -132,20 +135,25 @@ def main() -> None:
 
     features = []
     seen_codes: set[str] = set()
+    sumut_mask_parts = []
 
     for feat in gadm["features"]:
         props = feat["properties"]
         if props.get("NAME_1") != "SumateraUtara":
             continue
+        raw_geom = shape(feat["geometry"])
         if props.get("TYPE_2") == "WaterBody":
+            # Pertahankan Danau Toba tetap terbuka (tidak tertutup masker putih) di dalam Sumut.
+            sumut_mask_parts.append(raw_geom)
             continue
         gadm_name = props.get("NAME_2", "")
         code = GADM_TO_KEMENDAGRI.get(gadm_name)
         if not code:
             raise ValueError(f"Nama GADM tak terpetakan: {gadm_name}")
         seen_codes.add(code)
+        sumut_mask_parts.append(raw_geom)
 
-        geom = shape(feat["geometry"]).simplify(0.004, preserve_topology=True)
+        geom = raw_geom.simplify(0.004, preserve_topology=True)
         pt = geom.representative_point()
         adm4_code, adm4_name = pick_adm4(code)
         official_name = kab_names.get(code, gadm_name)
@@ -181,6 +189,41 @@ def main() -> None:
     OUT_DATA.write_text(serialized, encoding="utf-8")
     OUT_PUBLIC.write_text(serialized, encoding="utf-8")
     print(f"Wrote {len(features)} Kab/Kota Sumut -> {OUT_PUBLIC} ({len(serialized)/1024:.1f} KB)")
+
+    # Bangun poligon masker inversi: menutupi semua wilayah di luar Provinsi Sumatera Utara (termasuk Nias) dengan putih bersih.
+    sumut_union = (
+        unary_union(sumut_mask_parts)
+        .buffer(0.018)
+        .simplify(0.004, preserve_topology=True)
+    )
+    world_canvas = box(80.0, -15.0, 120.0, 18.0)
+    mask_geom = world_canvas.difference(sumut_union)
+
+    mask_dict = mapping(mask_geom)
+    mask_dict["coordinates"] = round_coords(mask_dict["coordinates"], 4)
+    outline_dict = mapping(sumut_union)
+    outline_dict["coordinates"] = round_coords(outline_dict["coordinates"], 4)
+
+    mask_fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"role": "outside-mask"},
+                "geometry": mask_dict,
+            },
+            {
+                "type": "Feature",
+                "properties": {"role": "province-outline"},
+                "geometry": outline_dict,
+            },
+        ],
+    }
+    mask_json = json.dumps(mask_fc, ensure_ascii=False, separators=(",", ":"))
+    OUT_MASK_DATA.write_text(mask_json, encoding="utf-8")
+    OUT_MASK_PUBLIC.write_text(mask_json, encoding="utf-8")
+    print(f"Wrote Sumut inverse mask -> {OUT_MASK_PUBLIC} ({len(mask_json)/1024:.1f} KB)")
+
     for f in features[:5]:
         p = f["properties"]
         print(f"  {p['code']} {p['short_name']} -> adm4={p['adm4']} ({p['adm4_name']})")

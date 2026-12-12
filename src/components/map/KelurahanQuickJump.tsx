@@ -20,6 +20,7 @@ const HOTSPOT_PRESETS: KelurahanJumpTarget[] = [
   { code: "12.05", name: "Kab. Langkat", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 10.6, coordinates: [98.451, 3.758] },
   { code: "12.76", name: "Kota Tebing Tinggi", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 13.0, coordinates: [99.1625, 3.3285] },
   { code: "12.01", name: "Kab. Tapanuli Tengah", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 10.5, coordinates: [98.826, 1.693] },
+  { code: "12.78", name: "Kota Gunungsitoli (Nias)", kecamatan: "Sumatera Utara", level: "kabkota", zoom: 10.8, coordinates: [97.575, 1.258] },
 ];
 
 function computeFeatureCentroid(geom: GeoJSON.Geometry): [number, number] | null {

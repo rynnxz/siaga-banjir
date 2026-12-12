@@ -17,6 +17,7 @@ import { ensurePmtilesProtocol } from "@/lib/map/pmtilesProtocol";
 import {
   createMedanPastelStyle,
   MEDAN_BOUNDS,
+  SUMUT_FIT_BOUNDS,
   SUMUT_MAX_BOUNDS,
 } from "@/lib/map/style";
 import type { FloodEventRecord } from "@/lib/server/historyData";
@@ -39,11 +40,6 @@ export interface HistoryInteractiveMapProps {
   onClearFocusedEvent?: () => void;
   tall?: boolean;
 }
-
-const SUMUT_FIT_BOUNDS: [[number, number], [number, number]] = [
-  [97.05, 0.55],
-  [100.45, 4.3],
-];
 
 interface AdminFeatureCollection extends GeoJSON.FeatureCollection {
   features: (GeoJSON.Feature & {
@@ -159,9 +155,9 @@ export function HistoryInteractiveMap({
       container: containerRef.current,
       style: createMedanPastelStyle("2d"),
       bounds: activeKabKota === "12.71" ? MEDAN_BOUNDS : SUMUT_FIT_BOUNDS,
-      fitBoundsOptions: { padding: 24 },
+      fitBoundsOptions: { padding: 14 },
       maxBounds: SUMUT_MAX_BOUNDS,
-      minZoom: 6.4,
+      minZoom: 4.6,
       maxZoom: 16.5,
       attributionControl: false,
     });
@@ -178,6 +174,33 @@ export function HistoryInteractiveMap({
         const sumutGj = (await sumutResp.json()) as AdminFeatureCollection;
         rawAdminRef.current = gj;
         rawKabKotaRef.current = sumutGj;
+
+        // Masker inversi putih bersih di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias)
+        map.addSource("history-sumut-mask", {
+          type: "geojson",
+          data: "/data/sumut_mask.geojson",
+        });
+        map.addLayer({
+          id: "history-outside-mask",
+          type: "fill",
+          source: "history-sumut-mask",
+          filter: ["==", ["get", "role"], "outside-mask"],
+          paint: {
+            "fill-color": "#FFFFFF",
+            "fill-opacity": 1,
+          },
+        });
+        map.addLayer({
+          id: "history-province-outline",
+          type: "line",
+          source: "history-sumut-mask",
+          filter: ["==", ["get", "role"], "province-outline"],
+          paint: {
+            "line-color": "#16326E",
+            "line-width": 1.6,
+            "line-opacity": 0.45,
+          },
+        });
 
         map.addSource("history-choropleth-src", {
           type: "geojson",

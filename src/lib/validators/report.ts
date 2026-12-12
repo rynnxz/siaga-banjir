@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-// Kunci validasi koordinat pada wilayah Provinsi Sumatera Utara.
-const SUMUT_LON_MIN = 97.0;
+// Kunci validasi koordinat pada wilayah Provinsi Sumatera Utara (termasuk Kepulauan Nias & Pulau-Pulau Batu).
+const SUMUT_LON_MIN = 96.95;
 const SUMUT_LON_MAX = 100.55;
-const SUMUT_LAT_MIN = 0.4;
-const SUMUT_LAT_MAX = 4.4;
+const SUMUT_LAT_MIN = -0.75;
+const SUMUT_LAT_MAX = 4.45;
 
 const coordSchema = z
   .tuple([

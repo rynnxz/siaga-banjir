@@ -16,6 +16,7 @@ import {
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   MEDAN_CENTER,
+  SUMUT_FIT_BOUNDS,
   SUMUT_MAX_BOUNDS,
 } from "@/lib/map/style";
 import { ensurePmtilesProtocol } from "@/lib/map/pmtilesProtocol";
@@ -387,9 +388,9 @@ export function FloodMap() {
     if (
       Number.isFinite(lat) &&
       Number.isFinite(lon) &&
-      lat >= 0.5 &&
+      lat >= -0.75 &&
       lat <= 4.8 &&
-      lon >= 97.0 &&
+      lon >= 96.9 &&
       lon <= 100.8
     ) {
       deepLinkAppliedRef.current = true;
@@ -544,16 +545,16 @@ export function FloodMap() {
 
   const fitAllMarkers = useCallback(
     (map: MapLibreMap, targetPitch = 0) => {
-      const bounds = new LngLatBounds();
+      const bounds = new LngLatBounds(SUMUT_FIT_BOUNDS[0], SUMUT_FIT_BOUNDS[1]);
       for (const item of allMarkers) {
         bounds.extend(item.coordinates);
       }
       map.fitBounds(bounds, {
-        padding: { top: 150, bottom: 215, left: 60, right: 60 },
+        padding: { top: 84, bottom: 130, left: 32, right: 56 },
         pitch: targetPitch,
         bearing: targetPitch === 0 ? 0 : CAMERA_3D.bearing,
-        duration: 600,
-        maxZoom: 14.2,
+        duration: 650,
+        maxZoom: 13.5,
       });
     },
     [allMarkers]
@@ -611,12 +612,40 @@ export function FloodMap() {
           source: "sumut-kabkota",
           paint: {
             "line-color": "#0E4A2E",
-            "line-width": ["interpolate", ["linear"], ["zoom"], 6.5, 1.4, 11, 2.0, 14, 1.0],
-            "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0.52, 12.5, 0.35, 14.5, 0.16],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.2, 11, 2.0, 14, 1.0],
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.8, 0.5, 12.5, 0.35, 14.5, 0.16],
           },
         },
         "buildings-2d"
       );
+
+      // Masker inversi putih bersih di luar Provinsi Sumatera Utara (termasuk Kepulauan Nias).
+      // Dipasang di atas label & tile peta dasar agar Aceh/Riau/Sumbar/Malaysia tidak tampil membingungkan.
+      map.addSource("sumut-mask", {
+        type: "geojson",
+        data: "/data/sumut_mask.geojson",
+      });
+      map.addLayer({
+        id: "sumut-outside-mask",
+        type: "fill",
+        source: "sumut-mask",
+        filter: ["==", ["get", "role"], "outside-mask"],
+        paint: {
+          "fill-color": "#FFFFFF",
+          "fill-opacity": 1,
+        },
+      });
+      map.addLayer({
+        id: "sumut-province-outline",
+        type: "line",
+        source: "sumut-mask",
+        filter: ["==", ["get", "role"], "province-outline"],
+        paint: {
+          "line-color": "#16326E",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.8, 11, 1.3],
+          "line-opacity": 0.48,
+        },
+      });
 
       map.addSource("medan-admin", {
         type: "geojson",
