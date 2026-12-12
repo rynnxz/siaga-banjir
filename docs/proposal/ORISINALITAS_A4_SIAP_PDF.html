@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ORISINALITAS_NamaTim_NamaKampus - Surat Pernyataan Orisinalitas Karya</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.5cm 2.5cm;
+      }
+      body {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #111827;
+        max-width: 21cm;
+        margin: 0 auto;
+        padding: 1.5rem;
+        background: #f3f4f6;
+      }
+      .toolbar {
+        background: #16326e;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toolbar button {
+        background: #f0a818;
+        color: #0e2250;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .sheet {
+        background: #ffffff;
+        padding: 2.5cm 2.5cm;
+        min-height: 24.5cm;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      }
+      .lampiran {
+        font-size: 11pt;
+        font-weight: bold;
+        margin-bottom: 18pt;
+      }
+      h1 {
+        font-size: 14pt;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin: 0 0 22pt;
+        text-decoration: underline;
+      }
+      p {
+        margin: 0 0 12pt;
+        text-align: justify;
+      }
+      table.identity {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6pt 0 16pt;
+      }
+      table.identity td {
+        padding: 3pt 4pt;
+        vertical-align: top;
+      }
+      table.identity td:first-child {
+        width: 160px;
+      }
+      table.identity td:nth-child(2) {
+        width: 16px;
+        text-align: center;
+      }
+      .editable {
+        background: #fff8e6;
+        padding: 0 4px;
+        border-bottom: 1px dashed #b45309;
+      }
+      .date-line {
+        text-align: right;
+        margin-top: 28pt;
+        margin-bottom: 16pt;
+      }
+      table.signatures {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8pt;
+      }
+      table.signatures td {
+        width: 50%;
+        vertical-align: top;
+        text-align: center;
+        padding: 4pt 10pt;
+      }
+      .sig-space {
+        height: 76pt;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .materai-box {
+        border: 1px dashed #94a3b8;
+        color: #64748b;
+        font-size: 9pt;
+        padding: 10pt 14pt;
+        font-family: system-ui, sans-serif;
+      }
+      .sig-name {
+        font-weight: bold;
+        text-decoration: underline;
+      }
+      .sig-id {
+        font-size: 11pt;
+      }
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          max-width: none;
+        }
+        .sheet {
+          padding: 0;
+          min-height: auto;
+          box-shadow: none;
+        }
+        .toolbar {
+          display: none !important;
+        }
+        .editable {
+          background: transparent;
+          border-bottom: 0;
+          padding: 0;
+        }
+        .materai-box {
+          border-color: #cbd5e1;
+          color: #94a3b8;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span>
+        <strong>Lampiran 1 Guidebook (Hal. 15) · Siap Simpan PDF</strong>:
+        Klik teks kuning untuk mengisi identitas tim &amp; dosen pembimbing, cetak untuk tanda tangan basah/digital, lalu simpan sebagai
+        <code>ORISINALITAS_NamaTim_NamaKampus.pdf</code>.
+      </span>
+      <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="sheet">
+      <div class="lampiran">Lampiran 1. Surat Pernyataan Orisinalitas Karya</div>
+
+      <h1>SURAT PERNYATAAN ORISINALITAS KARYA</h1>
+
+      <p>Yang bertanda tangan di bawah ini:</p>
+
+      <table class="identity">
+        <tr>
+          <td>Nama Ketua Tim</td>
+          <td>:</td>
+          <td><span contenteditable="true" class="editable">[Isi Nama Lengkap Ketua Tim]</span></td>
+        </tr>
+        <tr>
+          <td>Nama Tim</td>
+          <td>:</td>
+          <td><span contenteditable="true" class="editable">[Isi Nama Tim]</span></td>
+        </tr>
+        <tr>
+          <td>Asal Kampus</td>
+          <td>:</td>
+          <td><span contenteditable="true" class="editable">[Isi Nama Universitas / Politeknik]</span></td>
+        </tr>
+        <tr>
+          <td>Judul Karya</td>
+          <td>:</td>
+          <td>
+            <span contenteditable="true" class="editable"
+              >Peta Banjir Medan &amp; Sumatera Utara: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat, dan Flood Score H3 Terkalibrasi</span
+            >
+          </td>
+        </tr>
+      </table>
+
+      <p>
+        Dengan ini menyatakan bahwa karya yang kami kirimkan pada
+        <strong>AI &amp; Coding Dashboard Challenge, Festival &amp; Expo Sains Data Nasional 2026</strong>,
+        adalah hasil karya orisinal kami, bukan hasil plagiarisme, tidak memanipulasi data, belum pernah menjadi juara pada kompetisi lain, dan tidak sedang diikutsertakan dalam kompetisi sejenis.
+      </p>
+
+      <p>
+        Apabila pernyataan ini tidak benar, kami bersedia menerima sanksi sesuai ketentuan panitia.
+      </p>
+
+      <div class="date-line">
+        <span contenteditable="true" class="editable">[Medan]</span>,
+        <span contenteditable="true" class="editable">[Tanggal Bulan]</span> 2026
+      </div>
+
+      <table class="signatures">
+        <tr>
+          <td>
+            Mengetahui,<br />
+            <strong>Dosen Pembimbing,</strong>
+            <div class="sig-space"></div>
+            <div class="sig-name">
+              <span contenteditable="true" class="editable">[Nama Lengkap &amp; Gelar Dosen Pembimbing]</span>
+            </div>
+            <div class="sig-id">
+              NIP/NIDN. <span contenteditable="true" class="editable">[Isi NIP / NIDN]</span>
+            </div>
+          </td>
+          <td>
+            Yang Menyatakan,<br />
+            <strong>Ketua Tim,</strong>
+            <div class="sig-space">
+              <div class="materai-box">Tanda Tangan / Materai (opsional)</div>
+            </div>
+            <div class="sig-name">
+              <span contenteditable="true" class="editable">[Nama Lengkap Ketua Tim]</span>
+            </div>
+            <div class="sig-id">
+              NIM. <span contenteditable="true" class="editable">[Isi NIM Ketua Tim]</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

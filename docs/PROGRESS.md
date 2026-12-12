@@ -72,11 +72,16 @@
   - Menyelaraskan [ringkasan-proyek.md](file:///c:/dashbor-banjir/docs/proposal/ringkasan-proyek.md) & [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) dengan fitur `/labs` & beranda baru, serta membuat template HTML siap simpan PDF tepat aturan Guidebook A4 Times New Roman 12pt spasi 1,5: [RINGKASAN_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/RINGKASAN_A4_SIAP_PDF.html) dan [DASHBOARD_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/DASHBOARD_A4_SIAP_PDF.html).
   - **Verifikasi**: `tsc` 0 error, `eslint` 0 error/warning, `vitest` **35/35 lulus** (10 file tes), `next build --webpack` lulus (17 rute).
 
-## Sedang
-- **Seluruh 100% tugas di `docs/PLAN.md` (Fase P & 0–6 termasuk `F5-04` `/labs`) telah selesai dan di-push ke `main`.** Tinggal deploy di Vercel, lengkapi nama tim/kampus pada `ringkasan-proyek.md` -> PDF, dan rekam video demo.
+- **Finalisasi Paket Pengumpulan & Presentasi Lomba (Sesuai Guidebook 2026)**:
+  - Menyelaraskan tabel **Lampiran 2: AI Assistance Disclosure** di [RINGKASAN_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/RINGKASAN_A4_SIAP_PDF.html) & [ringkasan-proyek.md](file:///c:/dashbor-banjir/docs/proposal/ringkasan-proyek.md) ke 4 kolom persis Guidebook halaman 16 (`No.` | `Tools AI` | `Tujuan penggunaan` | `Bagian karya yang terkait`).
+  - Membuat [ORISINALITAS_A4_SIAP_PDF.html](file:///c:/dashbor-banjir/docs/proposal/ORISINALITAS_A4_SIAP_PDF.html) sesuai verbatim Lampiran 1 Guidebook halaman 15, [DEK_PRESENTASI_FINAL.html](file:///c:/dashbor-banjir/docs/proposal/DEK_PRESENTASI_FINAL.html) (dek 16:9 interaktif 8 slide + ekspor PDF), serta [ALL_IN_ONE_SQL_EDITOR.sql](file:///c:/dashbor-banjir/supabase/migrations/ALL_IN_ONE_SQL_EDITOR.sql) untuk migrasi 1-kali tempel di Supabase SQL Editor.
+  - Memperbarui [submission-checklist.md](file:///c:/dashbor-banjir/docs/proposal/submission-checklist.md) dengan tautan resmi formulir pendaftaran & pengumpulan panitia dari Guidebook.
 
-## Blokir / Aksi User yang Disarankan Sebelum Fase 2
-- **Migrasi Supabase**: Jalankan isi `supabase/migrations/0001_init.sql` lalu `supabase/migrations/0002_rpc_helpers.sql` di **Supabase Dashboard → SQL Editor** (karena REST API tidak mendukung DDL), lalu jalankan `python scripts/seed_flood_events.py` (cek juga apakah `SUPABASE_SECRET_KEY` di `.env.local` aktif untuk PostgREST, atau tambahkan `SUPABASE_SERVICE_ROLE_KEY`).
+## Sedang
+- **Seluruh 100% tugas di `docs/PLAN.md` (Fase P & 0–6 termasuk `F5-04` `/labs`) dan seluruh 6 templat berkas lomba telah selesai & di-push ke `main`.** Tinggal deploy Vercel, tempel `ALL_IN_ONE_SQL_EDITOR.sql` di Supabase, isi nama tim/kampus pada 4 templat HTML -> Simpan PDF, dan rekam video demo.
+
+## Blokir / Aksi User yang Disarankan
+- **Migrasi Supabase (1× tempel)**: Tempel isi [ALL_IN_ONE_SQL_EDITOR.sql](file:///c:/dashbor-banjir/supabase/migrations/ALL_IN_ONE_SQL_EDITOR.sql) di **Supabase Dashboard -> SQL Editor -> Run**, lalu jalankan `.\.venv\Scripts\python.exe scripts\seed_flood_events.py` dan `.\.venv\Scripts\python.exe scripts\compute_scores.py --upsert-db`.
 - **Pengingat keamanan**: Rotasi `SUPABASE_SECRET_KEY` sebelum mempublikasikan source code lomba.
 
 ## Keputusan

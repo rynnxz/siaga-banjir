@@ -209,36 +209,36 @@
       <table class="ai-table">
         <thead>
           <tr>
-            <th>Tahap / Aktivitas</th>
-            <th>Alat AI</th>
-            <th>Peran AI</th>
-            <th>Verifikasi &amp; Keputusan Manusia</th>
+            <th style="width: 34px; text-align: center;">No.</th>
+            <th style="width: 155px;">Tools AI</th>
+            <th>Tujuan penggunaan</th>
+            <th>Bagian karya yang terkait</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Perencanaan &amp; skema PostGIS</td>
+            <td style="text-align: center;">1</td>
             <td>Antigravity AI Coding Assistant</td>
-            <td>Menyusun draf <code>PLAN.md</code>, <code>DECISIONS.md</code>, dan migrasi SQL/RLS</td>
-            <td>Menyetujui keputusan D-01 s.d. D-08, mengganti R2 ke OpenFreeMap gratis</td>
+            <td>Menyusun draf rencana fase, skema database PostGIS, aturan Row Level Security (RLS), serta verifikasi otomatis kepatuhan privasi dan lisensi (seluruh keputusan arsitektur ditinjau dan disetujui tim).</td>
+            <td>Dokumen <code>PLAN.md</code>, <code>DECISIONS.md</code>, migrasi SQL PostGIS, Edge Functions, dan rangkaian 35 unit/compliance test</td>
           </tr>
           <tr>
-            <td>Implementasi UI &amp; fitur web</td>
+            <td style="text-align: center;">2</td>
             <td>Antigravity AI Coding Assistant</td>
-            <td>Pengembangan Next.js, MapLibre 3D/2D, ECharts, <code>/labs</code>, dan PWA</td>
-            <td>Audit visual langsung lintas perangkat, penyederhanaan beranda non-IT, klasifikasi 3 kategori, serta uji 35/35 tes otomatis</td>
+            <td>Membantu penulisan kode antarmuka responsif, integrasi MapLibre GL 3D/2D, Terra Draw, grafik ECharts, fitur routing Valhalla, dan konfigurasi PWA (diuji dan disempurnakan langsung oleh tim di lintas perangkat).</td>
+            <td>Halaman <code>/</code> (Peta 3D/2D &amp; Lapor), <code>/riwayat</code>, <code>/cuaca</code>, <code>/labs</code>, <code>/referensi</code>, <code>/lencana</code>, dan <code>/pemerintah</code></td>
           </tr>
           <tr>
-            <td>Pipeline DEM, H3 &amp; kalibrasi ML</td>
+            <td style="text-align: center;">3</td>
             <td>Antigravity AI Coding Assistant</td>
-            <td>Skrip ekstraksi Copernicus DEM 30 m, 2.269 sel H3, dan regresi logistik</td>
-            <td>Memastikan nol data fiktif, audit 18 sumber terbuka, serta validasi ROC-AUC tanpa <em>data leakage</em></td>
+            <td>Membantu pembuatan skrip Python untuk ekstraksi elevasi Copernicus DEM GLO-30 (30 m), indeks grid H3 res-9, dan kalibrasi regresi logistik tanpa <em>data leakage</em> (seluruh data sumber diaudit tim tanpa data fiktif).</td>
+            <td>Pipeline <code>build_h3_features.py</code>, <code>compute_scores.py</code>, <code>calibration_metrics.json</code>, dan panel "Kenapa Skor Ini?"</td>
           </tr>
           <tr>
-            <td>Aset visual maskot</td>
-            <td>AI Image Generator (Antigravity)</td>
-            <td>Ilustrasi dasar maskot tetes air + Istana Maimun berpalet datar</td>
-            <td>Menentukan prompt, palet warna merek, pemangkasan, dan uji keterbacaan 32px &amp; ikon PWA</td>
+            <td style="text-align: center;">4</td>
+            <td>AI Image Generator (via Antigravity)</td>
+            <td>Menghasilkan ilustrasi dasar logo maskot tetes air berhelm kuning dan siluet Istana Maimun berdasarkan arahan prompt dan palet warna tim, lalu diseleksi dan dipangkas tim untuk keterbacaan ukuran kecil.</td>
+            <td>Aset merek <code>logo-siaga-medan.png</code>, komponen <code>MascotLogo</code>, serta ikon PWA <code>192px</code> &amp; <code>512px</code></td>
           </tr>
         </tbody>
       </table>
