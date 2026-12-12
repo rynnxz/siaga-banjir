@@ -7,6 +7,7 @@ export interface MedanLandmark {
 
 export const MEDAN_LANDMARKS: MedanLandmark[] = [
   { id: "merdeka", name: "Lapangan Merdeka / Balai Kota", area: "Medan Barat", coordinates: [98.6776, 3.5914] },
+  { id: "unimed", name: "Kampus UNIMED (Jl. Willem Iskandar)", area: "Percut Sei Tuan, Deli Serdang", coordinates: [98.7171, 3.6091] },
   { id: "katamso", name: "Simpang Katamso / Kampung Baru", area: "Medan Maimun", coordinates: [98.6865, 3.5715] },
   { id: "usu", name: "Kampus USU Padang Bulan", area: "Medan Baru", coordinates: [98.6563, 3.5625] },
   { id: "stasiun", name: "Stasiun Kereta Api Medan", area: "Medan Kota", coordinates: [98.6805, 3.5912] },
@@ -14,6 +15,9 @@ export const MEDAN_LANDMARKS: MedanLandmark[] = [
   { id: "sunggal", name: "Terminal Pinang Baris / Sunggal", area: "Medan Sunggal", coordinates: [98.6132, 3.5824] },
   { id: "belawan", name: "Pelabuhan Belawan", area: "Medan Belawan", coordinates: [98.6868, 3.7752] },
   { id: "amplas", name: "Terminal Amplas", area: "Medan Amplas", coordinates: [98.7186, 3.5416] },
+  { id: "tamora", name: "Tanjung Morawa / Sei Belumai", area: "Kab. Deli Serdang", coordinates: [98.7941, 3.5195] },
+  { id: "pakam", name: "Lubuk Pakam (Pusat Deli Serdang)", area: "Kab. Deli Serdang", coordinates: [98.8784, 3.5645] },
+  { id: "binjai", name: "Kota Binjai (Lapangan Merdeka)", area: "Kota Binjai", coordinates: [98.4854, 3.6001] },
 ];
 
 export interface SafeRouteLeg {

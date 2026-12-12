@@ -31,6 +31,7 @@ import {
   simulateDemFloodCells,
   type SafeRouteResponse,
 } from "@/lib/routing/safeRoute";
+import { REGION_SCOPE_META, type RiskRegionScope } from "@/lib/map/whatIfSimulator";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
 
 const EMPTY_FC: GeoJSON.FeatureCollection = {
@@ -58,7 +59,8 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
   const [routeError, setRouteError] = useState<string | null>(null);
   const [routeData, setRouteData] = useState<SafeRouteResponse | null>(null);
 
-  // State Lab 2: Simulasi Hujan & Rob berbasis Copernicus DEM GLO-30 (2.269 sel H3)
+  // State Lab 2: Simulasi Hujan & Rob berbasis Copernicus DEM GLO-30 (bebas pilih Sumut / Mebidang / Medan)
+  const [demScope, setDemScope] = useState<RiskRegionScope>("mebidang");
   const [h3BaseGeoJson, setH3BaseGeoJson] = useState<GeoJSON.FeatureCollection>(EMPTY_FC);
   const [rainMmDay, setRainMmDay] = useState<number>(110);
   const [tideSurgeM, setTideSurgeM] = useState<number>(0.8);
@@ -77,11 +79,11 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
     [h3BaseGeoJson, rainMmDay, tideSurgeM],
   );
 
-  // A-09: Muat GeoJSON H3 Copernicus DEM secara lazy hanya saat tab simulasi DEM dibuka.
+  // A-09: Muat GeoJSON H3 Copernicus DEM sesuai cakupan wilayah secara lazy saat tab simulasi DEM dibuka.
   useEffect(() => {
-    if (tab !== "dem" || h3BaseGeoJson.features.length > 0) return;
+    if (tab !== "dem") return;
     let cancelled = false;
-    fetch("/data/h3_scores_medan.geojson")
+    fetch(REGION_SCOPE_META[demScope].geojsonUrl)
       .then((r) => (r.ok ? r.json() : null))
       .then((gj: GeoJSON.FeatureCollection | null) => {
         if (!cancelled && gj?.features?.length) {
@@ -94,7 +96,7 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
     return () => {
       cancelled = true;
     };
-  }, [tab, h3BaseGeoJson.features.length]);
+  }, [tab, demScope]);
 
   const fetchSafeRoute = useCallback(
     async (
@@ -607,8 +609,35 @@ export function LabsDashboard({ embedded = false }: LabsDashboardProps = {}) {
                 </h2>
               </div>
               <p className="mt-1 text-xs text-slate-600">
-                Geser intensitas hujan harian dan pasang rob untuk memetakan sel H3 Kota Medan yang berisiko tergenang berdasarkan elevasi <strong>Copernicus DEM GLO-30</strong>.
+                Pilih cakupan wilayah Sumatera Utara, Mebidang (+Deli Serdang/Unimed), atau Medan, lalu geser hujan &amp; rob berbasis elevasi <strong>Copernicus DEM GLO-30</strong>.
               </p>
+
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                {(["sumut", "mebidang", "medan"] as const).map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => {
+                      setDemScope(sc);
+                      const m = mapRef.current;
+                      if (m) {
+                        m.easeTo({
+                          center: REGION_SCOPE_META[sc].center,
+                          zoom: REGION_SCOPE_META[sc].zoom,
+                          duration: 600,
+                        });
+                      }
+                    }}
+                    className={`min-h-9 rounded-lg px-2 text-[10.5px] font-extrabold transition ${
+                      demScope === sc
+                        ? "bg-[#16326E] text-white"
+                        : "bg-[#EEF4FB] text-[#16326E] hover:bg-[#dce9f8]"
+                    }`}
+                  >
+                    {REGION_SCOPE_META[sc].shortLabel}
+                  </button>
+                ))}
+              </div>
 
               {/* Preset Skenario */}
               <div className="mt-3 flex flex-wrap gap-1.5">

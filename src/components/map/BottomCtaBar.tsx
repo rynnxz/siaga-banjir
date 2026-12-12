@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { CloudRain, SlidersHorizontal, Sparkles } from "lucide-react";
+import { CloudRain, KeyRound, SlidersHorizontal, Sparkles } from "lucide-react";
 
 interface BottomCtaBarProps {
   mode: "3d" | "2d";
   hexGridActive?: boolean;
+  extrusionScaleLabel?: string;
   timelineOpen: boolean;
   timelineRainLabel?: string;
   whatIfOpen: boolean;
   whatIfImpactedCount?: number | null;
   aiOpen: boolean;
+  geminiConfigured?: boolean | null;
   onToggleTimeline: () => void;
   onToggleWhatIf: () => void;
   onToggleAi: () => void;
@@ -19,19 +21,24 @@ interface BottomCtaBarProps {
 export function BottomCtaBar({
   mode,
   hexGridActive = true,
+  extrusionScaleLabel = "3D skala dilebihkan",
   timelineOpen,
   timelineRainLabel,
   whatIfOpen,
   whatIfImpactedCount,
   aiOpen,
+  geminiConfigured,
   onToggleTimeline,
   onToggleWhatIf,
   onToggleAi,
 }: BottomCtaBarProps) {
+  const isGeminiLive = geminiConfigured === true;
+  const isGeminiMissing = geminiConfigured === false;
+
   return (
     <div className="pointer-events-none flex w-full flex-col items-center gap-1.5">
       {/* Dock analitik utama: Cuaca 3 Hari BMKG · Simulator What-If · Tanya AI Analis */}
-      <div className="pointer-events-auto flex w-full max-w-[448px] items-center gap-1.5 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_26px_rgba(14,34,80,0.22)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
+      <div className="pointer-events-auto flex w-full max-w-[468px] items-center gap-1.5 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_26px_rgba(14,34,80,0.22)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
         <button
           type="button"
           onClick={onToggleTimeline}
@@ -72,12 +79,28 @@ export function BottomCtaBar({
           aria-pressed={aiOpen}
           className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold shadow-xs transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#16326E] ${
             aiOpen
-              ? "bg-[#16326E] text-[#FCD34D] ring-1 ring-[#F0A818]"
-              : "bg-[#F0A818] text-[#0E2250] hover:bg-[#e39b0e]"
+              ? isGeminiLive
+                ? "bg-[#0E4A2E] text-emerald-200 ring-1 ring-emerald-400"
+                : "bg-[#16326E] text-[#FCD34D] ring-1 ring-[#F0A818]"
+              : isGeminiLive
+                ? "bg-[#0E4A2E] text-white hover:bg-[#093520]"
+                : "bg-[#F0A818] text-[#0E2250] hover:bg-[#e39b0e]"
           }`}
         >
-          <Sparkles className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
-          <span className="truncate">Tanya AI</span>
+          {isGeminiMissing ? (
+            <KeyRound className="h-3.5 w-3.5 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+          ) : (
+            <Sparkles className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+          )}
+          <span className="truncate">
+            {isGeminiLive ? "Tanya AI · Live" : isGeminiMissing ? "Tanya AI · Lokal" : "Tanya AI"}
+          </span>
+          {isGeminiLive ? (
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-emerald-300"
+              aria-hidden="true"
+            />
+          ) : null}
         </button>
       </div>
 
@@ -88,7 +111,7 @@ export function BottomCtaBar({
       >
         <span className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#FAF8F3]/95 px-2.5 py-1 text-[9.5px] font-semibold text-slate-700 ring-1 ring-[#16326E]/10 transition hover:bg-white hover:text-[#16326E]">
           <span>
-            Indikatif{mode === "3d" ? " · 3D ×8 skala dilebihkan" : ""}
+            Indikatif{mode === "3d" ? ` · ${extrusionScaleLabel}` : ""}
           </span>
           <span aria-hidden="true">·</span>
           <span>

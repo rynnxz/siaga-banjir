@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-13",
+  "total_verified_events": 134,
+  "mebidang_res8": {
+    "cells": 3398,
+    "categories": {
+      "rob": 464,
+      "sungai": 2554,
+      "urban": 380
+    },
+    "ml": {
+      "n_cells": 3398,
+      "n_pos": 458,
+      "n_neg": 2940,
+      "lr_roc_auc": 0.8498,
+      "rf_roc_auc": 0.8937
+    }
+  },
+  "sumut_res6": {
+    "cells": 1690,
+    "categories": {
+      "rob": 80,
+      "sungai": 1317,
+      "urban": 293
+    },
+    "ml": {
+      "n_cells": 1690,
+      "n_pos": 438,
+      "n_neg": 1252,
+      "lr_roc_auc": 0.7358,
+      "rf_roc_auc": 0.7807
+    }
+  }
+}

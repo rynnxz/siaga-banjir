@@ -4,9 +4,13 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, Compass, Sparkles, X } from "lucide-react";
 import type { CalibrationMetrics } from "@/lib/server/scoresData";
+import { FLOOD_CATEGORY_META, type FloodRiskCategory } from "@/lib/map/whatIfSimulator";
 
 export interface SelectedH3CellScore {
   h3: string;
+  res?: number;
+  kab?: string;
+  cat?: Exclude<FloodRiskCategory, "all">;
   kelCode: string;
   kel: string;
   kec: string;
@@ -76,6 +80,8 @@ export function ScoreExplanationSheet({
   if (!cell) return null;
 
   const tier = getScoreTier(cell.finalScore100);
+  const cellRes = cell.res ?? 9;
+  const catLabel = cell.cat ? FLOOD_CATEGORY_META[cell.cat].label : "Luapan Sungai / DAS";
   const rows = [
     {
       key: "rendah_relatif",
@@ -83,12 +89,12 @@ export function ScoreExplanationSheet({
       norm: cell.factors.rendahRelatif,
       contrib: cell.contributions.rendahRelatif,
       maxContrib: 25.7,
-      meta: `Elevasi ${cell.phys.elevationM} m · +${cell.phys.handM} m dari sungai`,
+      meta: `Elevasi ${cell.phys.elevationM} m · +${cell.phys.handM} m dari saluran`,
       barColor: "bg-[#16326E]",
     },
     {
       key: "dekat_sungai",
-      label: "Kedekatan ke sungai/kanal OSM",
+      label: "Kedekatan ke sungai/lembah aliran",
       norm: cell.factors.dekatSungai,
       contrib: cell.contributions.dekatSungai,
       maxContrib: 17.1,
@@ -101,7 +107,7 @@ export function ScoreExplanationSheet({
       norm: cell.factors.padatBangunan,
       contrib: cell.contributions.padatBangunan,
       maxContrib: 8.6,
-      meta: "Indeks jaringan jalan/permukiman OSM",
+      meta: "Indeks permukiman GADM 4.1 & OSM",
       barColor: "bg-[#49ACEF]",
     },
     {
@@ -119,7 +125,7 @@ export function ScoreExplanationSheet({
       norm: cell.factors.kerapatanHistoris,
       contrib: cell.contributions.kerapatanHistoris,
       maxContrib: 40.0,
-      meta: `${cell.phys.kelEventsTotal} kejadian tercatat di kelurahan ini`,
+      meta: `${cell.phys.kelEventsTotal} kejadian tercatat di sekitar area`,
       barColor: "bg-[#F0A818]",
     },
   ];
@@ -131,18 +137,24 @@ export function ScoreExplanationSheet({
     <aside
       role="dialog"
       aria-label="Penjelasan Flood Score sel H3"
-      className="pointer-events-auto fixed inset-x-3 bottom-[84px] z-30 max-h-[68dvh] overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/15 sm:inset-x-auto sm:right-4 sm:w-[360px] md:bottom-4 md:max-h-[80dvh]"
+      className="pointer-events-auto fixed inset-x-3 bottom-[84px] z-30 max-h-[68dvh] overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/15 sm:inset-x-auto sm:right-4 sm:w-[368px] md:bottom-4 md:max-h-[82dvh]"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0E4A2E]">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            Kenapa Skor Ini? · H3 Res-9
+            Kenapa Skor Ini? · H3 Res-{cellRes}
           </p>
-          <h2 className="font-editorial mt-0.5 text-lg font-bold text-[#16326E]">
-            Kel. {cell.kel}, {cell.kec}
+          <h2 className="font-editorial mt-0.5 text-lg font-bold leading-snug text-[#16326E]">
+            {cell.kel}, {cell.kec}
           </h2>
-          <p className="font-mono text-[11px] text-slate-600">
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-slate-600">
+            {cell.kab ? <span>{cell.kab}</span> : null}
+            <span className="rounded-full bg-[#EEF4FB] px-2 py-0.5 text-[9.5px] font-bold text-[#16326E]">
+              {catLabel}
+            </span>
+          </p>
+          <p className="mt-0.5 font-mono text-[10.5px] text-slate-500">
             Sel {cell.h3} · Kode {cell.kelCode}
           </p>
         </div>
@@ -250,11 +262,11 @@ export function ScoreExplanationSheet({
         Hujan 3 jam {liveRain3hMm} mm · Prakiraan 6 jam {liveForecast6hMm} mm (BMKG/Open-Meteo).
       </div>
 
-      {/* Metrik Benchmark 3 Model ML (Transparansi A-05 / Stage A) */}
+      {/* Metrik Benchmark 3 Model ML */}
       {metrics ? (
         <div className="mt-3 rounded-xl bg-[#EEF6F0] p-2.5 text-[11px] text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20 tabular-nums">
           <p className="font-extrabold">
-            Benchmark 3 Model ML ({metrics.total_cells.toLocaleString("id-ID")} sel H3 Medan)
+            Benchmark 3 Model ML (Pilot {metrics.total_cells.toLocaleString("id-ID")} sel H3 Medan)
           </p>
           {(() => {
             const rfModel = metrics.ml_benchmark?.models.find((m) => m.id === "random_forest");
@@ -320,7 +332,7 @@ export function ScoreExplanationSheet({
                 <strong>Batas DEM 30 m:</strong> Copernicus DEM GLO-30 belum menangkap saluran drainase mikro atau tanggul sempit perkotaan.
               </li>
               <li>
-                <strong>Label centroid kelurahan:</strong> kejadian historis 2020-2026 dicatat di tingkat kelurahan/centroid, bukan koordinat genangan persis.
+                <strong>Label centroid kelurahan:</strong> kejadian historis 2020-2026 dicatat di tingkat kelurahan/kecamatan, bukan koordinat genangan persis.
               </li>
               <li>
                 <strong>Linear vs Non-linear:</strong> pada regresi logistik, 3/4 koefisien fisik bernilai negatif (jarak sungai{" "}
@@ -334,7 +346,7 @@ export function ScoreExplanationSheet({
               href="/referensi"
               className="font-bold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
             >
-              Metodologi lengkap di Data &amp; Metode
+              Metodologi di Data &amp; Metode
             </Link>
             {onAskAiAboutCell ? (
               <button
@@ -354,7 +366,7 @@ export function ScoreExplanationSheet({
       <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FFF8E6] px-3 py-2 text-[11px] font-semibold text-[#7C2D12] ring-1 ring-[#F0A818]/60">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
         <span>
-          Skor indikatif, bukan peringatan resmi. Ikuti selalu peringatan dini BMKG, BNPB, dan BPBD Kota Medan.
+          Skor indikatif, bukan peringatan resmi. Ikuti selalu peringatan dini BMKG, BNPB, dan BPBD setempat.
         </span>
       </div>
     </aside>

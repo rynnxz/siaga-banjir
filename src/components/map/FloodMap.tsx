@@ -16,14 +16,18 @@ import {
   DEPTH_CLASSES,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
-  MEDAN_CENTER,
   SUMUT_FIT_BOUNDS,
   SUMUT_MAX_BOUNDS,
 } from "@/lib/map/style";
 import { ensurePmtilesProtocol } from "@/lib/map/pmtilesProtocol";
 import {
   DEFAULT_WHATIF_PARAMS,
+  FLOOD_CATEGORY_META,
+  REGION_SCOPE_META,
+  filterH3ByCategory,
   runWhatIfSimulation,
+  type FloodRiskCategory,
+  type RiskRegionScope,
   type WhatIfParams,
 } from "@/lib/map/whatIfSimulator";
 import { MapControls } from "@/components/map/MapControls";
@@ -43,7 +47,7 @@ import {
   type SelectedH3CellScore,
 } from "@/components/map/ScoreExplanationSheet";
 import { WhatIfSimulatorDrawer } from "@/components/map/WhatIfSimulatorDrawer";
-import { AiAnalystPanel } from "@/components/map/AiAnalystPanel";
+import { AiAnalystPanel, type AiKeyStatusPayload } from "@/components/map/AiAnalystPanel";
 import type { LiveScoreContext } from "@/lib/server/scoresData";
 import {
   MapOverlayModals,
@@ -91,6 +95,12 @@ export function FloodMap() {
     href: "/?panel=cuaca",
   });
 
+  // Cakupan Wilayah (bebas region-lock Medan) & Kategori Risiko Banjir
+  const [regionScope, setRegionScope] = useState<RiskRegionScope>("mebidang");
+  const [floodCategory, setFloodCategory] = useState<FloodRiskCategory>("all");
+  const [loadingScope, setLoadingScope] = useState(false);
+  const h3CacheRef = useRef<Partial<Record<RiskRegionScope, GeoJSON.FeatureCollection>>>({});
+
   // Layer Skor Kerawanan H3 aktif default; Simulator What-If 3D aktif saat drawer dibuka atau di-toggle
   const [layers, setLayers] = useState<MapLayerVisibility>({
     hexGrid: true,
@@ -107,8 +117,9 @@ export function FloodMap() {
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [whatIfParams, setWhatIfParams] = useState<WhatIfParams>(DEFAULT_WHATIF_PARAMS);
 
-  // AI Analis Grounded
+  // AI Analis Grounded + Status API Key Gemini
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiStatus, setAiStatus] = useState<AiKeyStatusPayload | null>(null);
   const [pendingAiQuestion, setPendingAiQuestion] = useState<string | null>(null);
 
   // Timeline Cuaca 3 Hari BMKG
@@ -133,11 +144,19 @@ export function FloodMap() {
     modeRef.current = mode;
   }, [mode]);
 
+  const filteredH3GeoJson = useMemo(() => {
+    if (!h3ScoresGeoJson) return null;
+    return filterH3ByCategory(h3ScoresGeoJson, floodCategory);
+  }, [h3ScoresGeoJson, floodCategory]);
+
   const whatIfActive = whatIfOpen || layers.whatIf3d;
   const whatIfResult = useMemo(() => {
     if (!h3ScoresGeoJson || !whatIfActive) return null;
-    return runWhatIfSimulation(h3ScoresGeoJson, whatIfParams);
-  }, [h3ScoresGeoJson, whatIfActive, whatIfParams]);
+    return runWhatIfSimulation(h3ScoresGeoJson, whatIfParams, {
+      scope: regionScope,
+      category: floodCategory,
+    });
+  }, [h3ScoresGeoJson, whatIfActive, whatIfParams, regionScope, floodCategory]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -229,6 +248,15 @@ export function FloodMap() {
         // Abaikan jika konteks skor gagal dimuat
       });
 
+    fetch("/api/ai-analyst")
+      .then((resp) => (resp.ok ? resp.json() : null))
+      .then((st: AiKeyStatusPayload | null) => {
+        if (!cancelled && st) setAiStatus(st);
+      })
+      .catch(() => {
+        // Abaikan jika pengecekan status AI gagal
+      });
+
     return () => {
       cancelled = true;
     };
@@ -300,25 +328,43 @@ export function FloodMap() {
     };
   }, [selectedAdm4]);
 
-  // Muat h3_scores_medan.geojson (2.269 sel H3) secara non-blocking segera setelah peta siap
+  // Muat grid H3 sesuai cakupan wilayah aktif (Sumut res-6 / Mebidang res-8 / Medan res-9) dengan cache memori
   useEffect(() => {
-    if (h3ScoresGeoJson || (!layers.hexGrid && !whatIfActive)) return;
+    if (!layers.hexGrid && !whatIfActive) return;
+    const cached = h3CacheRef.current[regionScope];
+    if (cached) {
+      queueMicrotask(() => {
+        setH3ScoresGeoJson(cached);
+        setLoadingScope(false);
+      });
+      return;
+    }
     let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setLoadingScope(true);
+    });
+    const url = REGION_SCOPE_META[regionScope].geojsonUrl;
     const timer = window.setTimeout(() => {
-      fetch("/data/h3_scores_medan.geojson")
+      fetch(url)
         .then((resp) => (resp.ok ? resp.json() : null))
         .then((gj: GeoJSON.FeatureCollection | null) => {
-          if (!cancelled && gj?.features?.length) setH3ScoresGeoJson(gj);
+          if (!cancelled && gj?.features?.length) {
+            h3CacheRef.current[regionScope] = gj;
+            setH3ScoresGeoJson(gj);
+          }
         })
         .catch(() => {
           // Abaikan jika berkas H3 gagal dimuat
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingScope(false);
         });
-    }, 80);
+    }, 60);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [layers.hexGrid, whatIfActive, h3ScoresGeoJson]);
+  }, [layers.hexGrid, whatIfActive, regionScope]);
 
   // Lazy-fetch titik heatmap historis (Medan + Pratinjau Sumut) hanya saat toggle Heatmap aktif
   useEffect(() => {
@@ -416,8 +462,8 @@ export function FloodMap() {
       map = new MapLibreMap({
         container: containerRef.current,
         style: createMedanPastelStyle(initialRenderMode),
-        center: MEDAN_CENTER,
-        zoom: initialRenderMode === "2d" ? CAMERA_2D.zoom : 13.4,
+        center: [98.702, 3.598],
+        zoom: initialRenderMode === "2d" ? CAMERA_2D.zoom : 12.1,
         minZoom: MAP_MIN_ZOOM,
         maxZoom: MAP_MAX_ZOOM,
         maxBounds: SUMUT_MAX_BOUNDS,
@@ -694,9 +740,15 @@ export function FloodMap() {
         setAiOpen(false);
         setSelectedH3Cell({
           h3: props.h3,
+          res: Number.isFinite(Number(props.res)) ? Number(props.res) : undefined,
+          kab: typeof props.kab === "string" ? props.kab : undefined,
+          cat:
+            props.cat === "rob" || props.cat === "sungai" || props.cat === "urban"
+              ? props.cat
+              : undefined,
           kelCode: String(props.kel_code ?? ""),
-          kel: String(props.kel ?? "Medan"),
-          kec: String(props.kec ?? "Kota Medan"),
+          kel: String(props.kel ?? "Wilayah"),
+          kec: String(props.kec ?? "Sumatera Utara"),
           baseScore100,
           finalScore100,
           staticScore01: Number(props.static ?? 0),
@@ -784,13 +836,22 @@ export function FloodMap() {
     if (heatSource) heatSource.setData(heatmapPoints);
 
     const hexSource = map.getSource("flood-hex-src") as GeoJSONSource | undefined;
-    if (hexSource && h3ScoresGeoJson) {
-      hexSource.setData(h3ScoresGeoJson);
+    if (hexSource) {
+      hexSource.setData(filteredH3GeoJson ?? EMPTY_FC);
     }
 
     const whatIfSource = map.getSource("whatif-blocks-src") as GeoJSONSource | undefined;
     if (whatIfSource) {
       whatIfSource.setData(whatIfResult ? whatIfResult.geojson : EMPTY_FC);
+    }
+
+    if (map.getLayer("whatif-blocks-3d")) {
+      const scale = REGION_SCOPE_META[regionScope].extrusionScale;
+      map.setPaintProperty("whatif-blocks-3d", "fill-extrusion-height", [
+        "*",
+        ["coalesce", ["get", "sim_depth_m"], 0.3],
+        scale,
+      ]);
     }
 
     if (map.getLayer("flood-hex-fill")) {
@@ -815,11 +876,12 @@ export function FloodMap() {
 
     syncLayerVisibility(map, mode, layers);
   }, [
-    h3ScoresGeoJson,
+    filteredH3GeoJson,
     heatmapPoints,
     layers,
     mapStatus,
     mode,
+    regionScope,
     syncLayerVisibility,
     timelineIdx,
     timelineOpen,
@@ -834,29 +896,32 @@ export function FloodMap() {
     setMode(nextMode);
     syncLayerVisibility(map, nextMode, layers);
 
+    const curCenter = map.getCenter();
+    const curZoom = map.getZoom();
     if (nextMode === "2d") {
       map.easeTo({
-        center: MEDAN_CENTER,
-        zoom: 12.2,
+        center: [curCenter.lng, curCenter.lat],
+        zoom: curZoom,
         pitch: CAMERA_2D.pitch,
         bearing: CAMERA_2D.bearing,
         duration: 600,
       });
     } else {
       map.easeTo({
-        center: MEDAN_CENTER,
-        zoom: 13.6,
-        pitch: CAMERA_3D.pitch,
+        center: [curCenter.lng, curCenter.lat],
+        zoom: Math.max(curZoom, regionScope === "sumut" ? 7.2 : 11.4),
+        pitch: regionScope === "sumut" ? 45 : CAMERA_3D.pitch,
         bearing: CAMERA_3D.bearing,
         duration: 600,
       });
     }
-  }, [layers, mode, syncLayerVisibility]);
+  }, [layers, mode, regionScope, syncLayerVisibility]);
 
   const handleFitAll = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
-    fitMedanOverview(map, mode === "3d" ? 45 : 0);
+    setRegionScope("sumut");
+    fitMedanOverview(map, mode === "3d" ? 42 : 0);
   }, [fitMedanOverview, mode]);
 
   const handleLocateUser = useCallback(() => {
@@ -898,25 +963,65 @@ export function FloodMap() {
         setSelectedH3Cell(null);
       }
       if (!prev.hexGrid && next.hexGrid) {
-        showToast("Skor Kerawanan H3 (2.269 sel Medan) aktif. Ketuk sel untuk rincian ML.");
+        showToast(`Skor Kerawanan H3 (${REGION_SCOPE_META[regionScope].shortLabel}) aktif. Ketuk sel untuk rincian ML.`);
       } else if (!prev.whatIf3d && next.whatIf3d) {
-        showToast("Blok 3D Simulator What-If aktif (skala vertikal dilebihkan ×8).");
+        showToast(`Blok 3D Simulator What-If aktif (skala vertikal dilebihkan ×${REGION_SCOPE_META[regionScope].extrusionScale}).`);
       } else if (!prev.heatmap && next.heatmap) {
-        showToast("Heatmap riwayat banjir 2020-2026 aktif.");
+        showToast("Heatmap riwayat banjir Sumut & Medan 2020-2026 aktif.");
       }
     },
-    [showToast, syncLayerVisibility]
+    [regionScope, showToast, syncLayerVisibility]
+  );
+
+  const handleChangeRegionScope = useCallback(
+    (nextScope: RiskRegionScope, skipCameraMove = false) => {
+      setRegionScope(nextScope);
+      setSelectedH3Cell(null);
+      const map = mapRef.current;
+      if (map && map.getLayer("flood-hex-selected")) {
+        map.setFilter("flood-hex-selected", ["==", ["get", "h3"], ""]);
+      }
+      if (map && !skipCameraMove) {
+        if (nextScope === "sumut") {
+          fitMedanOverview(map, modeRef.current === "3d" ? 42 : 0);
+        } else {
+          const meta = REGION_SCOPE_META[nextScope];
+          map.easeTo({
+            center: meta.center,
+            zoom: meta.zoom,
+            pitch: modeRef.current === "3d" ? CAMERA_3D.pitch : 0,
+            bearing: modeRef.current === "3d" ? CAMERA_3D.bearing : 0,
+            duration: 700,
+          });
+        }
+      }
+      showToast(`Cakupan peta & simulasi: ${REGION_SCOPE_META[nextScope].label}.`);
+    },
+    [fitMedanOverview, showToast]
+  );
+
+  const handleChangeFloodCategory = useCallback(
+    (nextCat: FloodRiskCategory) => {
+      setFloodCategory(nextCat);
+      setSelectedH3Cell(null);
+      showToast(`Kategori risiko: ${FLOOD_CATEGORY_META[nextCat].label}.`);
+    },
+    [showToast]
   );
 
   const handleJumpKelurahan = useCallback(
     (target: KelurahanJumpTarget) => {
       const map = mapRef.current;
       if (!map) return;
-      const targetZoom = target.zoom ?? 15.0;
+      if (target.preferredScope && target.preferredScope !== regionScope) {
+        setRegionScope(target.preferredScope);
+        setSelectedH3Cell(null);
+      }
+      const targetZoom = target.zoom ?? 14.5;
       map.flyTo({
         center: target.coordinates,
         zoom: targetZoom,
-        pitch: modeRef.current === "3d" && targetZoom >= 13.0 ? CAMERA_3D.pitch : 0,
+        pitch: modeRef.current === "3d" && targetZoom >= 12.0 ? CAMERA_3D.pitch : modeRef.current === "3d" ? 40 : 0,
         duration: 750,
       });
       if (target.adm4 && ADM4_CODE_RE.test(target.adm4)) {
@@ -924,7 +1029,7 @@ export function FloodMap() {
       }
       showToast(`Fokus ke ${target.name} (${target.kecamatan}).`);
     },
-    [showToast]
+    [regionScope, showToast]
   );
 
   const dismissOnboarding = useCallback(() => {
@@ -954,7 +1059,7 @@ export function FloodMap() {
           className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-4"
         >
           <div className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E3A8A] shadow-md ring-1 ring-[#1E3A8A]/15">
-            Memuat peta risiko 3D &amp; 2.269 sel H3 Kota Medan...
+            Memuat peta risiko 3D &amp; grid H3 Sumatera Utara...
           </div>
         </div>
       ) : null}
@@ -986,9 +1091,14 @@ export function FloodMap() {
         </div>
       ) : null}
 
-      {/* Kontrol atas: Pencarian 151 kelurahan + Nowcast kondisional (kiri) & Kapsul 2D/3D/Layer (kanan) */}
+      {/* Kontrol atas: Pencarian wilayah + Switcher Wilayah/Kategori + Nowcast (kiri) & Kapsul 2D/3D/Layer (kanan) */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 md:left-[84px] lg:left-[216px]">
         <MapControls
+          regionScope={regionScope}
+          floodCategory={floodCategory}
+          loadingScope={loadingScope}
+          onChangeRegionScope={(sc) => handleChangeRegionScope(sc)}
+          onChangeFloodCategory={handleChangeFloodCategory}
           onJumpKelurahan={handleJumpKelurahan}
           onOpenWeather={() => {
             setLayerMenuOpen(false);
@@ -1010,8 +1120,9 @@ export function FloodMap() {
             setActiveOverlay("alat");
           }}
           locating={locating}
-          historicalCount={heatmapPoints.features.length || 99}
-          h3CellCount={h3ScoresGeoJson?.features.length ?? 2269}
+          historicalCount={heatmapPoints.features.length || 134}
+          h3CellCount={filteredH3GeoJson?.features.length ?? h3ScoresGeoJson?.features.length ?? 3398}
+          scopeLabel={REGION_SCOPE_META[regionScope].shortLabel}
           open={layerMenuOpen}
           onOpenChange={(nextOpen) => {
             setLayerMenuOpen(nextOpen);
@@ -1085,6 +1196,7 @@ export function FloodMap() {
         <BottomCtaBar
           mode={mode}
           hexGridActive={layers.hexGrid || layers.whatIf3d}
+          extrusionScaleLabel={`3D ×${REGION_SCOPE_META[regionScope].extrusionScale} skala dilebihkan`}
           timelineOpen={timelineOpen}
           timelineRainLabel={
             activeTimelineSlot ? `${activeTimelineSlot.rainMm3h}mm` : undefined
@@ -1092,6 +1204,7 @@ export function FloodMap() {
           whatIfOpen={whatIfOpen}
           whatIfImpactedCount={whatIfResult?.impactedCells ?? null}
           aiOpen={aiOpen}
+          geminiConfigured={aiStatus?.geminiConfigured ?? null}
           onToggleTimeline={() => setTimelineOpen((v) => !v)}
           onToggleWhatIf={() => {
             setWhatIfOpen((prev) => {
@@ -1146,10 +1259,14 @@ export function FloodMap() {
       {/* Drawer Simulator What-If (Hujan mm/jam + Rob + Intervensi Drainase %) */}
       <WhatIfSimulatorDrawer
         open={whatIfOpen}
+        regionScope={regionScope}
+        floodCategory={floodCategory}
         params={whatIfParams}
         result={whatIfResult}
-        loadingData={!h3ScoresGeoJson}
+        loadingData={loadingScope || !h3ScoresGeoJson}
         mode={mode}
+        onChangeRegionScope={(sc) => handleChangeRegionScope(sc)}
+        onChangeFloodCategory={handleChangeFloodCategory}
         onChangeParams={(next) => {
           setWhatIfParams(next);
           if (!layers.whatIf3d) {
@@ -1159,9 +1276,10 @@ export function FloodMap() {
         onJumpToLocation={(coords, label) => {
           const map = mapRef.current;
           if (!map) return;
+          const jumpZoom = regionScope === "sumut" ? 10.2 : regionScope === "mebidang" ? 13.0 : 14.4;
           map.flyTo({
             center: coords,
-            zoom: 14.4,
+            zoom: jumpZoom,
             pitch: modeRef.current === "3d" ? CAMERA_3D.pitch : 0,
             duration: 750,
           });
@@ -1171,16 +1289,19 @@ export function FloodMap() {
           setWhatIfOpen(false);
           setAiOpen(true);
           setPendingAiQuestion(
-            `Evaluasi skenario simulasi What-If saat ini (hujan ${whatIfParams.rainMmHour} mm/jam, rob +${whatIfParams.tideSurgeM} m, intervensi drainase ${whatIfParams.drainageReductionPct}%).`
+            `Evaluasi skenario simulasi What-If ${REGION_SCOPE_META[regionScope].shortLabel} (hujan ${whatIfParams.rainMmHour} mm/jam, rob +${whatIfParams.tideSurgeM} m, intervensi drainase ${whatIfParams.drainageReductionPct}%).`
           );
         }}
         onClose={() => setWhatIfOpen(false)}
       />
 
-      {/* Panel Tanya AI Analis Grounded */}
+      {/* Panel Tanya AI Analis Grounded + Pembeda Status API Key Gemini */}
       <AiAnalystPanel
         open={aiOpen}
         adm4Code={selectedAdm4}
+        regionScope={regionScope}
+        floodCategory={floodCategory}
+        aiStatus={aiStatus}
         selectedCell={selectedH3Cell}
         whatIfActive={whatIfActive}
         whatIfResult={whatIfResult}

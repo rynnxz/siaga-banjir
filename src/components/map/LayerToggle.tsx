@@ -30,6 +30,7 @@ interface LayerToggleProps {
   locating: boolean;
   historicalCount: number;
   h3CellCount: number;
+  scopeLabel?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -46,6 +47,7 @@ export function LayerToggle({
   locating,
   historicalCount,
   h3CellCount,
+  scopeLabel = "Mebidang",
   open: controlledOpen,
   onOpenChange,
 }: LayerToggleProps) {
@@ -132,7 +134,7 @@ export function LayerToggle({
                 Layer Risiko &amp; Alat Peta
               </span>
               <span className="mt-0.5 block text-[10px] font-semibold text-slate-600">
-                {h3CellCount.toLocaleString("id-ID")} sel H3 · Copernicus DEM 30 m
+                {scopeLabel} · {h3CellCount.toLocaleString("id-ID")} sel H3 · DEM 30 m
               </span>
             </div>
             <button

@@ -1,14 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, beforeEach } from "vitest";
-import { runWhatIfSimulation } from "@/lib/map/whatIfSimulator";
+import {
+  filterH3ByCategory,
+  runWhatIfSimulation,
+} from "@/lib/map/whatIfSimulator";
 import {
   __resetAiRateLimiterForTests,
   AI_ANALYST_DISCLAIMER,
   isFloodDomainQuestion,
   QUICK_ANALYST_PROMPTS,
 } from "@/lib/server/aiAnalyst";
-import { POST as postAiAnalyst } from "@/app/api/ai-analyst/route";
+import {
+  GET as getAiAnalystStatusRoute,
+  POST as postAiAnalyst,
+} from "@/app/api/ai-analyst/route";
 
 function readRepo(rel: string): string {
   return fs.readFileSync(path.join(process.cwd(), rel), "utf8");
@@ -176,8 +182,74 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
 
     const aiPanel = readRepo("src/components/map/AiAnalystPanel.tsx");
     expect(aiPanel).toContain(AI_ANALYST_DISCLAIMER);
+    expect(aiPanel).toContain("API Key Gemini Belum Terpasang");
+    expect(aiPanel).toContain("API Key Gemini Sudah Terpasang");
     for (const q of QUICK_ANALYST_PROMPTS) {
       expect(aiPanel).toContain(q);
     }
+  });
+
+  it("removes Medan-only region lock with Sumut res-6 (33 Kab/Kota), Mebidang res-8 (incl. Unimed), category filters & Gemini status endpoint", async () => {
+    const sumutFc = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "public", "data", "h3_scores_sumut.geojson"), "utf8"),
+    ) as GeoJSON.FeatureCollection;
+    const mebFc = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "public", "data", "h3_scores_mebidang.geojson"), "utf8"),
+    ) as GeoJSON.FeatureCollection;
+
+    const sumutKabs = new Set(sumutFc.features.map((f) => String((f.properties as Record<string, unknown>)?.kab_code)));
+    expect(sumutKabs.size).toBe(33);
+
+    const hasUnimed = mebFc.features.some((f) =>
+      String((f.properties as Record<string, unknown>)?.kel ?? "").includes("Unimed"),
+    );
+    expect(hasUnimed).toBe(true);
+
+    const sumutSim = runWhatIfSimulation(
+      sumutFc,
+      { rainMmHour: 70, tideSurgeM: 1.0, drainageReductionPct: 0 },
+      { scope: "sumut", category: "all" },
+    );
+    expect(sumutSim.impactedCells).toBeGreaterThan(100);
+    expect(sumutSim.estimatedAreaKm2).toBeGreaterThan(1000);
+
+    const mebUrban = filterH3ByCategory(mebFc, "urban");
+    expect(mebUrban.features.length).toBeGreaterThan(100);
+    expect(mebUrban.features.length).toBeLessThan(mebFc.features.length);
+
+    // Status GET /api/ai-analyst membedakan sebelum vs sesudah GEMINI_API_KEY terpasang
+    const prevKey = process.env.GEMINI_API_KEY;
+    try {
+      delete process.env.GEMINI_API_KEY;
+      const beforeRes = await getAiAnalystStatusRoute();
+      const beforeJson = (await beforeRes.json()) as { geminiConfigured: boolean };
+      expect(beforeJson.geminiConfigured).toBe(false);
+
+      process.env.GEMINI_API_KEY = "test-placeholder-only-unit";
+      const afterRes = await getAiAnalystStatusRoute();
+      const afterJson = (await afterRes.json()) as { geminiConfigured: boolean };
+      expect(afterJson.geminiConfigured).toBe(true);
+    } finally {
+      if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+      else delete process.env.GEMINI_API_KEY;
+    }
+
+    // Pertanyaan tentang Depan Unimed & Deli Serdang dijawab grounded
+    const unimedRes = await postAiAnalyst(
+      new Request("http://localhost/api/ai-analyst", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "user-agent": "vitest-unimed" },
+        body: JSON.stringify({
+          question: "Analisis titik banjir Depan Unimed & Deli Serdang",
+          regionScope: "mebidang",
+          floodCategory: "urban",
+          forceLocalMode: true,
+        }),
+      }),
+    );
+    expect(unimedRes.status).toBe(200);
+    const unimedJson = (await unimedRes.json()) as { answer: string; apiKeyConfigured: boolean };
+    expect(unimedJson.answer).toMatch(/Unimed/i);
+    expect(unimedJson.answer).toMatch(/Deli Serdang/i);
   });
 });

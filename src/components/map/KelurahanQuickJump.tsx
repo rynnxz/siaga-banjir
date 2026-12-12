@@ -3,25 +3,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
 import { MascotLogo } from "@/components/brand/MascotLogo";
+import type { RiskRegionScope } from "@/lib/map/whatIfSimulator";
 
 export interface KelurahanJumpTarget {
   code: string;
   name: string;
   kecamatan: string;
   adm4?: string;
-  level?: "kabkota" | "kelurahan";
+  level?: "kabkota" | "kelurahan" | "hotspot";
+  preferredScope?: RiskRegionScope;
   zoom?: number;
   coordinates: [number, number]; // [lon, lat]
 }
 
 const HOTSPOT_PRESETS: KelurahanJumpTarget[] = [
-  { code: "12.71.15.1001", adm4: "12.71.15.1001", name: "Kel. Aur (Kampung Aur)", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.2, coordinates: [98.6806, 3.5819] },
-  { code: "12.71.15.1005", adm4: "12.71.15.1005", name: "Kel. Sei Mati", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.0, coordinates: [98.6836, 3.5754] },
-  { code: "12.71.06.1003", adm4: "12.71.06.1003", name: "Kel. Kesawan", kecamatan: "Medan Barat", level: "kelurahan", zoom: 15.2, coordinates: [98.6785, 3.5885] },
-  { code: "12.71.11.1001", adm4: "12.71.11.1001", name: "Kel. Gedung Johor", kecamatan: "Medan Johor", level: "kelurahan", zoom: 14.8, coordinates: [98.6712, 3.5326] },
-  { code: "12.71.08.1001", adm4: "12.71.08.1001", name: "Kel. Belawan I", kecamatan: "Medan Belawan", level: "kelurahan", zoom: 14.5, coordinates: [98.685, 3.775] },
-  { code: "12.07", adm4: "12.07.26.2001", name: "Kab. Deli Serdang", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 11.4, coordinates: [98.813, 3.524] },
-  { code: "12.75", adm4: "12.75.01.1001", name: "Kota Binjai", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 12.6, coordinates: [98.4854, 3.6001] },
+  { code: "12.07.26.2015", adm4: "12.07.26.2015", name: "Depan Unimed (Jl. Willem Iskandar)", kecamatan: "Percut Sei Tuan, Deli Serdang", level: "hotspot", preferredScope: "mebidang", zoom: 14.2, coordinates: [98.7171, 3.6091] },
+  { code: "12.71.15.1001", adm4: "12.71.15.1001", name: "Kel. Aur (Kampung Aur)", kecamatan: "Medan Maimun, Kota Medan", level: "kelurahan", preferredScope: "medan", zoom: 15.0, coordinates: [98.6806, 3.5819] },
+  { code: "12.71.08.1001", adm4: "12.71.08.1001", name: "Kel. Belawan I (Rob Pesisir)", kecamatan: "Medan Belawan, Kota Medan", level: "kelurahan", preferredScope: "medan", zoom: 14.2, coordinates: [98.685, 3.775] },
+  { code: "12.07.02", adm4: "12.07.02.2001", name: "Tanjung Morawa & Sei Belumai", kecamatan: "Kab. Deli Serdang", level: "hotspot", preferredScope: "mebidang", zoom: 12.6, coordinates: [98.7941, 3.5195] },
+  { code: "12.07.26.2005", adm4: "12.07.26.2005", name: "Jl. Perhubungan Laut Dendang & Sampali", kecamatan: "Percut Sei Tuan, Deli Serdang", level: "hotspot", preferredScope: "mebidang", zoom: 13.6, coordinates: [98.7267, 3.6207] },
+  { code: "12.75", adm4: "12.75.01.1001", name: "Kota Binjai (Sungai Bingai)", kecamatan: "Mebidang, Sumut", level: "kabkota", preferredScope: "mebidang", zoom: 12.5, coordinates: [98.4854, 3.6001] },
+  { code: "12.05", adm4: "12.05.07.1001", name: "Kab. Langkat (Stabat - Tanjung Pura)", kecamatan: "Sumatera Utara", level: "kabkota", preferredScope: "sumut", zoom: 10.2, coordinates: [98.426, 3.85] },
+  { code: "12.76", adm4: "12.76.02.1001", name: "Kota Tebing Tinggi (Sungai Padang)", kecamatan: "Sumatera Utara", level: "kabkota", preferredScope: "sumut", zoom: 11.4, coordinates: [99.1625, 3.3285] },
+  { code: "12.01", adm4: "12.01.03.1001", name: "Kab. Tapanuli Tengah & Sibolga", kecamatan: "Pantai Barat Sumut", level: "kabkota", preferredScope: "sumut", zoom: 10.6, coordinates: [98.826, 1.693] },
+  { code: "12.78", adm4: "12.78.01.1001", name: "Kota Gunungsitoli & Kep. Nias", kecamatan: "Kepulauan Nias, Sumut", level: "kabkota", preferredScope: "sumut", zoom: 10.4, coordinates: [97.614, 1.283] },
 ];
 
 function computeFeatureCentroid(geom: GeoJSON.Geometry): [number, number] | null {
@@ -66,7 +71,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
           GeoJSON.FeatureCollection | null,
         ]) => {
           if (cancelled) return;
-          const results: KelurahanJumpTarget[] = [];
+          const results: KelurahanJumpTarget[] = [...HOTSPOT_PRESETS.filter((h) => h.level === "hotspot")];
 
           if (sumutFc?.features) {
             for (const f of sumutFc.features) {
@@ -81,13 +86,25 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
               const lon = Number(p?.centroid_lon);
               const lat = Number(p?.centroid_lat);
               if (!code || !shortName || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+              const preferredScope: RiskRegionScope =
+                code === "12.71"
+                  ? "medan"
+                  : code === "12.07" || code === "12.75"
+                    ? "mebidang"
+                    : "sumut";
               results.push({
                 code,
                 adm4: typeof p?.adm4 === "string" ? p.adm4 : undefined,
                 name: shortName,
-                kecamatan: code === "12.71" ? "Kota Medan (Utama)" : "Pratinjau Sumut (beta)",
+                kecamatan:
+                  code === "12.71"
+                    ? "Kota Medan (Detail Res-9)"
+                    : code === "12.07" || code === "12.75"
+                      ? "Koridor Mebidang (Res-8)"
+                      : "Sumatera Utara (Res-6)",
                 level: "kabkota",
-                zoom: code === "12.71" ? 13.0 : 11.2,
+                preferredScope,
+                zoom: code === "12.71" ? 13.0 : code === "12.07" || code === "12.75" ? 11.4 : 9.8,
                 coordinates: [lon, lat],
               });
             }
@@ -112,7 +129,8 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                 name: `Kel. ${p.name}`,
                 kecamatan: `${(p.parent_code ? kecNames.get(p.parent_code) : "") ?? "Medan"}, Kota Medan`,
                 level: "kelurahan",
-                zoom: 15.2,
+                preferredScope: "medan",
+                zoom: 15.0,
                 coordinates: center,
               });
             }
@@ -120,7 +138,10 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
 
           if (results.length > 0) {
             results.sort((a, b) => {
-              if (a.level !== b.level) return a.level === "kabkota" ? -1 : 1;
+              const ord = { hotspot: 0, kabkota: 1, kelurahan: 2 };
+              const oa = ord[a.level ?? "kelurahan"];
+              const ob = ord[b.level ?? "kelurahan"];
+              if (oa !== ob) return oa - ob;
               return a.name.localeCompare(b.name, "id");
             });
             setAllAreas(results);
@@ -167,19 +188,19 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
           a.kecamatan.toLowerCase().includes(q) ||
           a.code.includes(q)
       )
-      .slice(0, 8);
+      .slice(0, 10);
   }, [allAreas, query]);
 
   return (
-    <div ref={wrapperRef} className="pointer-events-auto relative w-[calc(100vw-84px)] max-w-[300px] sm:w-[340px] sm:max-w-[340px]">
-      <h1 className="sr-only">Peta Banjir Medan: Peta 3D/2D &amp; Analitik Banjir Kota Medan</h1>
+    <div ref={wrapperRef} className="pointer-events-auto relative w-[calc(100vw-84px)] max-w-[324px] sm:w-[356px] sm:max-w-[356px]">
+      <h1 className="sr-only">Peta Banjir Sumatera Utara &amp; Kota Medan: Analitik Spasial 3D/2D &amp; AI</h1>
       <div className="flex h-12 items-center gap-2 rounded-2xl bg-[#FAF8F3] px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/15">
         <span className="md:hidden">
           <MascotLogo size="sm" />
         </span>
         <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 md:block" aria-hidden="true" />
         <label htmlFor="quick-jump-kel-input" className="sr-only">
-          Cari 151 kelurahan Kota Medan atau Pratinjau Sumut
+          Cari 33 Kab/Kota Sumut, Depan Unimed, Deli Serdang, atau 151 kelurahan Medan
         </label>
         <input
           ref={inputRef}
@@ -198,7 +219,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
             setQuery(e.target.value);
             if (!open) setOpen(true);
           }}
-          placeholder="Cari 151 kelurahan Medan..."
+          placeholder="Cari Unimed, Deli Serdang, Medan, 33 Kab/Kota..."
           className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none sm:text-[13px]"
         />
         {query ? (
@@ -219,16 +240,16 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
       {open ? (
         <div
           role="listbox"
-          aria-label="Daftar kelurahan Medan dan Pratinjau Sumut"
+          aria-label="Daftar wilayah Sumatera Utara, Deli Serdang, dan Kota Medan"
           className="mt-2 w-full rounded-2xl bg-[#FAF8F3] p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15"
         >
           <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             {query.trim()
-              ? `Hasil (${matches.length} wilayah Medan & Sumut beta)`
-              : "Titik Rawan Medan & Pratinjau Sumut (beta)"}
+              ? `Hasil (${matches.length} wilayah Sumut & Medan)`
+              : "Titik Rawan Sumut, Depan Unimed & Medan"}
           </p>
 
-          <ul className="max-h-[220px] space-y-0.5 overflow-y-auto">
+          <ul className="max-h-[240px] space-y-0.5 overflow-y-auto">
             {matches.length === 0 ? (
               <li className="rounded-xl px-2.5 py-2 text-xs text-slate-600">
                 Wilayah tidak ditemukan di Sumatera Utara.

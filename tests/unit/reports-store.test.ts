@@ -194,7 +194,7 @@ describe("Reports Store Security, Buffer, Votes & 24h Expire", () => {
     expect(feed.storageMode).toBe("local-preview");
     expect(feed.reports).toHaveLength(10);
     expect(feed.reports.every((r) => r.isTemplate === true)).toBe(true);
-    expect(feed.heatmapPoints.features.length).toBe(99);
+    expect(feed.heatmapPoints.features.length).toBe(134);
 
     // Voting works directly on template reports so UI can be tested before SQL migration
     const first = feed.reports[0];

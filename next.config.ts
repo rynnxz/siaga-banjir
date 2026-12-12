@@ -11,23 +11,27 @@ const nextConfig: NextConfig = {
       "./data/sumut_flood_events.csv",
       "./data/sources.csv",
       "./data/admin_areas.geojson",
+      "./data/sumut_kabkota.geojson",
     ],
     "/riwayat": [
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
       "./data/sources.csv",
       "./data/admin_areas.geojson",
+      "./data/sumut_kabkota.geojson",
       "./data/calibration_metrics.json",
     ],
     "/api/sources": [
       "./data/sources.csv",
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
+      "./data/sumut_kabkota.geojson",
     ],
     "/referensi": [
       "./data/sources.csv",
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
+      "./data/sumut_kabkota.geojson",
       "./data/calibration_metrics.json",
     ],
     "/api/reports": [
@@ -36,20 +40,26 @@ const nextConfig: NextConfig = {
     ],
     "/api/scores": [
       "./data/calibration_metrics.json",
+      "./data/sumut_ml_summary.json",
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
     ],
-    "/api/weather": ["./data/admin_areas.geojson"],
+    "/api/weather": [
+      "./data/admin_areas.geojson",
+      "./data/sumut_kabkota.geojson",
+    ],
     "/api/safe-route": [
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
     ],
     "/api/ai-analyst": [
       "./data/calibration_metrics.json",
+      "./data/sumut_ml_summary.json",
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
       "./data/sources.csv",
       "./data/admin_areas.geojson",
+      "./data/sumut_kabkota.geojson",
     ],
   },
 };

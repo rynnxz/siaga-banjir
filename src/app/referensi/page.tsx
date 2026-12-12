@@ -309,10 +309,10 @@ export default async function ReferensiPage() {
               <strong>Keamanan AI Analis &amp; kunci server:</strong> <code>GEMINI_API_KEY</code> hanya dibaca di server Next.js (tidak pernah dikirim ke klien); rate-limit memakai hash SHA-256 sementara di memori dengan guardrail penolakan topik di luar data banjir.
             </li>
             <li>
-              <strong>Hak cipta media &amp; tile peta:</strong> nol salin teks artikel berita (hanya fakta terstruktur + <code>source_url</code>); peta memakai OpenFreeMap gratis (ODbL, nol <code>tile.openstreetmap.org</code>).
+              <strong>Hak cipta media &amp; tile peta:</strong> nol salin teks artikel berita (hanya fakta terstruktur + <code>source_url</code>); peta memakai tile vektor OpenFreeMap gratis (ODbL, tanpa server tile raster publik OSM).
             </li>
             <li>
-              <strong>Lisensi non-komersial &amp; cakupan:</strong> Open-Meteo (CC BY 4.0 non-komersial), BMKG, dan Copernicus DEM (ESA/Airbus) diatribusikan terbuka; grid ML H3 khusus 151 kelurahan Medan, sedangkan 32 kejadian regional Sumut berlabel <em>Pratinjau Sumut (beta)</em>.
+              <strong>Lisensi non-komersial &amp; cakupan:</strong> Open-Meteo (CC BY 4.0 non-komersial), BMKG, dan Copernicus DEM (ESA/Airbus) diatribusikan terbuka; mencakup 134 kejadian banjir terverifikasi lintas 30 Kab/Kota Sumut (67 Medan + 67 Sumut &amp; Deli Serdang incl. Depan Unimed) serta grid H3 multi-resolusi (Sumut res-6, Mebidang res-8, Medan res-9).
             </li>
           </ul>
         </details>

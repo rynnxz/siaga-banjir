@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { getGovDashboardData } from "@/lib/server/govDashboard";
 import { getHistoryAnalytics } from "@/lib/server/historyData";
 import { loadCalibrationMetrics, type CalibrationMetrics } from "@/lib/server/scoresData";
@@ -9,15 +11,40 @@ export const AI_ANALYST_DISCLAIMER =
 
 export const QUICK_ANALYST_PROMPTS = [
   "Kelurahan mana paling prioritas pra-Oktober?",
+  "Analisis titik banjir Depan Unimed & Deli Serdang",
   "Bandingkan risiko DAS Deli vs rob Belawan",
   "Jelaskan performa model ML & batasannya",
-  "Buat ringkasan rekomendasi untuk BPBD Medan",
 ] as const;
+
+export interface AiAnalystStatus {
+  geminiConfigured: boolean;
+  configuredModel: string;
+  activeProviderLabel: string;
+  localFallbackLabel: string;
+  envHint: string;
+}
+
+export function getAiAnalystStatus(): AiAnalystStatus {
+  const hasKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  return {
+    geminiConfigured: hasKey,
+    configuredModel: model,
+    activeProviderLabel: hasKey
+      ? `Gemini AI Live (${model})`
+      : "Mode Analitik Lokal (Tanpa API Key)",
+    localFallbackLabel: "Mesin Data Terverifikasi (Lokal Deterministik)",
+    envHint: "Tambahkan GEMINI_API_KEY pada Vercel Environment Variables atau .env.local lalu muat ulang server.",
+  };
+}
 
 export interface SelectedCellInput {
   h3: string;
   kel: string;
   kec: string;
+  kab?: string;
+  cat?: string;
+  res?: number;
   score: number;
   staticScore: number;
   historyScore: number;
@@ -30,6 +57,8 @@ export interface SelectedCellInput {
 }
 
 export interface WhatIfInput {
+  scope?: "sumut" | "mebidang" | "medan";
+  category?: "all" | "sungai" | "rob" | "urban";
   rainMmHour: number;
   tideSurgeM: number;
   drainageReductionPct: number;
@@ -39,13 +68,45 @@ export interface WhatIfInput {
   topKelurahan?: string[];
 }
 
+interface SumutMlSummaryFile {
+  total_verified_events?: number;
+  mebidang_res8?: {
+    cells: number;
+    categories: Record<string, number>;
+    ml: { lr_roc_auc?: number | null; rf_roc_auc?: number | null; n_pos?: number; n_neg?: number };
+  };
+  sumut_res6?: {
+    cells: number;
+    categories: Record<string, number>;
+    ml: { lr_roc_auc?: number | null; rf_roc_auc?: number | null; n_pos?: number; n_neg?: number };
+  };
+}
+
+function loadSumutMlSummary(): SumutMlSummaryFile | null {
+  try {
+    const p = path.join(process.cwd(), "data", "sumut_ml_summary.json");
+    if (!fs.existsSync(p)) return null;
+    return JSON.parse(fs.readFileSync(p, "utf-8")) as SumutMlSummaryFile;
+  } catch {
+    return null;
+  }
+}
+
 export interface GroundedFloodContext {
   generatedAt: string;
+  activeRegionScope: "sumut" | "mebidang" | "medan";
+  activeFloodCategory: "all" | "sungai" | "rob" | "urban";
   datasetScope: {
     medanUniqueIncidents: number;
+    sumutTotalIncidents: number;
     sumutPreviewIncidents: number;
+    coveredKabKotaCount: number;
+    deliSerdangIncidents: number;
+    unimedCorridorIncidents: number;
     totalSources: number;
     h3CellsMedan: number;
+    h3CellsMebidang: number;
+    h3CellsSumut: number;
     period: string;
     incidentDefinition: string;
   };
@@ -64,6 +125,11 @@ export interface GroundedFloodContext {
     meanFloodScore: number | null;
   }[];
   top10SharePct: number;
+  topKabKotaSumut: {
+    name: string;
+    incidents: number;
+  }[];
+  deliSerdangHotspots: string[];
   mechanismComparison: {
     dasDeliBaburaSunggal: {
       kecamatan: string[];
@@ -117,6 +183,8 @@ export interface AiAnalystResult {
   answer: string;
   mode: "gemini" | "deterministic-grounded" | "refused-offtopic";
   model: string;
+  apiKeyConfigured: boolean;
+  fallbackReason: string | null;
   disclaimer: string;
   citations: string[];
   groundedAt: string;
@@ -167,13 +235,51 @@ const DOMAIN_KEYWORDS = [
   "medan",
   "sumut",
   "sumatera",
+  "deli serdang",
+  "unimed",
+  "willem iskandar",
+  "medan estate",
+  "percut",
+  "lau dendang",
+  "laut dendang",
+  "sampali",
+  "tanjung morawa",
+  "lubuk pakam",
+  "batang kuis",
+  "patumbak",
+  "hamparan perak",
+  "sibolangit",
+  "mebidang",
+  "binjai",
+  "langkat",
+  "sergai",
+  "serdang bedagai",
+  "tebing tinggi",
+  "asahan",
+  "tanjungbalai",
+  "batu bara",
+  "labuhanbatu",
+  "tapanuli",
+  "sibolga",
+  "nias",
+  "gunungsitoli",
+  "samosir",
+  "humbahas",
+  "humbang",
+  "karo",
+  "dairi",
+  "simalungun",
+  "padang lawas",
+  "paluta",
+  "mandailing",
+  "madina",
   "kelurahan",
   "kecamatan",
+  "kabupaten",
   "sungai",
   "deli",
   "babura",
   "belawan",
-  "percut",
   "sunggal",
   "maimun",
   "johor",
@@ -193,9 +299,11 @@ const DOMAIN_KEYWORDS = [
   "bpbd",
   "bnpb",
   "pemko",
+  "pemprov",
   "risiko",
   "skor",
   "kerawanan",
+  "kategori",
   "h3",
   "dem",
   "elevasi",
@@ -254,15 +362,13 @@ export function isFloodDomainQuestion(
   const q = question.trim().toLowerCase();
   if (q.length < 3) return false;
   if (EXPLICIT_OFFTOPIC_PATTERNS.some((re) => re.test(q))) {
-    // Tetap izinkan hanya jika benar-benar memuat konteks spesifik banjir/Medan
-    if (!/\b(banjir|medan|bpbd|bmkg|h3|rob|drainase)\b/i.test(q)) {
+    if (!/\b(banjir|medan|sumut|unimed|deli serdang|bpbd|bmkg|h3|rob|drainase)\b/i.test(q)) {
       return false;
     }
   }
   if (DOMAIN_KEYWORDS.some((kw) => q.includes(kw))) {
     return true;
   }
-  // Jika pengguna merujuk sel terpilih atau skenario simulasi aktif dengan pertanyaan singkat
   if ((hasSelectedCell || hasWhatIf) && /\b(ini|terpilih|kenapa|mengapa|jelaskan|analisis|bandingkan)\b/i.test(q)) {
     return true;
   }
@@ -272,19 +378,25 @@ export function isFloodDomainQuestion(
 let cachedBaseContext: {
   expiresAt: number;
   adm4: string;
-  base: Omit<GroundedFloodContext, "selectedCell" | "whatIf">;
+  base: Omit<GroundedFloodContext, "selectedCell" | "whatIf" | "activeRegionScope" | "activeFloodCategory">;
 } | null = null;
 
 export async function buildGroundedFloodContext(opts?: {
   selectedCell?: SelectedCellInput | null;
   whatIf?: WhatIfInput | null;
   adm4?: string;
+  regionScope?: "sumut" | "mebidang" | "medan";
+  floodCategory?: "all" | "sungai" | "rob" | "urban";
 }): Promise<GroundedFloodContext> {
   const adm4 = opts?.adm4 || "12.71.15.1001";
+  const activeRegionScope = opts?.regionScope ?? "mebidang";
+  const activeFloodCategory = opts?.floodCategory ?? "all";
   const now = Date.now();
   if (cachedBaseContext && cachedBaseContext.adm4 === adm4 && cachedBaseContext.expiresAt > now) {
     return {
       ...cachedBaseContext.base,
+      activeRegionScope,
+      activeFloodCategory,
       selectedCell: opts?.selectedCell ?? null,
       whatIf: opts?.whatIf ?? null,
     };
@@ -295,20 +407,30 @@ export async function buildGroundedFloodContext(opts?: {
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
   ]);
 
-  const [medanHist, allHist, gov, weather] = await Promise.all([
+  const [medanHist, allHist, dsHist, gov, weather] = await Promise.all([
     getHistoryAnalytics({ kabkota: "12.71" }),
     getHistoryAnalytics({ kabkota: "all" }),
+    getHistoryAnalytics({ kabkota: "12.07" }),
     getGovDashboardData(),
     weatherWithTimeout,
   ]);
   const calibration: CalibrationMetrics | null = loadCalibrationMetrics();
+  const sumutMl = loadSumutMlSummary();
 
-  const octDecCount = medanHist.monthlySeries
+  const octDecCount = allHist.monthlySeries
     .filter((m) => m.month >= 10 && m.month <= 12)
     .reduce((acc, m) => acc + m.count, 0);
-  const peakM = [...medanHist.monthlySeries].sort((a, b) => b.count - a.count)[0];
+  const peakM = [...allHist.monthlySeries].sort((a, b) => b.count - a.count)[0];
   const medanTotal = medanHist.kpis.totalIncidents || 67;
-  const sumutPreviewIncidents = Math.max(0, allHist.kpis.totalIncidents - medanTotal);
+  const sumutTotal = allHist.kpis.totalIncidents;
+  const sumutPreviewIncidents = Math.max(0, sumutTotal - medanTotal);
+
+  const unimedEvents = dsHist.timeline.filter((e) =>
+    /unimed|willem iskandar|medan estate/i.test(`${e.locationLabel} ${e.kecamatanName}`),
+  );
+  const dsHotspots = Array.from(
+    new Set(dsHist.timeline.slice(0, 8).map((e) => e.locationLabel)),
+  ).slice(0, 5);
 
   const dasKec = ["Medan Maimun", "Medan Johor", "Medan Sunggal", "Medan Baru", "Medan Polonia", "Medan Kota"];
   const robKec = ["Medan Belawan", "Medan Marelan", "Medan Labuhan"];
@@ -352,21 +474,27 @@ export async function buildGroundedFloodContext(opts?: {
   const forecast6hMm =
     Math.round(hourly.slice(3, 9).reduce((sum, p) => sum + p.precipitationMm, 0) * 10) / 10;
 
-  const base: Omit<GroundedFloodContext, "selectedCell" | "whatIf"> = {
+  const base: Omit<GroundedFloodContext, "selectedCell" | "whatIf" | "activeRegionScope" | "activeFloodCategory"> = {
     generatedAt: new Date().toISOString(),
     datasetScope: {
       medanUniqueIncidents: medanTotal,
+      sumutTotalIncidents: sumutTotal,
       sumutPreviewIncidents,
+      coveredKabKotaCount: allHist.kpis.coveredKabKotaCount,
+      deliSerdangIncidents: dsHist.kpis.totalIncidents,
+      unimedCorridorIncidents: unimedEvents.length,
       totalSources: 18,
       h3CellsMedan: calibration?.total_cells ?? 2269,
+      h3CellsMebidang: sumutMl?.mebidang_res8?.cells ?? 3398,
+      h3CellsSumut: sumutMl?.sumut_res6?.cells ?? 1691,
       period: "2020-2026",
-      incidentDefinition: "1 kejadian = kombinasi unik (kelurahan, tanggal WIB)",
+      incidentDefinition: "1 kejadian = kombinasi unik (kelurahan/kecamatan, tanggal WIB)",
     },
     seasonalPattern: {
       peakMonth: peakM?.label ?? "Nov",
-      peakMonthCount: peakM?.count ?? 37,
+      peakMonthCount: peakM?.count ?? 52,
       octDecCount,
-      octDecSharePct: Math.round((octDecCount / Math.max(1, medanTotal)) * 100),
+      octDecSharePct: Math.round((octDecCount / Math.max(1, sumutTotal)) * 100),
     },
     top10Kelurahan: gov.top10Kelurahan.slice(0, 10).map((r) => ({
       rank: r.rank,
@@ -377,6 +505,11 @@ export async function buildGroundedFloodContext(opts?: {
       meanFloodScore: r.meanFloodScore,
     })),
     top10SharePct: gov.top10SharePct,
+    topKabKotaSumut: allHist.kabkotaRank
+      .filter((k) => k.count > 0)
+      .slice(0, 8)
+      .map((k) => ({ name: k.name, incidents: k.count })),
+    deliSerdangHotspots: dsHotspots,
     mechanismComparison: {
       dasDeliBaburaSunggal: {
         kecamatan: dasKec,
@@ -412,6 +545,8 @@ export async function buildGroundedFloodContext(opts?: {
 
   return {
     ...base,
+    activeRegionScope,
+    activeFloodCategory,
     selectedCell: opts?.selectedCell ?? null,
     whatIf: opts?.whatIf ?? null,
   };
@@ -433,43 +568,67 @@ export function generateDeterministicGroundedAnswer(
     .join("\n");
 
   const citations = [
-    `Riwayat Medan ${ctx.datasetScope.period} (${ctx.datasetScope.medanUniqueIncidents} kejadian unik)`,
-    `Grid H3 Res-9 (${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} sel, Copernicus DEM 30 m + OSM)`,
+    `Riwayat Sumut ${ctx.datasetScope.period} (${ctx.datasetScope.sumutTotalIncidents} kejadian di ${ctx.datasetScope.coveredKabKotaCount} Kab/Kota)`,
+    `Grid H3 Sumut/Mebidang/Medan (Copernicus DEM 30 m + GADM 4.1 + OSM)`,
     ctx.liveWeather.sourceLabel,
   ];
 
   // 1. Jika pengguna bertanya spesifik tentang sel H3 yang sedang diklik
   if (ctx.selectedCell && /\b(sel ini|lokasi ini|skor ini|kelurahan ini|h3)\b/i.test(q)) {
     const c = ctx.selectedCell;
+    const regionLabel = c.kab ? `${c.kel}, ${c.kec} (${c.kab})` : `Kel. ${c.kel}, ${c.kec}`;
     const mlCompare =
       typeof c.mlLrScore === "number" && typeof c.mlRfScore === "number"
         ? `Perbandingan 3 model pada sel ini: Hipotesis Gabungan ${c.score.toFixed(1)}/100 (fisik ${(c.staticScore * 100).toFixed(1)}), Logistic Regression OOF ${c.mlLrScore.toFixed(1)}%, dan Random Forest OOF ${c.mlRfScore.toFixed(1)}%.`
         : `Skor gabungan sel ini ${c.score.toFixed(1)}/100 (fisik ${(c.staticScore * 100).toFixed(1)}, riwayat ${(c.historyScore * 100).toFixed(1)}).`;
     return {
       answer: [
-        `Analisis Sel Terpilih: Kel. ${c.kel}, ${c.kec} (${c.h3})`,
+        `Analisis Sel Terpilih: ${regionLabel} (${c.h3})`,
         `- ${mlCompare}`,
-        `- Faktor fisik DEM 30 m & OSM: elevasi ${c.elevationM} m dpl, HAND +${c.handM} m dari sungai, jarak sungai/kanal ${c.distRiverM.toLocaleString("id-ID")} m, serta ${c.kelEventsTotal} kejadian banjir tercatat di kelurahan ini.`,
+        `- Faktor fisik DEM 30 m: elevasi ${c.elevationM} m dpl, HAND +${c.handM} m dari saluran/sungai, jarak sungai ${c.distRiverM.toLocaleString("id-ID")} m, serta ${c.kelEventsTotal} kejadian banjir tercatat di sekitar lokasi.`,
         `- Kondisi cuaca live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm${ctx.liveWeather.hasActiveAlert ? `, peringatan dini aktif: ${ctx.liveWeather.alertHeadline}` : ", belum ada peringatan nowcast aktif"}.`,
       ].join("\n"),
       citations: [...citations, `Sel H3 ${c.h3}`],
     };
   }
 
-  // 2. Jika pengguna bertanya tentang Simulator What-If / skenario drainase
+  // 2. Analisis spesifik Depan Unimed / Deli Serdang / Percut Sei Tuan / Mebidang
+  if (/\b(unimed|willem iskandar|medan estate|deli serdang|percut|lau dendang|laut dendang|sampali|tanjung morawa|mebidang)\b/i.test(q)) {
+    return {
+      answer: [
+        `Analisis Risiko Banjir Kab. Deli Serdang & Koridor Depan Unimed (Percut Sei Tuan):`,
+        `- Rekap terverifikasi mencatat ${ctx.datasetScope.deliSerdangIncidents} kejadian banjir unik di Kab. Deli Serdang (${ctx.datasetScope.unimedCorridorIncidents} kejadian khusus di koridor Depan Kampus Unimed / Jl. Willem Iskandar / Medan Estate, Kec. Percut Sei Tuan).`,
+        `- Mekanisme dominan Depan Unimed: genangan urban & drainase (kategori Urban/Drainase) akibat cekungan badan jalan lebih rendah dari saluran parit sehingga hujan deras cepat merendam setinggi 30-60 cm dan memicu kendaraan mogok.`,
+        `- Titik rawan Deli Serdang lainnya: Jl. Perhubungan Laut Dendang, Jl. Meteorologi, Desa Sampali, Tanjung Morawa, Sunggal, Patumbak, Batang Kuis, dan Sibolangit (bandang).`,
+        `- Aksi peta: pilih cakupan "Mebidang (+Deli Serdang)" dan filter kategori "Urban / Drainase" lalu jalankan Simulator What-If 3D untuk menguji dampak normalisasi drainase (-35% limpasan).`,
+      ].join("\n"),
+      citations: [
+        `Riwayat Deli Serdang (${ctx.datasetScope.deliSerdangIncidents} kejadian terverifikasi detikSumut/Kompas/Antara/CNN)`,
+        `Grid Mebidang H3 Res-8 (${ctx.datasetScope.h3CellsMebidang.toLocaleString("id-ID")} sel)`,
+      ],
+    };
+  }
+
+  // 3. Jika pengguna bertanya tentang Simulator What-If / skenario drainase
   if (ctx.whatIf && /\b(simulasi|what-if|intervensi|skenario|drainase)\b/i.test(q) && !/\b(bpbd|rekomendasi)\b/i.test(q)) {
     const w = ctx.whatIf;
     const avoided = Math.max(0, w.baselineImpactedCells - w.impactedCells);
     const pct = w.baselineImpactedCells > 0 ? Math.round((avoided / w.baselineImpactedCells) * 1000) / 10 : 0;
+    const scopeLabel =
+      w.scope === "sumut"
+        ? `Seluruh Sumut (${ctx.datasetScope.h3CellsSumut.toLocaleString("id-ID")} sel res-6)`
+        : w.scope === "mebidang"
+          ? `Mebidang (${ctx.datasetScope.h3CellsMebidang.toLocaleString("id-ID")} sel res-8)`
+          : `Kota Medan (${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} sel res-9)`;
     return {
       answer: [
-        `Hasil Simulator What-If Aktif (Hujan ${w.rainMmHour} mm/jam · Rob +${w.tideSurgeM} m · Intervensi Drainase ${w.drainageReductionPct}%):`,
-        `- Sel H3 terdampak: ${w.impactedCells.toLocaleString("id-ID")} dari ${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} sel (estimasi ±${w.estimatedAreaKm2} km²).`,
+        `Hasil Simulator What-If Aktif - ${scopeLabel} (Hujan ${w.rainMmHour} mm/jam · Rob +${w.tideSurgeM} m · Drainase -${w.drainageReductionPct}%):`,
+        `- Sel H3 terdampak: ${w.impactedCells.toLocaleString("id-ID")} sel (estimasi +/-${w.estimatedAreaKm2} km2).`,
         w.drainageReductionPct > 0
           ? `- Dampak intervensi drainase ${w.drainageReductionPct}%: menurunkan risiko sebesar ${avoided.toLocaleString("id-ID")} sel (-${pct}%) dibanding baseline ${w.baselineImpactedCells.toLocaleString("id-ID")} sel tanpa intervensi.`
-          : `- Tip evaluasi: geser slider Intervensi Drainase (20-50%) untuk melihat seberapa banyak sel H3 yang dapat diselamatkan pada skenario ini.`,
+          : `- Tip evaluasi: geser slider Intervensi Drainase (20-50%) untuk menghitung penurunan luas terdampak secara langsung.`,
         w.topKelurahan?.length
-          ? `- Kelurahan paling terdampak di skenario ini: ${w.topKelurahan.slice(0, 5).join(", ")}.`
+          ? `- Wilayah paling terdampak di skenario ini: ${w.topKelurahan.slice(0, 5).join(", ")}.`
           : "",
       ]
         .filter(Boolean)
@@ -478,22 +637,22 @@ export function generateDeterministicGroundedAnswer(
     };
   }
 
-  // 3. Perbandingan DAS Deli vs Rob Belawan
+  // 4. Perbandingan DAS Deli vs Rob Belawan
   if (/\b(deli|belawan|rob|pesisir|banding|mekanisme)\b/i.test(q)) {
     const das = ctx.mechanismComparison.dasDeliBaburaSunggal;
     const rob = ctx.mechanismComparison.robPesisirUtara;
     return {
       answer: [
-        `Perbandingan Dua Rezim Banjir Kota Medan (${ctx.datasetScope.medanUniqueIncidents} kejadian unik, ${ctx.datasetScope.period}):`,
+        `Perbandingan Dua Rezim Banjir Kota Medan & Koridor Pesisir (${ctx.datasetScope.medanUniqueIncidents} kejadian Medan dari total ${ctx.datasetScope.sumutTotalIncidents} kejadian Sumut):`,
         `1. Koridor DAS Deli, Babura & Sunggal (${das.kecamatan.slice(0, 4).join(", ")}): mencatat ${das.incidents} kejadian dengan pemicu utama ${das.dominantMechanism}. Rata-rata skor tertinggi berada di Medan Maimun (${das.meanScore ?? 78.9}/100).`,
-        `2. Koridor Pesisir Utara (${rob.kecamatan.join(", ")}): mencatat ${rob.incidents} kejadian dengan pemicu utama ${rob.dominantMechanism}. Elevasi DEM 30 m <5 m membuat pasang rob tetap menggenangi permukiman meski hujan lokal rendah.`,
-        `Implikasi kebijakan: penanganan DAS tengah-selatan membutuhkan normalisasi sungai, kolam retensi, dan pembersihan drainase padat, sedangkan Belawan-Marelan-Labuhan memprioritaskan tanggul rob, pintu klep otomatis, dan rumah pompa pesisir.`,
+        `2. Koridor Pesisir Utara (${rob.kecamatan.join(", ")} serta pesisir Hamparan Perak & Tanjungbalai): mencatat ${rob.incidents} kejadian di Medan Utara akibat ${rob.dominantMechanism}.`,
+        `Implikasi kebijakan: penanganan DAS tengah-selatan membutuhkan normalisasi sungai, kolam retensi, dan pembersihan drainase padat (termasuk perbatasan Medan-Deli Serdang di Depan Unimed), sedangkan pesisir utara memprioritaskan tanggul rob & pintu klep.`,
       ].join("\n"),
       citations,
     };
   }
 
-  // 4. Performa model ML & keterbatasannya
+  // 5. Performa model ML & keterbatasannya
   if (/\b(ml|model|auc|random forest|logistic|hipotesis|akurasi|batas|keterbatasan|fitur|feature)\b/i.test(q) && ctx.mlBenchmark) {
     const mHyp = ctx.mlBenchmark.models.find((m) => m.id === "hypothesis_baseline");
     const mLr = ctx.mlBenchmark.models.find((m) => m.id === "logistic_regression");
@@ -503,35 +662,39 @@ export function generateDeterministicGroundedAnswer(
       answer: [
         `Benchmark 3 Model ML pada ${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} Sel H3 Medan (4 fitur fisik murni, nol data leakage):`,
         `- 1. Bobot Hipotesis Fisik: ROC-AUC CV ${mHyp?.cvRocAuc.toFixed(3)} · PR-AUC ${mHyp?.cvPrAuc.toFixed(3)} · Brier ${mHyp?.cvBrier.toFixed(3)} · F1 ${mHyp?.cvF1.toFixed(3)} · Temporal hybrid ${mHyp?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
-        `- 2. Logistic Regression (balanced): ROC-AUC CV ${mLr?.cvRocAuc.toFixed(3)} (±${mLr?.cvRocStd.toFixed(3)}) · PR-AUC ${mLr?.cvPrAuc.toFixed(3)} · Brier ${mLr?.cvBrier.toFixed(3)} · Temporal hybrid tertinggi ${mLr?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
-        `- 3. Random Forest (depth=8, balanced): ROC-AUC CV tertinggi ${mRf?.cvRocAuc.toFixed(3)} (±${mRf?.cvRocStd.toFixed(3)}) · PR-AUC ${mRf?.cvPrAuc.toFixed(3)} · Brier ${mRf?.cvBrier.toFixed(3)} · F1 ${mRf?.cvF1.toFixed(3)} · GroupKFold lintas kelurahan ${mRf?.spatialGroupRocAuc.toFixed(3)} · Temporal fisik ${mRf?.temporalPhysRocAuc.toFixed(3)}.`,
+        `- 2. Logistic Regression (balanced): ROC-AUC CV ${mLr?.cvRocAuc.toFixed(3)} (+/-${mLr?.cvRocStd.toFixed(3)}) · PR-AUC ${mLr?.cvPrAuc.toFixed(3)} · Brier ${mLr?.cvBrier.toFixed(3)} · Temporal hybrid tertinggi ${mLr?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
+        `- 3. Random Forest (depth=8, balanced): ROC-AUC CV tertinggi ${mRf?.cvRocAuc.toFixed(3)} (+/-${mRf?.cvRocStd.toFixed(3)}) · PR-AUC ${mRf?.cvPrAuc.toFixed(3)} · Brier ${mRf?.cvBrier.toFixed(3)} · F1 ${mRf?.cvF1.toFixed(3)} · GroupKFold lintas kelurahan ${mRf?.spatialGroupRocAuc.toFixed(3)} · Temporal fisik ${mRf?.temporalPhysRocAuc.toFixed(3)}.`,
         `- Faktor dominan (RF Gini): ${topFeat.map((f) => `${f.label} (${Math.round(f.rfGini * 100)}%)`).join(", ")}.`,
-        `- Batasan jujur: (a) Copernicus DEM 30 m belum menangkap drainase mikro; (b) label 67 kejadian historis berada di level centroid kelurahan; (c) penurunan ROC-AUC pada StratifiedGroupKFold (${mRf?.cvRocAuc.toFixed(3)} -> ${mRf?.spatialGroupRocAuc.toFixed(3)}) menunjukkan efek autokorelasi spasial antar-sel bertetangga.`,
+        `- Batasan jujur: (a) Copernicus DEM 30 m belum menangkap drainase mikro; (b) label kejadian historis berada di level centroid kelurahan/kecamatan; (c) penurunan ROC-AUC pada StratifiedGroupKFold (${mRf?.cvRocAuc.toFixed(3)} -> ${mRf?.spatialGroupRocAuc.toFixed(3)}) menunjukkan efek autokorelasi spasial antar-sel bertetangga.`,
       ].join("\n"),
       citations: [...citations, "data/calibration_metrics.json (5-fold SKF + GroupKF + Temporal)"],
     };
   }
 
-  // 5. Ringkasan rekomendasi BPBD Medan
-  if (/\b(bpbd|rekomendasi|kebijakan|pemko|mitigasi|instansi|aksi)\b/i.test(q)) {
+  // 6. Ringkasan rekomendasi BPBD Medan & Sumut
+  if (/\b(bpbd|rekomendasi|kebijakan|pemko|pemprov|mitigasi|instansi|aksi|sumut|sumatera)\b/i.test(q)) {
+    const topKabText = ctx.topKabKotaSumut
+      .slice(0, 5)
+      .map((k) => `${k.name} (${k.incidents})`)
+      .join(", ");
     return {
       answer: [
-        `Ringkasan Rekomendasi Berbasis Data untuk BPBD & Pemko Medan:`,
-        `1. Pra-Musim Puncak (sebelum Oktober): ${ctx.seasonalPattern.octDecSharePct}% (${ctx.seasonalPattern.octDecCount}/${ctx.datasetScope.medanUniqueIncidents}) kejadian terjadi Oktober-Desember dengan puncak ${ctx.seasonalPattern.peakMonth} (${ctx.seasonalPattern.peakMonthCount} kejadian). Fokuskan pengerukan drainase dan kesiapan pompa di Top-10 kelurahan (${ctx.top10SharePct}% beban kejadian):`,
+        `Ringkasan Rekomendasi Berbasis Data untuk BPBD Sumut & Kota Medan (${ctx.datasetScope.sumutTotalIncidents} kejadian di ${ctx.datasetScope.coveredKabKotaCount} Kab/Kota):`,
+        `1. Prioritas Pra-Oktober: ${ctx.seasonalPattern.octDecSharePct}% (${ctx.seasonalPattern.octDecCount}/${ctx.datasetScope.sumutTotalIncidents}) kejadian terjadi Oktober-Desember (puncak ${ctx.seasonalPattern.peakMonth}). Kab/Kota teratas: ${topKabText}.`,
+        `2. Top-5 Kelurahan Medan (${ctx.top10SharePct}% beban di Top-10) & Koridor Mebidang (Deli Serdang: ${ctx.datasetScope.deliSerdangIncidents} kejadian termasuk Depan Unimed / Percut Sei Tuan):`,
         top5Text,
-        `2. Intervensi Berbasis Mekanisme: pisahkan paket pengerukan DAS & kolam retensi untuk koridor Deli/Babura/Sunggal (Medan Maimun, Johor, Sunggal) dari paket tanggul rob & pintu klep untuk Medan Belawan, Marelan, dan Labuhan.`,
-        `3. Pantauan Cuaca & Skenario H3: padukan prakiraan 3 hari BMKG (saat ini hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm) dengan Simulator What-If H3 dan tab Untuk Instansi di /riwayat untuk cetak laporan briefing PDF.`,
+        `3. Intervensi Berbasis Kategori: pisahkan normalisasi sungai/tanggul (DAS Deli, Belumai, Padang, Asahan), rehabilitasi parit/drainase urban (Depan Unimed - Medan Estate), tanggul rob pesisir (Belawan - Tanjungbalai), serta peringatan dini bandang Bukit Barisan & Kepulauan Nias.`,
       ].join("\n"),
       citations,
     };
   }
 
-  // 6. Default / prioritas pra-Oktober & ringkasan umum
+  // 7. Default / prioritas pra-Oktober
   return {
     answer: [
-      `Prioritas Kelurahan Pra-Oktober Kota Medan (${ctx.datasetScope.medanUniqueIncidents} kejadian unik ${ctx.datasetScope.period}):`,
+      `Prioritas Wilayah Pra-Oktober Sumatera Utara & Kota Medan (${ctx.datasetScope.sumutTotalIncidents} kejadian unik lintas ${ctx.datasetScope.coveredKabKotaCount} Kab/Kota, ${ctx.datasetScope.period}):`,
       `- Pola musiman: ${ctx.seasonalPattern.octDecSharePct}% (${ctx.seasonalPattern.octDecCount} kejadian) terjadi pada Oktober-Desember dengan puncak ${ctx.seasonalPattern.peakMonth} (${ctx.seasonalPattern.peakMonthCount} kejadian).`,
-      `- Konsentrasi wilayah: ${ctx.top10SharePct}% kejadian terpusat pada 10 kelurahan teratas. 5 prioritas utama:`,
+      `- Konsentrasi Kota Medan (${ctx.top10SharePct}% pada 10 kelurahan teratas) + Kab. Deli Serdang (${ctx.datasetScope.deliSerdangIncidents} kejadian, termasuk ${ctx.datasetScope.unimedCorridorIncidents} kejadian Depan Unimed / Percut Sei Tuan):`,
       top5Text,
       `- Cuaca live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm (${ctx.liveWeather.hasActiveAlert ? `Nowcast aktif: ${ctx.liveWeather.alertHeadline}` : "belum ada peringatan nowcast Sumut"}).`,
     ].join("\n"),
@@ -562,22 +725,125 @@ function extractTextFromInteractionsResponse(data: unknown): string | null {
   return null;
 }
 
+function extractTextFromGenerateContentResponse(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const obj = data as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  const parts = obj.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return null;
+  const texts = parts
+    .map((p) => (typeof p?.text === "string" ? p.text.trim() : ""))
+    .filter(Boolean);
+  return texts.length > 0 ? texts.join("\n") : null;
+}
+
+async function callGeminiWithFallback(
+  apiKey: string,
+  configuredModel: string,
+  systemInstruction: string,
+  promptInput: string,
+): Promise<{ text: string; model: string } | { errorReason: string }> {
+  let lastStatus = "";
+
+  // 1. Coba endpoint Interactions API bila model yang dikonfigurasi adalah keluarga gemini-4 atau eksplisit
+  if (configuredModel.startsWith("gemini-4")) {
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 9000);
+      const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+          "Api-Revision": "2026-05-20",
+        },
+        body: JSON.stringify({
+          model: configuredModel,
+          system_instruction: systemInstruction,
+          input: promptInput,
+          store: false,
+          generation_config: { max_output_tokens: 520 },
+        }),
+      });
+      clearTimeout(t);
+      if (resp.ok) {
+        const text = extractTextFromInteractionsResponse(await resp.json());
+        if (text) return { text, model: configuredModel };
+      } else {
+        lastStatus = `HTTP ${resp.status} (${configuredModel})`;
+      }
+    } catch {
+      lastStatus = `Timeout/jaringan (${configuredModel})`;
+    }
+  }
+
+  // 2. Fallback otomatis ke Google AI Studio generateContent (mendukung API Key Gemini publik/free-tier)
+  const fallbackModels = Array.from(
+    new Set([
+      ...(configuredModel.startsWith("gemini-4") ? [] : [configuredModel]),
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+    ]),
+  );
+
+  for (const modelName of fallbackModels) {
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 9000);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+      const resp = await fetch(url, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: promptInput }] }],
+          generationConfig: { maxOutputTokens: 520 },
+        }),
+      });
+      clearTimeout(t);
+      if (resp.ok) {
+        const text = extractTextFromGenerateContentResponse(await resp.json());
+        if (text) return { text, model: modelName };
+      } else {
+        lastStatus = `HTTP ${resp.status} (${modelName})`;
+      }
+    } catch {
+      lastStatus = `Timeout/jaringan (${modelName})`;
+    }
+  }
+
+  return { errorReason: lastStatus || "Gemini API tidak merespons" };
+}
+
 export async function runGroundedAiAnalyst(params: {
   question: string;
   selectedCell?: SelectedCellInput | null;
   whatIf?: WhatIfInput | null;
   adm4?: string;
+  regionScope?: "sumut" | "mebidang" | "medan";
+  floodCategory?: "all" | "sungai" | "rob" | "urban";
+  forceLocalMode?: boolean;
 }): Promise<AiAnalystResult> {
   const question = params.question.trim();
   const hasCell = Boolean(params.selectedCell);
   const hasWhatIf = Boolean(params.whatIf);
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
+  const apiKeyConfigured = Boolean(apiKey);
 
   if (!isFloodDomainQuestion(question, hasCell, hasWhatIf)) {
     return {
       answer:
-        "Maaf, AI Analis ini dibatasi khusus untuk analisis risiko banjir, cuaca BMKG, pemodelan ML H3, dan rekomendasi mitigasi Kota Medan (+ Pratinjau Sumut beta). Silakan ajukan pertanyaan terkait data banjir atau gunakan 4 tombol pertanyaan cepat di bawah.",
+        "Maaf, AI Analis ini dibatasi khusus untuk analisis risiko banjir, cuaca BMKG, pemodelan ML H3, dan rekomendasi mitigasi Provinsi Sumatera Utara (termasuk Kota Medan, Deli Serdang/Unimed, dan 33 Kab/Kota). Silakan ajukan pertanyaan terkait data banjir atau gunakan 4 tombol pertanyaan cepat di bawah.",
       mode: "refused-offtopic",
       model: "guardrail-topic",
+      apiKeyConfigured,
+      fallbackReason: null,
       disclaimer: AI_ANALYST_DISCLAIMER,
       citations: [],
       groundedAt: new Date().toISOString(),
@@ -588,70 +854,50 @@ export async function runGroundedAiAnalyst(params: {
     selectedCell: params.selectedCell,
     whatIf: params.whatIf,
     adm4: params.adm4,
+    regionScope: params.regionScope,
+    floodCategory: params.floodCategory,
   });
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
+  const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  let fallbackReason: string | null = null;
 
-  if (apiKey) {
-    try {
-      const systemInstruction = [
-        "Anda adalah AI Analis Spasial Risiko Banjir untuk dashboard 'Peta Banjir Medan (+ Pratinjau Sumut beta)'.",
-        "ATURAN KETAT:",
-        "1. Jawab HANYA berdasarkan JSON data terverifikasi yang diberikan. DILARANG mengarang angka, nama lokasi, atau sumber di luar JSON.",
-        "2. Jawab ringkas (maksimal 6 poin atau ~160 kata), jelas, dalam bahasa Indonesia formal-ringkas untuk juri dan pembuat kebijakan BPBD.",
-        "3. Jika ditanya topik di luar banjir/cuaca/ML/mitigasi Medan & Sumut, tolak dengan sopan.",
-        "4. Jangan gunakan tanda hubung panjang (em dash). Sebutkan batasan data (DEM 30 m & centroid kelurahan) bila relevan dengan akurasi ML.",
-      ].join("\n");
+  if (apiKeyConfigured && !params.forceLocalMode) {
+    const systemInstruction = [
+      "Anda adalah AI Analis Spasial Risiko Banjir untuk dashboard 'Peta Banjir Sumatera Utara & Kota Medan'.",
+      "ATURAN KETAT:",
+      "1. Jawab HANYA berdasarkan JSON data terverifikasi yang diberikan. DILARANG mengarang angka, nama lokasi, atau sumber di luar JSON.",
+      "2. Jawab ringkas (maksimal 6 poin atau ~170 kata), tajam, dalam bahasa Indonesia formal-ringkas untuk juri dan pembuat kebijakan BPBD.",
+      "3. Jika ditanya topik di luar banjir/cuaca/ML/mitigasi Sumatera Utara & Medan, tolak dengan sopan.",
+      "4. Jangan gunakan tanda hubung panjang (em dash). Sebutkan batasan data (DEM 30 m & centroid wilayah) bila relevan dengan akurasi ML.",
+    ].join("\n");
 
-      const promptInput = [
-        `PERTANYAAN PENGGUNA:\n${question}`,
-        `DATA TERVERIFIKASI (JSON):\n${JSON.stringify(ctx)}`,
-      ].join("\n\n");
+    const promptInput = [
+      `PERTANYAAN PENGGUNA:\n${question}`,
+      `DATA TERVERIFIKASI (JSON):\n${JSON.stringify(ctx)}`,
+    ].join("\n\n");
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 9000);
-      const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-          "Api-Revision": "2026-05-20",
-        },
-        body: JSON.stringify({
-          model: geminiModel,
-          system_instruction: systemInstruction,
-          input: promptInput,
-          store: false,
-          generation_config: {
-            max_output_tokens: 480,
-          },
-        }),
-      });
-      clearTimeout(timeoutId);
-
-      if (resp.ok) {
-        const json = (await resp.json()) as unknown;
-        const text = extractTextFromInteractionsResponse(json);
-        if (text) {
-          return {
-            answer: text.replace(/\u2014/g, "-"),
-            mode: "gemini",
-            model: geminiModel,
-            disclaimer: AI_ANALYST_DISCLAIMER,
-            citations: [
-              `Riwayat Medan ${ctx.datasetScope.period} (${ctx.datasetScope.medanUniqueIncidents} kejadian)`,
-              `Benchmark 3 Model ML (${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} sel H3)`,
-              ctx.liveWeather.sourceLabel,
-            ],
-            groundedAt: ctx.generatedAt,
-          };
-        }
-      }
-    } catch {
-      // Jatuh kembali secara aman ke mesin deterministik berbasis data nyata
+    const geminiOut = await callGeminiWithFallback(apiKey, geminiModel, systemInstruction, promptInput);
+    if ("text" in geminiOut) {
+      return {
+        answer: geminiOut.text.replace(/\u2014/g, "-"),
+        mode: "gemini",
+        model: geminiOut.model,
+        apiKeyConfigured: true,
+        fallbackReason: null,
+        disclaimer: AI_ANALYST_DISCLAIMER,
+        citations: [
+          `Riwayat Sumut ${ctx.datasetScope.period} (${ctx.datasetScope.sumutTotalIncidents} kejadian di ${ctx.datasetScope.coveredKabKotaCount} Kab/Kota)`,
+          `Benchmark 3 Model ML (${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} sel Medan · ${ctx.datasetScope.h3CellsMebidang.toLocaleString("id-ID")} sel Mebidang · ${ctx.datasetScope.h3CellsSumut.toLocaleString("id-ID")} sel Sumut)`,
+          ctx.liveWeather.sourceLabel,
+        ],
+        groundedAt: ctx.generatedAt,
+      };
     }
+    fallbackReason = `Fallback sementara (${geminiOut.errorReason})`;
+  } else if (params.forceLocalMode) {
+    fallbackReason = "Pratinjau Mode Lokal aktif (perbandingan sebelum pasang API Key)";
+  } else {
+    fallbackReason = "API Key Gemini belum dipasang di server";
   }
 
   const fallback = generateDeterministicGroundedAnswer(question, ctx);
@@ -659,6 +905,8 @@ export async function runGroundedAiAnalyst(params: {
     answer: fallback.answer,
     mode: "deterministic-grounded",
     model: "grounded-data-engine",
+    apiKeyConfigured,
+    fallbackReason,
     disclaimer: AI_ANALYST_DISCLAIMER,
     citations: fallback.citations,
     groundedAt: ctx.generatedAt,

@@ -285,6 +285,8 @@ function loadHistoricalEvents(): FloodEventRecord[] {
       const [y, m] = dateStr.split("-").map(Number);
       const kabCode = r.kabkota_code || "";
       const kabName = r.kabkota_name || kabMap.get(kabCode) || "Sumatera Utara";
+      const kecCode = r.kecamatan_code || "";
+      const kecName = r.kecamatan_name || kabName;
       combined.push({
         id: r.external_key || `sumut-${idx}`,
         eventDate: dateStr,
@@ -292,10 +294,10 @@ function loadHistoricalEvents(): FloodEventRecord[] {
         month: m || 1,
         kabkotaCode: kabCode,
         kabkotaName: kabName,
-        kecamatanCode: "",
-        kecamatanName: kabName,
-        kelurahanCode: "",
-        kelurahanName: "",
+        kecamatanCode: kecCode,
+        kecamatanName: kecName,
+        kelurahanCode: kecCode.split(".").length === 4 ? kecCode : "",
+        kelurahanName: kecCode.split(".").length === 4 ? kecName : "",
         locationLabel: r.location_label || kabName,
         cause: r.cause || "luapan sungai",
         housesAffected: toNum(r.houses_affected),
