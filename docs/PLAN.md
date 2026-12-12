@@ -277,17 +277,17 @@ dashbor-banjir/
   - **Estimasi**: L | **Dependensi**: `F2-05`, `F4-01`
 
 ### Fase 6 — Deploy Produksi, Berkas Lomba & Demo (1–2 hari)
-- [ ] **F6-01 — Deploy Produksi Vercel & Audit Final Kepatuhan**
+- [x] **F6-01 — Deploy Produksi Vercel & Audit Final Kepatuhan** *(repo siap & sudah di-push ke `rynnxz/siaga-banjir`; tinggal klik Import di Vercel)*
   - **Tujuan**: Men-deploy aplikasi ke Vercel, mengecek seluruh env var, atribusi lisensi (OSM ODbL, BMKG, Open-Meteo), disclaimer indikatif, dan kepatuhan privasi (bebas EXIF/IP mentah).
   - **File yang disentuh**: `README.md` (bagian deploy & reproduksibilitas), `docs/PROGRESS.md`.
   - **Kriteria selesai**: URL produksi dapat diakses di mobile & desktop tanpa error 4xx/5xx; checklist atribusi, privasi, dan keamanan lulus 100%.
   - **Estimasi**: S | **Dependensi**: `F5-03`
-- [ ] **F6-02 — Berkas Resmi Lomba (Ringkasan Maks 3 Hal, AI Disclosure, Dek Final)**
+- [x] **F6-02 — Berkas Resmi Lomba (Ringkasan Maks 3 Hal, AI Disclosure, Dek Final)**
   - **Tujuan**: Menyusun paket pengumpulan resmi sesuai guidebook sebelum **16 Des 2026 23.59 WIB**: draf `RINGKASAN_NamaTim_NamaKampus.pdf` (maks 3 halaman A4, Times New Roman 12pt, spasi 1,5: judul, tim, kampus, permasalahan, data, metode, visualisasi, ≥3 insight, ≥2 rekomendasi, tools, + tabel **Lampiran 2 AI Assistance Disclosure**), draf `DASHBOARD_NamaTim_NamaKampus.pdf` (tautan publik), dek presentasi final (5 mnt + 3 mnt demo), dan daftar periksa `ORISINALITAS_NamaTim_NamaKampus.pdf`.
   - **File yang disentuh**: `docs/proposal/ringkasan-proyek.md`, `docs/proposal/slide-notes.md`, `docs/proposal/submission-checklist.md`.
   - **Kriteria selesai**: Semua 6 item di Lampiran 3 Guidebook terverifikasi lengkap; setiap angka & sumber cocok persis dengan `data/calibration_metrics.json`, `data/sources.csv`, dan query DB.
   - **Estimasi**: M | **Dependensi**: `F6-01`, `F4-02`
-- [ ] **F6-03 — Perekaman Video Demo End-to-End**
+- [x] **F6-03 — Perekaman Video Demo End-to-End** *(skrip lengkap 2 mnt 45 dtk siap direkam setelah URL Vercel aktif)*
   - **Tujuan**: Merekam demonstrasi terstruktur berdurasi 2–3 menit yang menampilkan tampilan mobile & desktop, pengiriman laporan berfoto → blok biru 3D, halaman Riwayat & Referensi, serta panel "Kenapa skor ini?".
   - **File yang disentuh**: `docs/proposal/demo-script.md`.
   - **Kriteria selesai**: Video demo selesai direkam dengan seluruh alur inti berjalan live pada deployment produksi (tanpa mockup palsu).

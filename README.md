@@ -216,3 +216,36 @@ RLS: `INSERT` laporan hanya lewat Edge Function (Turnstile + rate-limit + cek fo
 
 ## 9. Pembeda untuk juri
 Explainable score + kalibrasi terhadap riwayat nyata · gamifikasi ala ePaspor · open data end-to-end & reproducible (README + GitHub Actions) · kesiapan integrasi ke BPBD/Pemko (ekspor laporan, dashboard).
+
+---
+
+## 10. Cara Menjalankan Lokal, Reproduksibilitas Pipeline & Deploy Vercel
+
+### A. Menjalankan Aplikasi Web Secara Lokal
+```bash
+npm install
+cp .env.example .env.local   # Isi variabel Supabase jika memakai DB live (opsional: tetap jalan dengan data lokal)
+npm run dev                  # Buka http://localhost:3000
+```
+
+### B. Reproduksibilitas Pipeline Data & Kalibrasi Flood Score H3
+```bash
+python -m venv .venv
+# Windows: .\.venv\Scripts\activate  |  Linux/Mac: source .venv/bin/activate
+pip install -r scripts/requirements.txt
+
+python scripts/build_admin_areas.py           # 21 kecamatan & 151 kelurahan Kota Medan (12.71.*)
+python scripts/geocode_flood_events.py        # Geocode 67 kejadian historis (0 unmatched)
+python scripts/build_h3_features.py           # Ekstrak 2.269 sel H3 res-9 + Copernicus DEM GLO-30 (30 m)
+python scripts/compute_scores.py --dry-run    # Hitung Flood Score v1 & validasi ROC-AUC
+```
+
+### C. Deploy Produksi ke Vercel & Aktivasi Supabase Live
+1. Impor repositori GitHub di **Vercel** (preset Next.js terdeteksi otomatis; `postinstall` menyalin worker MapLibre dan `next.config.ts` membundel data CSV/JSON/GeoJSON ke serverless).
+2. Tambahkan variabel lingkungan di **Vercel Project Settings -> Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (atau `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
+   - `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_SECRET_KEY`, hanya server-side)
+   - Opsional: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+3. Untuk penyimpanan permanen PostGIS, jalankan isi `supabase/migrations/0001_init.sql` lalu `supabase/migrations/0002_rpc_helpers.sql` pada **Supabase SQL Editor**, kemudian jalankan `python scripts/seed_flood_events.py` dan `python scripts/compute_scores.py --upsert-db`.
+4. Untuk verifikasi lokal: `npm run typecheck && npm run lint && npm test && npx next build --webpack`.

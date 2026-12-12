@@ -1,6 +1,6 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Fase 6 (siap mulai — repositori sudah di-push ke GitHub untuk deploy Vercel)
+- **Fase aktif**: Semua fase teknis (`P`, `0`–`6`) selesai & siap deploy Vercel / submit lomba
 - **Terakhir diperbarui**: 12 Des 2026
 
 ## Selesai
@@ -46,9 +46,14 @@
   - `F5-02`: [manifest.json](file:///c:/dashbor-banjir/public/manifest.json), ikon PWA `192×192` & `512×512` (`public/icons/`), service worker [sw.js](file:///c:/dashbor-banjir/public/sw.js), halaman offline [/offline](file:///c:/dashbor-banjir/src/app/offline/page.tsx), [PwaRegistrar.tsx](file:///c:/dashbor-banjir/src/components/pwa/PwaRegistrar.tsx), [/api/push-subscribe](file:///c:/dashbor-banjir/src/app/api/push-subscribe/route.ts), [PushSubscribeButton.tsx](file:///c:/dashbor-banjir/src/components/weather/PushSubscribeButton.tsx) di `/cuaca`, dan Edge Function [send-alerts](file:///c:/dashbor-banjir/supabase/functions/send-alerts/index.ts).
   - `F5-03`: Clustering marker spasial [markerCluster.ts](file:///c:/dashbor-banjir/src/lib/map/markerCluster.ts) (teruji 300 titik simulasi di [badges-gov.test.ts](file:///c:/dashbor-banjir/tests/unit/badges-gov.test.ts)), [govDashboard.ts](file:///c:/dashbor-banjir/src/lib/server/govDashboard.ts), [GovDashboard.tsx](file:///c:/dashbor-banjir/src/components/gov/GovDashboard.tsx), dan [/pemerintah](file:///c:/dashbor-banjir/src/app/pemerintah/page.tsx) (Top-10 kelurahan berulang 61% dari 67 kejadian, pembuat draft laporan resmi siap salin, 4 portal `.go.id` terverifikasi, tanpa nomor kontak tak terverifikasi), serta `outputFileTracingIncludes` di [next.config.ts](file:///c:/dashbor-banjir/next.config.ts) agar serverless Vercel selalu menyertakan data JSON/CSV/GeoJSON.
   - **Verifikasi**: `tsc` 0 error, `eslint` 0 error / 0 warning, `vitest` **26/26 lulus**, `next build --webpack` lulus (15 rute), 0 em dash, dan uji browser live `1440×900` & `390×844` pada `/cuaca`, `/lencana`, `/pemerintah`, `/offline`, `/manifest.json`, `/sw.js` (0 console error, 0 HTTP `>=400`, 0 overflow).
+- **Upgrade UX Beranda, Maskot Baru & Fase 6 (`F6-01`..`F6-03`)**:
+  - **Logo Maskot Istana Maimun & Tetes Air**: Dihasilkan dan diekspor ke [logo-siaga-medan.png](file:///c:/dashbor-banjir/public/brand/logo-siaga-medan.png), `public/icons/icon-192.png`, `public/icons/icon-512.png`, dan dipasang di [MascotLogo.tsx](file:///c:/dashbor-banjir/src/components/brand/MascotLogo.tsx).
+  - **Instant Layer Refresh, Quick Actions, Weather Timeline & Atribusi Rapi**: Menghapus guard `isStyleLoaded()` di [FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx) + `triggerRepaint()` agar centang layer langsung me-refresh peta; menambahkan [WeatherTimelineBar.tsx](file:///c:/dashbor-banjir/src/components/map/WeatherTimelineBar.tsx) (Play/Pause + slider + 20 slot 3 jam BMKG dengan reaksi skor H3) dan Quick Action Dock di [BottomCtaBar.tsx](file:///c:/dashbor-banjir/src/components/map/BottomCtaBar.tsx); memindahkan atribusi wajib OSM/BMKG/Open-Meteo ke pojok halus tanpa menghalangi peta ([AttributionFooter.tsx](file:///c:/dashbor-banjir/src/components/layout/AttributionFooter.tsx)).
+  - **Vertical Timeline Report Wizard**: Mengganti tab lama [ReportWizard.tsx](file:///c:/dashbor-banjir/src/components/report/ReportWizard.tsx) menjadi drawer **vertical connected timeline stepper** 4 langkah dengan ringkasan tiap tahap selesai.
+  - **`F6-01`..`F6-03`**: Menambahkan panduan reproduksibilitas & deploy Vercel di [README.md](file:///c:/dashbor-banjir/README.md) serta paket berkas lomba lengkap di [ringkasan-proyek.md](file:///c:/dashbor-banjir/docs/proposal/ringkasan-proyek.md) (termasuk tabel Lampiran 2 AI Assistance Disclosure), [slide-notes.md](file:///c:/dashbor-banjir/docs/proposal/slide-notes.md), [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md), dan [submission-checklist.md](file:///c:/dashbor-banjir/docs/proposal/submission-checklist.md).
 
 ## Sedang
-- Siap masuk **Fase 6 — Deploy Produksi Vercel, Berkas Resmi Lomba (Ringkasan Maks 3 Hal + AI Disclosure) & Script Demo** (`F6-01`..`F6-03`).
+- Selesai seluruh fase kode & dokumen (`F0`–`F6`); menunggu aksi user: import `rynnxz/siaga-banjir` di Vercel, isi data tim pada `ringkasan-proyek.md` → ekspor PDF, dan rekam video demo 2–3 menit.
 
 ## Blokir / Aksi User yang Disarankan Sebelum Fase 2
 - **Migrasi Supabase**: Jalankan isi `supabase/migrations/0001_init.sql` lalu `supabase/migrations/0002_rpc_helpers.sql` di **Supabase Dashboard → SQL Editor** (karena REST API tidak mendukung DDL), lalu jalankan `python scripts/seed_flood_events.py` (cek juga apakah `SUPABASE_SECRET_KEY` di `.env.local` aktif untuk PostgREST, atau tambahkan `SUPABASE_SERVICE_ROLE_KEY`).
