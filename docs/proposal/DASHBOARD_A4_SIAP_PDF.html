@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DASHBOARD_NamaTim_NamaKampus - Tautan Publik Peta Banjir Medan</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2cm 2.2cm;
+      }
+      body {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #111827;
+        max-width: 21cm;
+        margin: 0 auto;
+        padding: 1.5rem;
+        background: #f3f4f6;
+      }
+      .sheet {
+        background: #ffffff;
+        padding: 2cm 2.2cm;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      }
+      .toolbar {
+        background: #16326e;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toolbar button {
+        background: #f0a818;
+        color: #0e2250;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      h1 {
+        font-size: 15pt;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 14pt;
+      }
+      .box {
+        border: 1.5px solid #16326e;
+        border-radius: 8px;
+        padding: 12pt 16pt;
+        background: #eef4fb;
+        margin: 12pt 0;
+      }
+      .editable {
+        background: #fff8e6;
+        padding: 0 4px;
+        border-bottom: 1px dashed #b45309;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10pt;
+        font-size: 11pt;
+      }
+      th, td {
+        border: 1px solid #334155;
+        padding: 5pt 8pt;
+        text-align: left;
+      }
+      th {
+        background: #eef4fb;
+      }
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        .sheet {
+          padding: 0;
+          box-shadow: none;
+        }
+        .toolbar {
+          display: none !important;
+        }
+        .editable {
+          background: transparent;
+          border-bottom: 0;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span>Isi nama tim, kampus &amp; URL Vercel lalu tekan <strong>Simpan PDF</strong> sebagai <code>DASHBOARD_NamaTim_NamaKampus.pdf</code>.</span>
+      <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="sheet">
+      <h1>Akses Publik Dashboard<br />Peta Banjir Medan &amp; Sumatera Utara</h1>
+      <p><strong>Nama Tim:</strong> <span contenteditable="true" class="editable">[Isi Nama Tim]</span></p>
+      <p><strong>Perguruan Tinggi:</strong> <span contenteditable="true" class="editable">[Isi Nama Kampus]</span></p>
+
+      <div class="box">
+        <p style="margin: 0 0 6pt"><strong>URL Dashboard Publik (Tanpa Login):</strong><br />
+          <span contenteditable="true" class="editable">[https://siaga-banjir-xxxx.vercel.app]</span>
+        </p>
+        <p style="margin: 0"><strong>Repositori Kode Sumber:</strong><br />
+          https://github.com/rynnxz/siaga-banjir
+        </p>
+      </div>
+
+      <p><strong>Daftar Halaman Interaktif yang Dapat Langsung Diuji Dewan Juri:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Rute</th>
+            <th>Fungsi Utama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/</code></td>
+            <td>Peta 3D/2D OpenFreeMap terkunci Sumut, pencarian 151 kelurahan, blok banjir 3D, Timeline Cuaca BMKG, Layer 3 kategori (Skor H3 + panel "Kenapa Skor Ini?"), &amp; Lapor Banjir berfoto</td>
+          </tr>
+          <tr>
+            <td><code>/riwayat</code></td>
+            <td>Analitik 67 kejadian unik (2020–2026): filter sinkron, 4 KPI, 4 grafik ECharts (termasuk Matriks Panas 21&times;12 + PNG), koroplet 21 kecamatan &harr; 151 kelurahan, linimasa ber-SourceChip, &amp; ekspor CSV</td>
+          </tr>
+          <tr>
+            <td><code>/cuaca</code></td>
+            <td>Prakiraan 3 hari per 3 jam 151 kelurahan BMKG (cache 3 jam), Nowcast RSS Sumut, grafik hujan 72 jam Open-Meteo, &amp; pantauan kelurahan favorit (PWA)</td>
+          </tr>
+          <tr>
+            <td><code>/labs</code></td>
+            <td>Rute Aman Hindari Banjir (Valhalla <code>exclude_polygons</code>, arah Indonesia) &amp; Simulasi Hujan/Rob berbasis Copernicus DEM GLO-30 (2.269 sel H3)</td>
+          </tr>
+          <tr>
+            <td><code>/referensi</code></td>
+            <td>Katalog transparan 18 sumber data beserta hitungan catatan riil, metrik ROC-AUC (0,609 CV / 0,730 temporal), metodologi, lisensi, dan privasi UU PDP</td>
+          </tr>
+          <tr>
+            <td><code>/lencana</code></td>
+            <td>ePaspor Pelapor anonim (6 stempel kontribusi warga tanpa login/data pribadi)</td>
+          </tr>
+          <tr>
+            <td><code>/pemerintah</code></td>
+            <td>Ringkasan Top-10 kelurahan prioritas (61% kejadian), tombol Cetak/PDF, pembuat draft laporan resmi, &amp; 4 tautan kanal <code>.go.id</code> terverifikasi</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

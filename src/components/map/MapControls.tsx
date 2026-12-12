@@ -21,7 +21,7 @@ export function MapControls({ onJumpKelurahan, alertBanner }: MapControlsProps) 
     <div className="pointer-events-none flex flex-col items-start gap-2">
       <KelurahanQuickJump onSelect={onJumpKelurahan} />
 
-      {/* Chip peringatan dini 1 baris yang tenang — hanya tampil saat BMKG mengeluarkan nowcast aktif */}
+      {/* Chip peringatan dini 1 baris yang tenang, hanya tampil saat BMKG mengeluarkan nowcast aktif */}
       {alertBanner?.isAlert ? (
         <Link
           href={alertBanner.href}

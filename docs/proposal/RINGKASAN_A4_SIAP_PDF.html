@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RINGKASAN_NamaTim_NamaKampus - Peta Banjir Medan &amp; Sumut</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2cm 2.2cm;
+      }
+      body {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #111827;
+        max-width: 21cm;
+        margin: 0 auto;
+        padding: 1.5rem;
+        background: #f3f4f6;
+      }
+      .sheet {
+        background: #ffffff;
+        padding: 2cm 2.2cm;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      }
+      .toolbar {
+        background: #16326e;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toolbar button {
+        background: #f0a818;
+        color: #0e2250;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      h1 {
+        font-size: 14pt;
+        text-align: center;
+        text-transform: uppercase;
+        margin: 0 0 8pt;
+        line-height: 1.35;
+      }
+      h2 {
+        font-size: 12pt;
+        text-transform: uppercase;
+        margin: 12pt 0 4pt;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 2pt;
+      }
+      p {
+        margin: 0 0 6pt;
+        text-align: justify;
+      }
+      ul, ol {
+        margin: 2pt 0 6pt 18pt;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 3pt;
+        text-align: justify;
+      }
+      .meta {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6pt 0 10pt;
+        font-size: 11.5pt;
+      }
+      .meta td {
+        padding: 2pt 4pt;
+        vertical-align: top;
+      }
+      .meta td:first-child {
+        width: 165px;
+        font-weight: bold;
+      }
+      .editable {
+        background: #fff8e6;
+        padding: 0 4px;
+        border-bottom: 1px dashed #b45309;
+      }
+      table.ai-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5pt;
+        line-height: 1.35;
+        margin-top: 6pt;
+      }
+      table.ai-table th,
+      table.ai-table td {
+        border: 1px solid #334155;
+        padding: 4pt 6pt;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.ai-table th {
+        background: #eef4fb;
+      }
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          max-width: none;
+        }
+        .sheet {
+          padding: 0;
+          box-shadow: none;
+        }
+        .toolbar {
+          display: none !important;
+        }
+        .editable {
+          background: transparent;
+          border-bottom: 0;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span>
+        <strong>Template Siap PDF (Guidebook A4 · Times New Roman 12pt · Spasi 1,5 · Maks 3 Halaman)</strong>:
+        Klik teks berlatar kuning untuk mengisi identitas tim &amp; URL Vercel, lalu klik Simpan PDF.
+      </span>
+      <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="sheet">
+      <h1>
+        Peta Banjir Medan &amp; Sumatera Utara: Dashboard Peta 3D/2D Interaktif, Pelaporan Warga Berfoto, Analitik Riwayat, dan Flood Score H3 Terkalibrasi
+      </h1>
+
+      <table class="meta">
+        <tr>
+          <td>Nama Tim / Anggota</td>
+          <td>: <span contenteditable="true" class="editable">[Isi Nama Tim - Ketua &amp; Anggota]</span></td>
+        </tr>
+        <tr>
+          <td>Perguruan Tinggi</td>
+          <td>: <span contenteditable="true" class="editable">[Isi Nama Universitas / Politeknik]</span></td>
+        </tr>
+        <tr>
+          <td>URL Dashboard Publik</td>
+          <td>: <span contenteditable="true" class="editable">[Isi URL Produksi Vercel]</span></td>
+        </tr>
+        <tr>
+          <td>Repositori Kode</td>
+          <td>: https://github.com/rynnxz/siaga-banjir</td>
+        </tr>
+      </table>
+
+      <h2>1. Permasalahan &amp; Tujuan</h2>
+      <p>
+        Kota Medan dan wilayah Sumatera Utara berulang kali mengalami banjir sungai (DAS Deli, Babura, Belawan, Percut) serta banjir rob pesisir (Medan Belawan, Marelan, Labuhan). Namun, rekap kejadian historis, peringatan cuaca BMKG, peta topografi, dan kondisi genangan ruas jalan masih tersebar terpisah tanpa keterbukaan sumber di tingkat kelurahan. Kami membangun <strong>Peta Banjir Medan &amp; Sumut</strong> sebagai web dashboard multi-perangkat 100% open data untuk membantu warga memantau dan melaporkan genangan berfoto secara anonim, sekaligus membantu pemangku kepentingan menganalisis pola berulang berbasis bukti.
+      </p>
+
+      <h2>2. Sumber &amp; Kualitas Data (18 Sumber Terverifikasi)</h2>
+      <p>
+        Seluruh sumber tercatat transparan di halaman <code>/referensi</code> beserta tautan resmi dan hitungan rekaman aktual:
+        (a) poligon <strong>21/21 kecamatan &amp; 151/151 kelurahan</strong> Kota Medan berkode Kemendagri <code>12.71.*</code> (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 <em>unmatched</em>);
+        (b) <strong>67 kejadian banjir unik (2020–2026)</strong> menggunakan definisi konsisten <code>1 kejadian = kombinasi unik (kelurahan, tanggal WIB)</code> dari BPBD Kota Medan, BNPB/DIBI, serta fakta terstruktur + <code>source_url</code> dari 8 media kredibel (nol penyalinan teks artikel);
+        (c) topografi <strong>Copernicus DEM GLO-30 (30 m)</strong> (<code>N03_00_E098_00</code>, elevasi <code>0,0..75,2 m</code>), <strong>280 segmen sungai/kanal OSM</strong>, dan <strong>1.857 ruas jalan arteri OSM</strong> pada <strong>2.269 sel H3 res-9</strong>;
+        (d) API Prakiraan Cuaca 3 Hari BMKG (<code>adm4</code>, cache server 3 jam), RSS Nowcast BMKG Sumut (15 mnt), dan Open-Meteo (arsip hujan 4.362 hari 2015–2026 + prakiraan 72 jam).
+        Laporan warga mewajibkan bukti foto WebP <code>&lt;500 KB</code> yang dihapus metadata EXIF-nya di browser, dicek duplikasi 64-bit dHash, tanpa login/PII (UU PDP), dan kedaluwarsa otomatis 24 jam.
+      </p>
+
+      <h2>3. Metodologi, Flood Score v1 &amp; Kalibrasi Ilmiah</h2>
+      <p>
+        Skor kerawanan setiap sel H3 res-9 (~0,1 km&sup2;) dihitung terbuka dan dapat diaudit lewat panel <em>"Kenapa Skor Ini?"</em>:
+        <code>base = 0,60 &times; static + 0,40 &times; history</code>, di mana <code>static</code> menggabungkan rendah relatif HAND DEM (30%), kedekatan sungai OSM (20%), kepadatan terbangun (10%), dan kerataan lereng 30 m (10%), sedangkan <code>history</code> adalah kerapatan kejadian ber-<em>decay</em> 5 tahun; skor akhir <code>100 &times; clamp(base &times; (1 + 0,8 &times; live), 0, 1)</code> mempertimbangkan hujan 3–6 jam dan laporan aktif radius 500 m.
+      </p>
+      <p>
+        Untuk menghindari <em>data leakage</em>, kalibrasi regresi logistik (<em>5-fold StratifiedKFold</em>, <code>StandardScaler</code>, <code>class_weight=balanced</code>) diuji pada 4 fitur fisik murni dan menghasilkan <strong>ROC-AUC CV = 0,609 &plusmn; 0,039</strong> (kedekatan sungai menjadi prediktor fisik terkuat). Validasi temporal <em>out-of-time</em> (riwayat 2020–2024 memprediksi sel terdampak 2025–2026) mencapai <strong>ROC-AUC = 0,730</strong>, dengan rata-rata skor koridor rawan BPBD sebesar <strong>50,4</strong> dibanding wilayah lain <strong>43,8</strong>. Seluruh skor diberi label <strong>"Skor indikatif, bukan peringatan resmi"</strong>.
+      </p>
+
+      <h2>4. Visualisasi, Interaksi Produk &amp; Teknologi</h2>
+      <ul>
+        <li><strong>Peta 3D/2D &amp; Lapor Warga (<code>/</code>)</strong>: Bangunan 3D OSM gratis (OpenFreeMap), terkunci ke Sumatera Utara, pencarian cepat 151 kelurahan, popover layer 3 kategori + filter status titik, blok biru 3D (skala vertikal &times;8), <strong>Timeline Cuaca BMKG</strong> interaktif, dan alur lapor bergaya <em>vertical timeline stepper</em> + Terra Draw (titik/garis/area).</li>
+        <li><strong>Analitik Riwayat (<code>/riwayat</code>) &amp; Cuaca (<code>/cuaca</code>)</strong>: Filter sinkron, 4 KPI, 4 grafik ECharts termasuk <strong>matriks panas 21&times;12</strong> + ekspor PNG/CSV, koroplet 21 kecamatan &harr; 151 kelurahan, prakiraan 151 kelurahan BMKG, dan langganan pantauan PWA/offline.</li>
+        <li><strong>Labs Spasial (<code>/labs</code>), ePaspor (<code>/lencana</code>) &amp; Instansi (<code>/pemerintah</code>)</strong>: Routing hindari banjir Valhalla <code>exclude_polygons</code> (contoh rute aman <code>4,52 km</code> hindari 3 blok vs normal <code>3,14 km</code>), simulasi hujan &amp; rob berbasis DEM 30 m (<code>1.172/2.269</code> sel / <code>&plusmn;123,4 km&sup2;</code> pada skenario ekstrem Nov 2024), 6 stempel ePaspor anonim, serta ringkasan Top-10 prioritas + cetak PDF &amp; draft laporan ke portal resmi <code>.go.id</code>.</li>
+      </ul>
+
+      <h2>5. Insight Utama (&ge;3) &amp; Rekomendasi Berbasis Data (&ge;2)</h2>
+      <ol>
+        <li><strong>Insight 1 (Puncak Musiman Tajam)</strong>: Sebanyak <strong>79% (53/67)</strong> kejadian unik terjadi pada Oktober–Desember dengan puncak di <strong>November (37 kejadian)</strong>.</li>
+        <li><strong>Insight 2 (Konsentrasi Spasial Tinggi)</strong>: <strong>61% kejadian</strong> terkonsentrasi di 10 kelurahan teratas (Kel. Aur 8 kejadian, Gedung Johor 7, Sei Mati 4, Belawan I 4, Beringin 4).</li>
+        <li><strong>Insight 3 (Dua Mekanisme Banjir Berbeda)</strong>: Medan Maimun–Johor–Sunggal didominasi luapan DAS Deli/Babura/Sunggal, sedangkan Belawan–Marelan–Labuhan dipengaruhi rob pesisir elevasi <code>&lt;5 m</code>.</li>
+        <li><strong>Rekomendasi 1 (Kesiapsiagaan Pra-Oktober)</strong>: Fokuskan pengerukan drainase, pompa bergerak, dan papan ukur tinggi air pada 10 kelurahan prioritas sebelum puncak Oktober–Desember.</li>
+        <li><strong>Rekomendasi 2 (Pelaporan Berfoto &amp; Integrasi Posko BPBD)</strong>: Manfaatkan laporan warga berfoto bebas EXIF (blok koridor jalan 3D 24 jam) dan draft terstruktur <code>/pemerintah</code> untuk mempercepat pemetaan ruas putus lalu lintas.</li>
+      </ol>
+
+      <h2>6. Tools &amp; Lampiran 2: AI Assistance Disclosure</h2>
+      <p>
+        <strong>Stack</strong>: Next.js 16 (App Router, TypeScript), Tailwind CSS v4, MapLibre GL JS v6 + OpenFreeMap, Terra Draw, Turf.js, ECharts v6, Valhalla OSM, Supabase (PostGIS, RLS, Edge Functions), Python (<code>h3</code>, <code>rasterio</code>, <code>shapely</code>, <code>scikit-learn</code>), GitHub Actions, Vercel.
+      </p>
+      <table class="ai-table">
+        <thead>
+          <tr>
+            <th>Tahap / Aktivitas</th>
+            <th>Alat AI</th>
+            <th>Peran AI</th>
+            <th>Verifikasi &amp; Keputusan Manusia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Perencanaan &amp; skema PostGIS</td>
+            <td>Antigravity AI Coding Assistant</td>
+            <td>Menyusun draf <code>PLAN.md</code>, <code>DECISIONS.md</code>, dan migrasi SQL/RLS</td>
+            <td>Menyetujui keputusan D-01 s.d. D-08, mengganti R2 ke OpenFreeMap gratis</td>
+          </tr>
+          <tr>
+            <td>Implementasi UI &amp; fitur web</td>
+            <td>Antigravity AI Coding Assistant</td>
+            <td>Pengembangan Next.js, MapLibre 3D/2D, ECharts, <code>/labs</code>, dan PWA</td>
+            <td>Audit visual langsung lintas perangkat, penyederhanaan beranda non-IT, klasifikasi 3 kategori, serta uji 35/35 tes otomatis</td>
+          </tr>
+          <tr>
+            <td>Pipeline DEM, H3 &amp; kalibrasi ML</td>
+            <td>Antigravity AI Coding Assistant</td>
+            <td>Skrip ekstraksi Copernicus DEM 30 m, 2.269 sel H3, dan regresi logistik</td>
+            <td>Memastikan nol data fiktif, audit 18 sumber terbuka, serta validasi ROC-AUC tanpa <em>data leakage</em></td>
+          </tr>
+          <tr>
+            <td>Aset visual maskot</td>
+            <td>AI Image Generator (Antigravity)</td>
+            <td>Ilustrasi dasar maskot tetes air + Istana Maimun berpalet datar</td>
+            <td>Menentukan prompt, palet warna merek, pemangkasan, dan uji keterbacaan 32px &amp; ikon PWA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
