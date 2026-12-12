@@ -8,19 +8,20 @@ export interface KelurahanJumpTarget {
   code: string;
   name: string;
   kecamatan: string;
+  adm4?: string;
   level?: "kabkota" | "kelurahan";
   zoom?: number;
   coordinates: [number, number]; // [lon, lat]
 }
 
 const HOTSPOT_PRESETS: KelurahanJumpTarget[] = [
-  { code: "12.71.15.1001", name: "Kel. Aur (Kampung Aur)", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.2, coordinates: [98.6806, 3.5819] },
-  { code: "12.71.15.1005", name: "Kel. Sei Mati", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.0, coordinates: [98.6836, 3.5754] },
-  { code: "12.71.06.1003", name: "Kel. Kesawan", kecamatan: "Medan Barat", level: "kelurahan", zoom: 15.2, coordinates: [98.6785, 3.5885] },
-  { code: "12.71.11.1001", name: "Kel. Gedung Johor", kecamatan: "Medan Johor", level: "kelurahan", zoom: 14.8, coordinates: [98.6712, 3.5326] },
-  { code: "12.71.08.1001", name: "Kel. Belawan I", kecamatan: "Medan Belawan", level: "kelurahan", zoom: 14.5, coordinates: [98.685, 3.775] },
-  { code: "12.07", name: "Kab. Deli Serdang", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 11.4, coordinates: [98.813, 3.524] },
-  { code: "12.75", name: "Kota Binjai", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 12.6, coordinates: [98.4854, 3.6001] },
+  { code: "12.71.15.1001", adm4: "12.71.15.1001", name: "Kel. Aur (Kampung Aur)", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.2, coordinates: [98.6806, 3.5819] },
+  { code: "12.71.15.1005", adm4: "12.71.15.1005", name: "Kel. Sei Mati", kecamatan: "Medan Maimun", level: "kelurahan", zoom: 15.0, coordinates: [98.6836, 3.5754] },
+  { code: "12.71.06.1003", adm4: "12.71.06.1003", name: "Kel. Kesawan", kecamatan: "Medan Barat", level: "kelurahan", zoom: 15.2, coordinates: [98.6785, 3.5885] },
+  { code: "12.71.11.1001", adm4: "12.71.11.1001", name: "Kel. Gedung Johor", kecamatan: "Medan Johor", level: "kelurahan", zoom: 14.8, coordinates: [98.6712, 3.5326] },
+  { code: "12.71.08.1001", adm4: "12.71.08.1001", name: "Kel. Belawan I", kecamatan: "Medan Belawan", level: "kelurahan", zoom: 14.5, coordinates: [98.685, 3.775] },
+  { code: "12.07", adm4: "12.07.26.2001", name: "Kab. Deli Serdang", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 11.4, coordinates: [98.813, 3.524] },
+  { code: "12.75", adm4: "12.75.01.1001", name: "Kota Binjai", kecamatan: "Pratinjau Sumut (beta)", level: "kabkota", zoom: 12.6, coordinates: [98.4854, 3.6001] },
 ];
 
 function computeFeatureCentroid(geom: GeoJSON.Geometry): [number, number] | null {
@@ -82,6 +83,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
               if (!code || !shortName || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
               results.push({
                 code,
+                adm4: typeof p?.adm4 === "string" ? p.adm4 : undefined,
                 name: shortName,
                 kecamatan: code === "12.71" ? "Kota Medan (Utama)" : "Pratinjau Sumut (beta)",
                 level: "kabkota",
@@ -106,6 +108,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
               if (!center) continue;
               results.push({
                 code: p.code,
+                adm4: p.code,
                 name: `Kel. ${p.name}`,
                 kecamatan: `${(p.parent_code ? kecNames.get(p.parent_code) : "") ?? "Medan"}, Kota Medan`,
                 level: "kelurahan",

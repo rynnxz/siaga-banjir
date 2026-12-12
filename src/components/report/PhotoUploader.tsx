@@ -122,11 +122,13 @@ export function PhotoUploader({
         </div>
       ) : null}
 
-      {photos.length === 0 ? (
-        <p className="text-[11px] text-slate-600">
-          Jepret dulu genangannya biar warga lain yakin.
-        </p>
-      ) : (
+      <p className="text-[11px] font-medium text-slate-600">
+        {photos.length === 0
+          ? "Jepret dulu genangannya biar warga lain yakin. Hindari memotret wajah & pelat kendaraan."
+          : "Hindari memotret wajah & pelat kendaraan demi privasi bersama."}
+      </p>
+
+      {photos.length > 0 ? (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((photo, index) => (
             <div

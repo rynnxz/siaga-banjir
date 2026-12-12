@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Box, Camera, Hexagon } from "lucide-react";
 import {
   type GeoJSONSource,
   LngLatBounds,
@@ -169,6 +170,9 @@ function buildFloodBlocksFromReports(reports: PublicFloodReport[]): GeoJSON.Feat
   };
 }
 
+const ONBOARDING_STORAGE_KEY = "peta_banjir_medan_onboarding_v1";
+const ADM4_CODE_RE = /^12\.\d{2}\.\d{2}\.\d{4}$/;
+
 export function FloodMap() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -225,8 +229,10 @@ export function FloodMap() {
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [timelineLoading, setTimelineLoading] = useState(false);
   const [timelineSlots, setTimelineSlots] = useState<TimelineForecastSlot[]>([]);
-  const [timelineLocation, setTimelineLocation] = useState("Medan Maimun");
+  const [selectedAdm4, setSelectedAdm4] = useState("12.71.15.1001");
+  const [timelineLocation, setTimelineLocation] = useState("Kel. Aur, Medan Maimun");
   const [timelineIdx, setTimelineIdx] = useState(0);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const scoreContextRef = useRef<LiveScoreContext | null>(null);
   const layersRef = useRef<MapLayerVisibility>(layers);
@@ -296,8 +302,11 @@ export function FloodMap() {
     if (typeof window === "undefined") return;
     const { earnedCount } = evaluateBadges(readPassportActivity());
     const panel = new URLSearchParams(window.location.search).get("panel");
+    const dismissedOnboarding =
+      window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1";
     queueMicrotask(() => {
       setPassportCount(earnedCount);
+      if (!dismissedOnboarding) setShowOnboarding(true);
       if (panel === "cuaca" || panel === "paspor" || panel === "alat") {
         setActiveOverlay(panel);
       }
@@ -376,10 +385,18 @@ export function FloodMap() {
         // Abaikan jika konteks skor gagal dimuat
       });
 
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // A-10: Sinkronkan timeline cuaca BMKG secara dinamis mengikuti adm4 lokasi yang dicari pengguna.
+  useEffect(() => {
+    let cancelled = false;
     queueMicrotask(() => {
       if (!cancelled) setTimelineLoading(true);
     });
-    fetch("/api/weather?adm4=12.71.15.1001")
+    fetch(`/api/weather?adm4=${encodeURIComponent(selectedAdm4)}`)
       .then((resp) => (resp.ok ? resp.json() : null))
       .then(
         (
@@ -420,6 +437,7 @@ export function FloodMap() {
             }
           });
           setTimelineSlots(flat.slice(0, 20));
+          setTimelineIdx(0);
           if (payload.location?.kelurahan) {
             setTimelineLocation(
               `Kel. ${payload.location.kelurahan}, ${payload.location.kecamatan ?? "Medan"}`
@@ -436,7 +454,7 @@ export function FloodMap() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [selectedAdm4]);
 
   // A-09: Lazy-fetch h3_scores_medan.geojson (1,2 MB) HANYA saat toggle Skor H3 diaktifkan.
   useEffect(() => {
@@ -1210,10 +1228,22 @@ export function FloodMap() {
         pitch: modeRef.current === "3d" && targetZoom >= 13.5 ? CAMERA_3D.pitch : 0,
         duration: 750,
       });
+      if (target.adm4 && ADM4_CODE_RE.test(target.adm4)) {
+        setSelectedAdm4(target.adm4);
+      }
       showToast(`Fokus ke ${target.name} (${target.kecamatan}).`);
     },
     [showToast]
   );
+
+  const dismissOnboarding = useCallback(() => {
+    setShowOnboarding(false);
+    try {
+      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
+    } catch {
+      // Abaikan pada mode privat browser
+    }
+  }, []);
 
   const activeTimelineSlot = timelineSlots[timelineIdx] ?? null;
 
@@ -1378,6 +1408,37 @@ export function FloodMap() {
               : "flex"
           }`}
         >
+          {/* A-10: Strip onboarding 1x kunjungan pertama (3 ikon, <=15 kata, 1 tap tutup) */}
+          {showOnboarding && !timelineOpen ? (
+            <div
+              role="region"
+              aria-label="Panduan singkat Peta Banjir Medan"
+              className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#FFFDF8] px-3 py-1.5 text-[11px] font-bold text-[#16326E] shadow-[0_8px_20px_rgba(14,34,80,0.22)] ring-1 ring-[#F0A818]/75"
+            >
+              <span className="inline-flex items-center gap-1">
+                <Box className="h-3.5 w-3.5 text-[#1B67D1]" aria-hidden="true" />
+                Lihat 3D
+              </span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Hexagon className="h-3.5 w-3.5 text-[#0E4A2E]" aria-hidden="true" />
+                Cek Skor H3
+              </span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Camera className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+                Lapor Berfoto
+              </span>
+              <button
+                type="button"
+                onClick={dismissOnboarding}
+                className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-3 text-[11px] font-extrabold text-white hover:bg-[#0E2250]"
+              >
+                Paham
+              </button>
+            </div>
+          ) : null}
+
           <WeatherTimelineBar
             open={timelineOpen}
             slots={timelineSlots}
@@ -1437,6 +1498,7 @@ export function FloodMap() {
 
       <MapOverlayModals
         activePanel={activeOverlay}
+        adm4Code={selectedAdm4}
         onClose={() => {
           setActiveOverlay(null);
           setPassportCount(evaluateBadges(readPassportActivity()).earnedCount);

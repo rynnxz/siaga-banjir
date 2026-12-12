@@ -590,9 +590,14 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
     }
   }
 
-  const activeLocal = localReports.filter(
+  const allActiveLocal = localReports.filter(
     (r) => r.status === "active" || r.status === "receded"
   );
+  // A-10: Begitu ada >=1 laporan warga riil, sembunyikan marker template contoh agar peta hanya menampilkan laporan nyata.
+  const hasRealReports = allActiveLocal.some((r) => !r.isTemplate);
+  const activeLocal = hasRealReports
+    ? allActiveLocal.filter((r) => !r.isTemplate)
+    : allActiveLocal;
   const { heatmapPoints, hexGrid } = buildHeatmapAndHex(activeLocal);
   return {
     storageMode: "local-preview",

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import {
+  ExternalLink,
   FlaskConical,
   Layers,
   Lightbulb,
   LocateFixed,
+  PhoneCall,
   Scan,
   X,
 } from "lucide-react";
@@ -341,6 +343,26 @@ export function LayerToggle({
                   <span>Alat: Rute Aman &amp; Simulasi DEM</span>
                 </button>
               ) : null}
+
+              {/* A-10: Akses cepat darurat 112 (resmi nasional) & tautan resmi BPBD Medan */}
+              <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-2">
+                <a
+                  href="tel:112"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-red-700 px-2 text-[11px] font-extrabold text-white transition hover:bg-red-800"
+                >
+                  <PhoneCall className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Darurat 112</span>
+                </a>
+                <a
+                  href="https://bpbd.medan.go.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-white px-2 text-[11px] font-bold text-[#16326E] ring-1 ring-[#16326E]/20 transition hover:bg-[#EEF4FB]"
+                >
+                  <span>BPBD Medan</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

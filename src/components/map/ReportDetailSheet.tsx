@@ -12,6 +12,7 @@ import {
   Layers,
   MapPin,
   Ruler,
+  Share2,
   ThumbsUp,
   X,
 } from "lucide-react";
@@ -62,6 +63,30 @@ export function ReportDetailSheet({
       : item.kind === "line"
         ? "Koridor jalan"
         : "Titik genangan";
+
+  async function handleShareWhatsApp() {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://peta-banjir-medan.vercel.app";
+    const deepLink = `${origin}/?lat=${item.coordinates[1].toFixed(5)}&lon=${item.coordinates[0].toFixed(5)}&label=${encodeURIComponent(item.title)}`;
+    const statusLabel = item.status === "active" ? "Aktif" : "Surut";
+    const shareText = `Info Peta Banjir Medan: ${item.title} (${depthInfo.label}, status ${statusLabel}). Cek lokasi 3D & foto: ${deepLink} (Indikatif, bukan peringatan resmi).`;
+
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `Peta Banjir Medan: ${item.title}`,
+          text: shareText,
+          url: deepLink,
+        });
+        return;
+      } catch {
+        // Fallback ke wa.me bila pengguna membatalkan atau browser menolak Web Share
+      }
+    }
+
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  }
 
   async function handleVote(
     voteType: "confirm" | "receded" | "abuse",
@@ -187,8 +212,8 @@ export function ReportDetailSheet({
                       {item.status === "active" ? "Aktif" : "Surut"}
                     </span>
                     {item.isPreviewSample ? (
-                      <span className="rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[10px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/50">
-                        Template Siap DB
+                      <span className="rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#7C2D12] ring-1 ring-[#F0A818]/70">
+                        CONTOH DATA RIWAYAT
                       </span>
                     ) : null}
                     {item.photoGeoOk && !item.isPreviewSample ? (
@@ -353,16 +378,27 @@ export function ReportDetailSheet({
               sourceUrl={item.sourceUrl}
             />
 
-            {mode === "2d" ? (
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => onFocus3D(item)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#152b69] focus-visible:outline-2 focus-visible:outline-[#F0A818]"
+                onClick={() => void handleShareWhatsApp()}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0E4A2E] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#093621] focus-visible:outline-2 focus-visible:outline-[#F0A818]"
               >
-                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Lihat 3D</span>
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bagikan WA</span>
               </button>
-            ) : null}
+
+              {mode === "2d" ? (
+                <button
+                  type="button"
+                  onClick={() => onFocus3D(item)}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#1E3A8A] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#152b69] focus-visible:outline-2 focus-visible:outline-[#F0A818]"
+                >
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Lihat 3D</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

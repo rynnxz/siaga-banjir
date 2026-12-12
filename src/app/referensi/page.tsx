@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, ShieldAlert } from "lucide-react";
+import { ExternalLink, PhoneCall, ShieldAlert } from "lucide-react";
 import { getSourcesCatalog, type SourceCatalogItem } from "@/lib/server/historyData";
 import { loadCalibrationMetrics } from "@/lib/server/scoresData";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
@@ -56,6 +56,48 @@ export default async function ReferensiPage() {
         <p className="leading-relaxed">
           <strong>Skor &amp; peta bersifat indikatif</strong>, bukan peringatan resmi pemerintah. Untuk kondisi darurat, ikuti arahan <strong>BMKG</strong>, <strong>BNPB</strong>, dan <strong>BPBD Kota Medan</strong>.
         </p>
+      </section>
+
+      {/* A-10: Akses Darurat Resmi (hanya 112 nasional + tautan .go.id terverifikasi) */}
+      <section
+        aria-label="Kontak darurat resmi"
+        className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-white p-3.5 shadow-xs"
+      >
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold text-[#16326E]">
+            Akses Darurat Resmi
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-600">
+            Hubungi <strong>112</strong> (Layanan Darurat Nasional 24 jam) atau buka kanal resmi BPBD/BMKG.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="tel:112"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-red-700 px-3.5 text-xs font-extrabold text-white transition hover:bg-red-800"
+          >
+            <PhoneCall className="h-4 w-4" aria-hidden="true" />
+            <span>Panggil 112</span>
+          </a>
+          <a
+            href="https://bpbd.medan.go.id/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-3 text-xs font-bold text-[#16326E] hover:bg-[#dcebfa]"
+          >
+            <span>bpbd.medan.go.id</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href="https://www.bmkg.go.id/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-3 text-xs font-bold text-[#16326E] hover:bg-[#dcebfa]"
+          >
+            <span>bmkg.go.id</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       {/* Metodologi & UU PDP dalam accordion tertutup/terbuka rapi (AUDIT §5) */}

@@ -83,6 +83,26 @@ export function buildMarkerElement(
     transition: "transform 220ms ease",
   });
 
+  // A-10: Pita jelas "CONTOH DATA RIWAYAT" khusus pada marker template (hilang saat ada laporan riil).
+  if (item.isPreviewSample) {
+    const sampleRibbon = doc.createElement("span");
+    sampleRibbon.textContent = isSelected ? "CONTOH DATA RIWAYAT" : "CONTOH";
+    Object.assign(sampleRibbon.style, {
+      marginBottom: "2px",
+      padding: "1px 6px",
+      borderRadius: "9999px",
+      background: "#FFF8E6",
+      color: "#7C2D12",
+      border: "1px solid #F0A818",
+      fontSize: "8px",
+      fontWeight: "800",
+      letterSpacing: "0.04em",
+      whiteSpace: "nowrap",
+      boxShadow: "0 2px 6px rgba(14,34,80,0.2)",
+    });
+    rootCol.appendChild(sampleRibbon);
+  }
+
   const avatarWrap = doc.createElement("div");
   Object.assign(avatarWrap.style, {
     position: "relative",
