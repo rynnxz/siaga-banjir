@@ -128,7 +128,7 @@ export function PhotoUploader({
           : "Hindari memotret wajah & pelat kendaraan demi privasi bersama."}
       </p>
 
-      {photos.length > 0 ? (
+      {photos.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((photo, index) => (
             <div
