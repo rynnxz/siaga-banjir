@@ -522,10 +522,10 @@ function ReportWizardSheet({
                 id="report-wizard-title"
                 className="font-editorial text-lg font-bold leading-tight text-white"
               >
-                Lapor Genangan Cepat
+                Lapor Genangan
               </h2>
               <p className="text-[11px] text-blue-100">
-                Anonim · foto wajib · lokasi terisi otomatis
+                Tanpa login, foto aman bebas lokasi pribadi
               </p>
             </div>
           </div>

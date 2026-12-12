@@ -97,7 +97,7 @@ export function ReportDetailSheet({
         onVoteUpdated(item.id, data.report);
       }
       if (voteType === "confirm") {
-        setVoteFeedback("Terima kasih! Konfirmasimu tercatat.");
+        setVoteFeedback("Mantap, makasih ya! Laporan makin akurat.");
       } else if (voteType === "receded") {
         if (data.report?.status === "receded") {
           setVoteFeedback("Status diperbarui menjadi sudah surut.");
@@ -144,7 +144,7 @@ export function ReportDetailSheet({
       aria-label={`Detail titik banjir ${item.title}`}
       className="pointer-events-auto flex w-full max-w-[520px] flex-col gap-1.5 md:w-[376px] md:max-w-[376px]"
     >
-      <div className="overflow-hidden rounded-2xl bg-white/97 shadow-[0_14px_34px_rgba(15,40,90,0.34)] ring-1 ring-[#1E3A8A]/15 backdrop-blur-md">
+      <div className="overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_14px_34px_rgba(15,40,90,0.34)] ring-1 ring-[#1E3A8A]/18">
         <div className="flex justify-center pt-2 md:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-slate-300" />
         </div>
@@ -259,9 +259,14 @@ export function ReportDetailSheet({
           </p>
 
           {item.kind !== "point" ? (
-            <p className="mt-1.5 text-[11px] font-medium text-[#1E3A8A]">
-              Catatan 3D: tinggi blok biru = kedalaman × 8 (skala vertikal dilebihkan agar terbaca di antara bangunan).
-            </p>
+            <details className="mt-1.5 text-[11px] text-[#1E3A8A]">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full bg-[#EEF4FB] px-2.5 py-0.5 font-bold">
+                Skala 3D ×8 ⓘ
+              </summary>
+              <p className="mt-1 rounded-lg bg-[#EEF4FB]/70 px-2.5 py-1.5 text-[10.5px] leading-snug text-slate-700">
+                Tinggi blok biru = kedalaman × 8 (skala vertikal dilebihkan agar terbaca di antara bangunan).
+              </p>
+            </details>
           ) : null}
 
           {item.isLiveReport ? (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
   FlaskConical,
   Layers,
@@ -32,6 +31,7 @@ interface LayerToggleProps {
   onLocateUser: () => void;
   onFitAll: () => void;
   onOpenInsights: () => void;
+  onOpenTools?: () => void;
   locating: boolean;
   liveReportCount: number;
   historicalCount: number;
@@ -51,6 +51,7 @@ export function LayerToggle({
   onLocateUser,
   onFitAll,
   onOpenInsights,
+  onOpenTools,
   locating,
   liveReportCount,
   historicalCount,
@@ -84,8 +85,8 @@ export function LayerToggle({
 
   return (
     <div className="pointer-events-auto relative flex flex-col items-end">
-      {/* Satu kapsul vertikal tipis di kanan atas (3 kontrol esensial, tanpa tumpukan ramai) */}
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-white/95 shadow-[0_8px_22px_rgba(14,34,80,0.2)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
+      {/* Satu kapsul vertikal tipis di kanan atas (tanpa glassmorphism berlebihan, K-3) */}
+      <div className="flex flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_8px_22px_rgba(14,34,80,0.2)] ring-1 ring-[#16326E]/15">
         <button
           type="button"
           onClick={onToggleMode}
@@ -139,12 +140,12 @@ export function LayerToggle({
         <div
           role="region"
           aria-label="Pengaturan layer dan kategori peta"
-          className="absolute right-13 top-0 z-30 max-h-[75dvh] w-[272px] overflow-y-auto rounded-2xl bg-white/98 p-3 shadow-[0_14px_34px_rgba(14,34,80,0.3)] ring-1 ring-[#16326E]/15 backdrop-blur-md"
+          className="absolute right-13 top-0 z-30 max-h-[75dvh] w-[264px] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.3)] ring-1 ring-[#16326E]/18"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
               <span className="block text-xs font-extrabold text-[#16326E]">
-                Kategori Tampilan Peta
+                Layer &amp; Alat Peta
               </span>
               <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
                 <span
@@ -159,10 +160,10 @@ export function LayerToggle({
                 />
                 <span>
                   {syncState === "realtime-db"
-                    ? `Live Realtime · ${lastSyncedLabel}`
+                    ? `Live · ${lastSyncedLabel}`
                     : syncState === "polling-db"
-                      ? `Live DB · ${lastSyncedLabel}`
-                      : `Mode Template · Siap DB (${lastSyncedLabel})`}
+                      ? `Sinkron · ${lastSyncedLabel}`
+                      : `Data contoh aktif · perbarui ${lastSyncedLabel}`}
                 </span>
               </span>
             </div>
@@ -183,15 +184,13 @@ export function LayerToggle({
                 1. Pantau Lapangan
               </p>
               <div className="space-y-1.5">
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Blok Banjir 3D/2D</span>
-                    <span className="text-[10px] text-slate-600">
-                      {liveReportCount > 0
-                        ? `${liveReportCount} laporan warga aktif`
-                        : "Pratinjau blok 3D (×8)"}
-                    </span>
-                  </div>
+                <label
+                  title="Tampilkan blok biru 3D/2D laporan genangan warga"
+                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Blok Banjir 3D ({liveReportCount})
+                  </span>
                   <input
                     type="checkbox"
                     checked={layers.floodBlocks}
@@ -200,11 +199,11 @@ export function LayerToggle({
                   />
                 </label>
 
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Gabung Genangan (Union)</span>
-                    <span className="text-[10px] text-slate-600">Satukan blok bersinggungan</span>
-                  </div>
+                <label
+                  title="Satukan blok genangan yang bersinggungan"
+                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">Gabung Blok</span>
                   <input
                     type="checkbox"
                     checked={layers.useUnionedBlocks}
@@ -252,13 +251,11 @@ export function LayerToggle({
                 2. Analisis Risiko
               </p>
               <div className="space-y-1.5">
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Skor Kerawanan H3 (0–100)</span>
-                    <span className="text-[10px] text-slate-600">
-                      Ketuk sel untuk &ldquo;Kenapa skor ini?&rdquo;
-                    </span>
-                  </div>
+                <label
+                  title="Ketuk sel H3 untuk melihat 5 faktor skor & validasi ROC-AUC"
+                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">Skor H3 Medan</span>
                   <input
                     type="checkbox"
                     checked={layers.hexGrid}
@@ -268,12 +265,12 @@ export function LayerToggle({
                 </label>
 
                 {layers.hexGrid ? (
-                  <div className="rounded-xl bg-[#FAF8F3] px-2.5 py-1.5 text-[10px] text-slate-700 ring-1 ring-[#16326E]/10">
+                  <div className="rounded-xl bg-white px-2.5 py-1.5 text-[10px] text-slate-700 ring-1 ring-[#16326E]/10">
                     <div className="flex items-center justify-between font-bold text-[#16326E]">
                       <span>Rendah</span>
                       <span>Sedang</span>
                       <span>Tinggi</span>
-                      <span>Sangat Tinggi</span>
+                      <span>Ekstrem</span>
                     </div>
                     <div className="mt-1 grid h-2 grid-cols-4 overflow-hidden rounded-full">
                       <span className="bg-[#A6E3FA]" />
@@ -284,13 +281,13 @@ export function LayerToggle({
                   </div>
                 ) : null}
 
-                <label className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[#F8FBFF] px-2.5 py-1.5">
-                  <div>
-                    <span className="block font-bold text-slate-900">Heatmap Riwayat</span>
-                    <span className="text-[10px] text-slate-600">
-                      {historicalCount} titik banjir 2020–2026
-                    </span>
-                  </div>
+                <label
+                  title="Sebaran titik banjir historis 2020-2026"
+                  className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Heatmap ({historicalCount})
+                  </span>
                   <input
                     type="checkbox"
                     checked={layers.heatmap}
@@ -331,13 +328,19 @@ export function LayerToggle({
                 </button>
               </div>
 
-              <Link
-                href="/labs"
-                className="mt-1.5 flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
-              >
-                <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Labs: Rute Aman &amp; Simulasi DEM</span>
-              </Link>
+              {onOpenTools ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenTools();
+                  }}
+                  className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Alat: Rute Aman &amp; Simulasi DEM</span>
+                </button>
+              ) : null}
             </div>
           </div>
         </div>

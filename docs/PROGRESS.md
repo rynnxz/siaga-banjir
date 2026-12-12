@@ -1,7 +1,7 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 2 (`A-03` alur lapor ≤4 ketukan) selesai, menunggu persetujuan lanjut ke Stage 3
-- **Terakhir diperbarui**: 12 Des 2026 (Stage 2)
+- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 3 (`A-06, A-07, A-11` IA 3 tab, identitas Medan & copy) selesai + diuji live UX, menunggu persetujuan lanjut ke Stage 4
+- **Terakhir diperbarui**: 12 Des 2026 (Stage 3)
 
 ## Selesai
 - **Fase P (`FP-01`, `FP-02`)**:
@@ -87,7 +87,13 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint`)**: Stage 2 (`A-03 / K-4` alur lapor cepat ≤4 ketukan) selesai. Keputusan user: **tetap anonim** tanpa login wajib (Supabase PostGIS dipertahankan, Firebase/Firestore tidak dipakai). Siap masuk Stage 3 (IA 3 tab, identitas, anggaran teks & copy Medan: `A-06, A-07, A-11`).
+- **Audit Sprint (`fix/audit-sprint`)**: Stage 3 (`A-06`, `A-07`, `A-11` + `K-1/K-2/K-3/K-8`) selesai & terverifikasi. Siap masuk Stage 4 (`A-08, A-09, A-10, A-12` — kualitas, performa & kelengkapan demo → FREEZE).
+
+## Audit Sprint — Stage 3 Selesai (12 Des 2026)
+- **Verifikasi A-06, A-07, A-11**: Ketiganya **NYATA** (7 rute desktop vs 5 tab mobile, dead code `ChoroplethMap.tsx`/`PassportCard.tsx`/`TornBanner.tsx`, 15 pemakaian `backdrop-blur`, teks berlebih & dev-speak `60 permintaan/menit`, `Mode Template · Siap DB`, `(/pemerintah)`).
+- **`A-06 / K-1 / K-2` (`fix(A-06)`)**: Menyatukan navigasi menjadi **3 tab inti** (`Peta · Riwayat · Data & Info`) di [BottomNav.tsx](file:///c:/dashbor-banjir/src/components/layout/BottomNav.tsx); memindahkan Cuaca 3 Hari, Paspor, dan Alat (Rute Aman/Simulasi DEM) menjadi sheet/modal lazy-loaded di `/` ([MapOverlayModals.tsx](file:///c:/dashbor-banjir/src/components/map/MapOverlayModals.tsx)) dan `Untuk Instansi` menjadi sub-tab di [HistoryDashboard.tsx](file:///c:/dashbor-banjir/src/components/history/HistoryDashboard.tsx) (`/riwayat?tab=instansi`); rute lama `/cuaca`, `/lencana`, `/labs`, `/pemerintah` tetap hidup sebagai server `redirect()` deep-link; mengembalikan merek utama ke **"Peta Banjir Medan"** dengan label jujur **"Pratinjau Sumut (beta)"**.
+- **`A-07 / K-3` (`fix(A-07)`)**: Menghidupkan kembali polaroid mini miring `Paspor 0/6` ([PassportCard.tsx](file:///c:/dashbor-banjir/src/components/map/PassportCard.tsx)) + sobekan kertas tipis kondisional hanya saat nowcast aktif ([TornBanner.tsx](file:///c:/dashbor-banjir/src/components/map/TornBanner.tsx)), menambah tekstur kertas SVG `<400 B` di [globals.css](file:///c:/dashbor-banjir/src/app/globals.css), menurunkan `backdrop-blur` di `/` dari 15 → ≤2 elemen, dan menghapus dead code `ChoroplethMap.tsx`.
+- **`A-11 / K-8` (`fix(A-11)`)**: Menerapkan anggaran teks AUDIT §5 (accordion `Pelajari` di [referensi/page.tsx](file:///c:/dashbor-banjir/src/app/referensi/page.tsx), chip definisi & drawer insight/filter di `HistoryDashboard.tsx`, tooltip ringkas di `LayerToggle.tsx`, chip `Skala 3D ×8 ⓘ` di `ReportDetailSheet.tsx`) + seluruh 10 copy hangat Medan (`K-8`) tanpa mengubah sifat formal disclaimer & data; tambah tes regresi [stage3-ia-identity.test.ts](file:///c:/dashbor-banjir/tests/unit/stage3-ia-identity.test.ts).
 
 ## Audit Sprint — Stage 2 Selesai (12 Des 2026)
 - **`A-03 / K-4` (`fix(A-03)`)**: Memangkas alur lapor dari **9–10 ketukan + ketik wajib** menjadi **3–4 ketukan tanpa ketik wajib**:

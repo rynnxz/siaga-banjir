@@ -124,7 +124,7 @@ export function PhotoUploader({
 
       {photos.length === 0 ? (
         <p className="text-[11px] text-slate-600">
-          Jepret atau pilih minimal 1 foto nyata agar tombol kirim aktif. GPS foto otomatis menandai lokasi lalu EXIF dihapus.
+          Jepret dulu genangannya biar warga lain yakin.
         </p>
       ) : (
         <div className="grid grid-cols-3 gap-2">
