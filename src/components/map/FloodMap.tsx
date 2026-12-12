@@ -20,6 +20,7 @@ import {
   SUMUT_MAX_BOUNDS,
 } from "@/lib/map/style";
 import { ensurePmtilesProtocol } from "@/lib/map/pmtilesProtocol";
+import { buildMarkerElement } from "@/lib/map/markerDom";
 import {
   PHASE1_PREVIEW_FLOOD_BLOCKS,
   PHASE1_PREVIEW_MARKERS,
@@ -157,102 +158,6 @@ function buildFloodBlocksFromReports(reports: PublicFloodReport[]): GeoJSON.Feat
     type: "FeatureCollection",
     features: liveFeatures,
   };
-}
-
-function buildMarkerElement(
-  item: DetailMarkerItem,
-  isSelected: boolean,
-  onSelect: () => void
-): HTMLButtonElement {
-  const depth = DEPTH_CLASSES[item.depthClass];
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "flood-marker-root group flex flex-col items-center";
-  btn.setAttribute(
-    "aria-label",
-    `Titik ${item.order}: ${item.title}, tinggi air ${depth.label}`
-  );
-
-  const sizePx = isSelected ? 74 : 46;
-  const ringWidth = isSelected ? 4 : 3;
-
-  btn.innerHTML = `
-    <div style="position:relative;display:flex;flex-direction:column;align-items:center;transition:transform 220ms ease;">
-      <div style="
-        position:relative;
-        width:${sizePx}px;
-        height:${sizePx}px;
-        border-radius:9999px;
-        background:#FFFFFF;
-        padding:3px;
-        box-shadow:0 8px 20px rgba(15,40,90,${isSelected ? "0.38" : "0.26"});
-        border:${ringWidth}px solid ${depth.color};
-      ">
-        <img
-          src="${item.photoDataUri}"
-          alt="${item.title}"
-          style="width:100%;height:100%;border-radius:9999px;object-fit:cover;display:block;"
-        />
-        <span style="
-          position:absolute;
-          right:-4px;
-          bottom:-3px;
-          width:${isSelected ? 24 : 21}px;
-          height:${isSelected ? 24 : 21}px;
-          border-radius:9999px;
-          background:${item.isLiveReport ? "#1E6FE0" : "#0E4A2E"};
-          color:#FFFFFF;
-          font-weight:800;
-          font-size:${isSelected ? 12 : 11}px;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          border:2px solid #FFFFFF;
-          box-shadow:0 2px 6px rgba(0,0,0,0.28);
-        ">${item.order}</span>
-      </div>
-      <div style="
-        width:0;height:0;
-        border-left:6px solid transparent;
-        border-right:6px solid transparent;
-        border-top:7px solid ${depth.color};
-        margin-top:-1px;
-      "></div>
-      ${
-        isSelected
-          ? `<div style="
-              margin-top:3px;
-              display:inline-flex;
-              align-items:center;
-              gap:6px;
-              background:#FFFFFF;
-              border-radius:9999px;
-              padding:4px 11px 4px 5px;
-              box-shadow:0 6px 16px rgba(15,40,90,0.3);
-              border:1px solid rgba(30,58,138,0.14);
-              white-space:nowrap;
-            ">
-              <span style="
-                width:20px;height:20px;border-radius:9999px;
-                background:#F0A818;color:#0F172A;
-                font-size:11px;font-weight:900;
-                display:inline-flex;align-items:center;justify-content:center;
-              ">${item.order}</span>
-              <span style="font-size:12px;font-weight:700;color:#0F172A;">
-                ${item.title}
-                <em style="font-family:var(--font-fraunces),Georgia,serif;font-style:italic;font-weight:600;color:#1E3A8A;margin-left:3px;">${item.subtitleItalic}</em>
-              </span>
-            </div>`
-          : ""
-      }
-    </div>
-  `;
-
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    onSelect();
-  });
-  return btn;
 }
 
 export function FloodMap() {

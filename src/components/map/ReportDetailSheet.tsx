@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { DEPTH_CLASSES } from "@/lib/map/style";
+import { sanitizeImageUrl } from "@/lib/map/markerDom";
 import type { FloodMarkerItem } from "@/lib/mockReports";
 import { SourceChip } from "@/components/layout/SourceChip";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
@@ -106,7 +107,7 @@ export function ReportDetailSheet({
           <div className="flex items-start gap-3">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#1E3A8A]/15">
               <Image
-                src={item.photoDataUri}
+                src={sanitizeImageUrl(item.photoDataUri)}
                 alt={`Foto lokasi ${item.title}`}
                 fill
                 unoptimized
