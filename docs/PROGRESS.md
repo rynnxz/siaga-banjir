@@ -1,7 +1,7 @@
 # Progress — Peta Banjir Medan
 
-- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 1 (P0 & live readiness) selesai, menunggu persetujuan lanjut ke Stage 2
-- **Terakhir diperbarui**: 12 Des 2026 (Stage 1)
+- **Fase aktif**: Audit Sprint (`fix/audit-sprint`) — Stage 2 (`A-03` alur lapor ≤4 ketukan) selesai, menunggu persetujuan lanjut ke Stage 3
+- **Terakhir diperbarui**: 12 Des 2026 (Stage 2)
 
 ## Selesai
 - **Fase P (`FP-01`, `FP-02`)**:
@@ -87,7 +87,14 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint`)**: Stage 1 (P0 & live readiness: `A-01`, `A-02`, `A-04 + K-6`, `A-05 + K-5`, `docs/DEPLOY_CHECKLIST.md`, `scripts/smoke_post_deploy.mjs`) selesai. Siap masuk Stage 2 (Alur lapor ≤4 ketukan `A-03`) setelah konfirmasi arah Firebase Auth.
+- **Audit Sprint (`fix/audit-sprint`)**: Stage 2 (`A-03 / K-4` alur lapor cepat ≤4 ketukan) selesai. Keputusan user: **tetap anonim** tanpa login wajib (Supabase PostGIS dipertahankan, Firebase/Firestore tidak dipakai). Siap masuk Stage 3 (IA 3 tab, identitas, anggaran teks & copy Medan: `A-06, A-07, A-11`).
+
+## Audit Sprint — Stage 2 Selesai (12 Des 2026)
+- **`A-03 / K-4` (`fix(A-03)`)**: Memangkas alur lapor dari **9–10 ketukan + ketik wajib** menjadi **3–4 ketukan tanpa ketik wajib**:
+  - **Hitungan ketukan akhir**: `Lapor Banjir` (1) → `Ambil Foto`/`Pilih Galeri` (2, auto-pin EXIF/GPS + auto-isi kelurahan) → pilih tinggi air di sheet yang sama (3, atau 0 ketukan bila default Lutut) → `Kirim ke Peta` (4). Opsi `Garis 3D` / `Area 3D` / `Geser Titik` tersedia 1-tap.
+  - Menambahkan reverse-lookup poligon 151 kelurahan Kota Medan ([kelurahanLookup.ts](file:///c:/dashbor-banjir/src/lib/map/kelurahanLookup.ts)) dari `public/data/admin_areas.geojson` + auto-pin EXIF/GPS di [ReportWizard.tsx](file:///c:/dashbor-banjir/src/components/report/ReportWizard.tsx) & [PhotoUploader.tsx](file:///c:/dashbor-banjir/src/components/report/PhotoUploader.tsx).
+  - Menambahkan penyimpanan draf otomatis di `sessionStorage` + pelacak kuota per jam ([reportDraft.ts](file:///c:/dashbor-banjir/src/lib/reportDraft.ts), disinkronkan dengan `quotaRemaining` di [reportsStore.ts](file:///c:/dashbor-banjir/src/lib/server/reportsStore.ts)), dialog konfirmasi keluar (`Lanjut Mengisi` / `Simpan Draf & Tutup` / `Buang Draf`), pratinjau GeoJSON + bidik pusat peta nyata saat klik **"Pakai Pusat Peta"** ([GeometryDrawer.tsx](file:///c:/dashbor-banjir/src/components/report/GeometryDrawer.tsx)), serta empty/error/quota state (GPS gagal + retry, kuota tersisa 1 / habis, filter `Surut` kosong dengan tombol `Tampilkan Semua Titik` di [FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx)).
+  - Menambahkan 4 unit test di [report-flow.test.ts](file:///c:/dashbor-banjir/tests/unit/report-flow.test.ts).
 
 ## Audit Sprint — Stage 1 Selesai (12 Des 2026)
 - **`A-01` (`fix(A-01)`)**: Mengganti `btn.innerHTML` pada marker peta ([FloodMap.tsx](file:///c:/dashbor-banjir/src/components/map/FloodMap.tsx)) menjadi DOM API aman (`createElement`/`textContent`) di [markerDom.ts](file:///c:/dashbor-banjir/src/lib/map/markerDom.ts) + sanitasi URL gambar ketat (`https:` / `data:image/` aman saja, ikut dipakai di [ReportDetailSheet.tsx](file:///c:/dashbor-banjir/src/components/map/ReportDetailSheet.tsx)) + 3 unit test di [marker-xss.test.ts](file:///c:/dashbor-banjir/tests/unit/marker-xss.test.ts).

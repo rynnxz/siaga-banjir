@@ -706,7 +706,11 @@ export async function createFloodReport(
       if ((recentCount ?? 0) >= 5) {
         return {
           status: 429,
-          body: { error: "Batas pengiriman tercapai (maksimal 5 laporan per jam)." },
+          body: {
+            error: "Batas pengiriman tercapai (maksimal 5 laporan per jam).",
+            quotaLimit: 5,
+            quotaRemaining: 0,
+          },
         };
       }
 
@@ -785,7 +789,12 @@ export async function createFloodReport(
 
       return {
         status: 201,
-        body: { storageMode: "supabase", report: mappedReport },
+        body: {
+          storageMode: "supabase",
+          report: mappedReport,
+          quotaLimit: 5,
+          quotaRemaining: Math.max(0, 5 - ((recentCount ?? 0) + 1)),
+        },
       };
     }
   }
@@ -796,7 +805,11 @@ export async function createFloodReport(
   if (timestamps.length >= 5) {
     return {
       status: 429,
-      body: { error: "Batas pengiriman tercapai (maksimal 5 laporan per jam)." },
+      body: {
+        error: "Batas pengiriman tercapai (maksimal 5 laporan per jam).",
+        quotaLimit: 5,
+        quotaRemaining: 0,
+      },
     };
   }
 
@@ -861,6 +874,8 @@ export async function createFloodReport(
     status: 201,
     body: {
       storageMode: "local-preview",
+      quotaLimit: 5,
+      quotaRemaining: Math.max(0, 5 - timestamps.length),
       report: {
         id: record.id,
         createdAt: record.createdAt,

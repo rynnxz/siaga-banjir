@@ -1233,6 +1233,30 @@ export function FloodMap() {
         </div>
       ) : null}
 
+      {/* Empty state saat filter status Aktif/Surut menghasilkan 0 titik di peta */}
+      {!wizardOpen && mapStatus === "ready" && markerFilter !== "all" && allMarkers.length === 0 ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-0 top-24 z-20 flex justify-center px-4 md:left-[84px] lg:left-[216px]"
+        >
+          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-white/97 px-4 py-2.5 text-xs text-slate-800 shadow-[0_10px_24px_rgba(14,34,80,0.22)] ring-1 ring-[#16326E]/15">
+            <span className="font-semibold">
+              {markerFilter === "receded"
+                ? "Belum ada titik berstatus Surut saat ini."
+                : "Belum ada titik berstatus Aktif saat ini."}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMarkerFilter("all")}
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-3 text-xs font-bold text-white hover:bg-[#0f2454]"
+            >
+              Tampilkan Semua Titik
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {sheetOpen && selectedItem && !wizardOpen ? (
         <>
           <div className="pointer-events-none fixed inset-x-0 bottom-[74px] z-30 flex justify-center px-2.5 md:hidden">
