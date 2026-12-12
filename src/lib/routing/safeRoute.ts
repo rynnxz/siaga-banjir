@@ -203,3 +203,65 @@ export function simulateDemFloodCells(
     },
   };
 }
+
+const COMPASS_ID: Record<string, string> = {
+  northeast: "timur laut",
+  northwest: "barat laut",
+  southeast: "tenggara",
+  southwest: "barat daya",
+  north: "utara",
+  south: "selatan",
+  east: "timur",
+  west: "barat",
+};
+
+/**
+ * Melokalkan instruksi belokan standar Valhalla (bahasa Inggris) ke bahasa Indonesia natural
+ * bila server publik Valhalla tidak mengembalikan lokalisasi id-ID.
+ */
+export function localizeManeuverToIndonesian(instruction: string): string {
+  let s = instruction.trim();
+  if (!s) return s;
+
+  if (/^You have arrived at your destination/i.test(s)) {
+    return "Anda telah tiba di titik tujuan.";
+  }
+
+  s = s.replace(
+    /^(Drive|Walk|Bike|Head)\s+(northeast|northwest|southeast|southwest|north|south|east|west)\s+on\s+/i,
+    (_, verb: string, dir: string) => {
+      const action = /^walk/i.test(verb) ? "Berjalan" : "Melaju";
+      return `${action} ke arah ${COMPASS_ID[dir.toLowerCase()] ?? dir} di `;
+    },
+  );
+  s = s.replace(
+    /^(Drive|Walk|Bike|Head)\s+(northeast|northwest|southeast|southwest|north|south|east|west)\b/i,
+    (_, verb: string, dir: string) => {
+      const action = /^walk/i.test(verb) ? "Berjalan" : "Melaju";
+      return `${action} ke arah ${COMPASS_ID[dir.toLowerCase()] ?? dir}`;
+    },
+  );
+  s = s
+    .replace(/^Turn sharp left onto /i, "Belok tajam ke kiri menuju ")
+    .replace(/^Turn sharp right onto /i, "Belok tajam ke kanan menuju ")
+    .replace(/^Turn left onto /i, "Belok kiri ke ")
+    .replace(/^Turn right onto /i, "Belok kanan ke ")
+    .replace(/^Bear left onto /i, "Serong kiri ke ")
+    .replace(/^Bear right onto /i, "Serong kanan ke ")
+    .replace(/^Keep left to stay on /i, "Tetap di jalur kiri di ")
+    .replace(/^Keep right to stay on /i, "Tetap di jalur kanan di ")
+    .replace(/^Keep left to take /i, "Tetap di kiri mengambil ")
+    .replace(/^Keep right to take /i, "Tetap di kanan mengambil ")
+    .replace(/^Keep left onto /i, "Tetap di kiri menuju ")
+    .replace(/^Keep right onto /i, "Tetap di kanan menuju ")
+    .replace(/^Continue on /i, "Lurus terus di ")
+    .replace(/^Make a left U-turn onto /i, "Putar balik ke kiri menuju ")
+    .replace(/^Make a right U-turn onto /i, "Putar balik ke kanan menuju ")
+    .replace(/^Make a U-turn onto /i, "Putar balik menuju ")
+    .replace(/^Enter the roundabout and take the (\d+)(?:st|nd|rd|th) exit onto /i, "Masuk bundaran lalu ambil keluaran ke-$1 menuju ")
+    .replace(/\bYour destination is on the left\.?/i, "Tujuan berada di sisi kiri.")
+    .replace(/\bYour destination is on the right\.?/i, "Tujuan berada di sisi kanan.")
+    .replace(/\btoward\b/gi, "arah");
+
+  return s;
+}

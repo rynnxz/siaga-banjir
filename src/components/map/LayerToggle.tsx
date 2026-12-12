@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Layers, X } from "lucide-react";
+import Link from "next/link";
+import { FlaskConical, Layers, X } from "lucide-react";
 
 export interface MapLayerVisibility {
   floodBlocks: boolean;
@@ -158,6 +159,16 @@ export function LayerToggle({
                 </p>
               </div>
             ) : null}
+
+            <div className="border-t border-slate-200 pt-2">
+              <Link
+                href="/labs"
+                className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
+              >
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Buka Labs: Rute Aman &amp; DEM</span>
+              </Link>
+            </div>
           </div>
         </div>
       ) : null}

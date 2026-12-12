@@ -5,6 +5,7 @@ import { PHASE1_PREVIEW_FLOOD_BLOCKS } from "@/lib/mockReports";
 import {
   decodeValhallaPolyline6,
   extractExcludePolygons,
+  localizeManeuverToIndonesian,
   type SafeRouteLeg,
   type SafeRouteResponse,
 } from "@/lib/routing/safeRoute";
@@ -85,7 +86,7 @@ async function queryValhalla(
     .filter((m) => Boolean(m.instruction))
     .slice(0, 12)
     .map((m) => ({
-      instruction: String(m.instruction),
+      instruction: localizeManeuverToIndonesian(String(m.instruction)),
       lengthKm: Math.round(Number(m.length ?? 0) * 100) / 100,
     }));
 

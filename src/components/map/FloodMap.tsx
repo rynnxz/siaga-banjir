@@ -25,6 +25,7 @@ import {
 } from "@/lib/mockReports";
 import type { PublicFloodReport, ReportsFeedResponse } from "@/lib/server/reportsStore";
 import { MapControls } from "@/components/map/MapControls";
+import type { KelurahanJumpTarget } from "@/components/map/KelurahanQuickJump";
 import { PassportCard } from "@/components/map/PassportCard";
 import { TornBanner } from "@/components/map/TornBanner";
 import { BottomCtaBar } from "@/components/map/BottomCtaBar";
@@ -1106,6 +1107,21 @@ export function FloodMap() {
     [syncLayerVisibility]
   );
 
+  const handleJumpKelurahan = useCallback(
+    (target: KelurahanJumpTarget) => {
+      const map = mapRef.current;
+      if (!map) return;
+      map.flyTo({
+        center: target.coordinates,
+        zoom: 15.2,
+        pitch: modeRef.current === "3d" ? CAMERA_3D.pitch : 0,
+        duration: 700,
+      });
+      showToast(`Fokus ke Kel. ${target.name}, Kec. ${target.kecamatan}.`);
+    },
+    [showToast]
+  );
+
   const handleToggleLayerQuick = useCallback(
     (key: keyof MapLayerVisibility) => {
       const next: MapLayerVisibility = { ...layersRef.current, [key]: !layersRef.current[key] };
@@ -1200,6 +1216,7 @@ export function FloodMap() {
             onToggleMode={handleToggleMode}
             onFitAll={handleFitAll}
             onLocateUser={handleLocateUser}
+            onJumpKelurahan={handleJumpKelurahan}
             locating={locating}
           />
 

@@ -2,12 +2,17 @@
 
 import { LocateFixed, Scan } from "lucide-react";
 import { MascotLogo } from "@/components/brand/MascotLogo";
+import {
+  KelurahanQuickJump,
+  type KelurahanJumpTarget,
+} from "@/components/map/KelurahanQuickJump";
 
 interface MapControlsProps {
   mode: "3d" | "2d";
   onToggleMode: () => void;
   onFitAll: () => void;
   onLocateUser: () => void;
+  onJumpKelurahan: (target: KelurahanJumpTarget) => void;
   locating: boolean;
 }
 
@@ -16,6 +21,7 @@ export function MapControls({
   onToggleMode,
   onFitAll,
   onLocateUser,
+  onJumpKelurahan,
   locating,
 }: MapControlsProps) {
   // Teks tombol menunjukkan mode tujuan ("2D" saat di 3D, "3D" saat di 2D).
@@ -37,6 +43,8 @@ export function MapControls({
       </div>
 
       <div className="pointer-events-auto ml-auto flex items-center gap-1.5 sm:gap-2">
+        <KelurahanQuickJump onSelect={onJumpKelurahan} />
+
         <button
           type="button"
           onClick={onFitAll}

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   decodeValhallaPolyline6,
   extractExcludePolygons,
+  localizeManeuverToIndonesian,
   simulateDemFloodCells,
 } from "@/lib/routing/safeRoute";
 import { PHASE1_PREVIEW_FLOOD_BLOCKS } from "@/lib/mockReports";
@@ -41,5 +42,20 @@ describe("F5-04 Labs: Valhalla Safe Route & Copernicus DEM Simulator", () => {
     expect(extreme.impactedCells).toBeGreaterThan(moderate.impactedCells);
     expect(extreme.estimatedAreaKm2).toBeGreaterThan(moderate.estimatedAreaKm2);
     expect(extreme.topKelurahan.length).toBeGreaterThan(0);
+  });
+
+  it("localizes Valhalla English maneuver strings into clean Indonesian", () => {
+    expect(localizeManeuverToIndonesian("Drive northeast on Jalan Bukit Barisan.")).toBe(
+      "Melaju ke arah timur laut di Jalan Bukit Barisan.",
+    );
+    expect(localizeManeuverToIndonesian("Turn left onto Jalan Balai Kota.")).toBe(
+      "Belok kiri ke Jalan Balai Kota.",
+    );
+    expect(localizeManeuverToIndonesian("Keep right to stay on Jalan Ahmad Yani.")).toBe(
+      "Tetap di jalur kanan di Jalan Ahmad Yani.",
+    );
+    expect(localizeManeuverToIndonesian("You have arrived at your destination.")).toBe(
+      "Anda telah tiba di titik tujuan.",
+    );
   });
 });

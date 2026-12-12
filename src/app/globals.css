@@ -107,3 +107,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    padding-left: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}

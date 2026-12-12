@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Building2, Check, Copy, ExternalLink, FileText, ShieldAlert } from "lucide-react";
+import { Building2, Check, Copy, ExternalLink, FileText, Printer, ShieldAlert } from "lucide-react";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
 import type { GovDashboardData } from "@/lib/server/govDashboard";
 
@@ -87,7 +87,15 @@ export function GovDashboard({ data }: GovDashboardProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-print flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0E4A2E] px-3.5 text-xs font-bold text-white transition hover:bg-[#093621] active:scale-[0.98]"
+          >
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            <span>Cetak / PDF</span>
+          </button>
           <Link
             href="/riwayat"
             className="inline-flex min-h-11 items-center rounded-xl bg-[#EEF4FB] px-3.5 text-xs font-bold text-[#16326E] hover:bg-[#dce9f8]"
