@@ -1,6 +1,6 @@
 {
-  "version": "v1.0",
-  "generated_at": "2026-12-11T18:41:41.047554+00:00",
+  "version": "v2.0-ml-benchmark",
+  "generated_at": "2026-12-12T17:34:23.760636+00:00",
   "h3_resolution": 9,
   "total_cells": 2269,
   "positive_cells": 640,
@@ -27,6 +27,183 @@
     "dekat_sungai": 0.3802,
     "padat_bangunan": -0.0205,
     "datar": -0.085
+  },
+  "ml_benchmark": {
+    "dataset": "data/h3_features.csv",
+    "features": [
+      "rendah_relatif",
+      "dekat_sungai",
+      "padat_bangunan",
+      "datar"
+    ],
+    "feature_labels": {
+      "rendah_relatif": "Elevasi Relatif (HAND DEM 30 m)",
+      "dekat_sungai": "Kedekatan Sungai/Kanal (OSM)",
+      "padat_bangunan": "Kepadatan Kawasan Terbangun (OSM)",
+      "datar": "Kerataan Lereng Permukaan (DEM 30 m)"
+    },
+    "cv_strategy": "5-fold StratifiedKFold (shuffle=True, random_state=42) pada 4 fitur fisik murni tanpa kerapatan_kejadian_historis (nol data leakage).",
+    "spatial_audit_strategy": "5-fold StratifiedGroupKFold dikelompokkan per kelurahan_code untuk menguji generalisasi ke kelurahan yang belum pernah terlihat saat pelatihan.",
+    "temporal_strategy": "Out-of-fold temporal holdout: latih pada label banjir 2020-2024 (399 sel positif) lalu evaluasi pada banjir 2025-2026 (462 sel positif, termasuk 241 sel baru).",
+    "prevalence_all": 0.2821,
+    "prevalence_pre2025": 0.1758,
+    "prevalence_2025_2026": 0.2036,
+    "positive_cells_pre2025": 399,
+    "positive_cells_2025_2026": 462,
+    "new_positive_cells_2025_2026": 241,
+    "best_cv_model_id": "random_forest",
+    "best_temporal_hybrid_model_id": "logistic_regression",
+    "models": [
+      {
+        "id": "hypothesis_baseline",
+        "name": "Bobot Hipotesis Fisik",
+        "family": "Baseline Heuristik Domain",
+        "hyperparameters": "static = (0.30*rendah + 0.20*sungai + 0.10*padat + 0.10*datar) / 0.70",
+        "cv_roc_auc_mean": 0.541,
+        "cv_roc_auc_std": 0.0259,
+        "oof_roc_auc": 0.5414,
+        "cv_pr_auc_mean": 0.3247,
+        "cv_pr_auc_std": 0.0292,
+        "cv_brier_mean": 0.3238,
+        "cv_f1_mean": 0.4176,
+        "spatial_group_roc_auc_mean": 0.5392,
+        "spatial_group_roc_auc_std": 0.1351,
+        "temporal_phys_roc_auc": 0.557,
+        "temporal_phys_pr_auc": 0.2359,
+        "temporal_hybrid_roc_auc": 0.7295,
+        "temporal_hybrid_pr_auc": 0.4095,
+        "temporal_new_cells_roc_auc": 0.6072,
+        "feature_importance_normalized": {
+          "rendah_relatif": 0.4286,
+          "dekat_sungai": 0.2857,
+          "padat_bangunan": 0.1429,
+          "datar": 0.1429
+        },
+        "permutation_importance_roc_auc": {
+          "rendah_relatif": -0.0193,
+          "dekat_sungai": 0.0727,
+          "padat_bangunan": 0.0087,
+          "datar": -0.0151
+        },
+        "notes": "Bobot fisik multi-faktor tetap sesuai literatur hidrologi; paling mudah diaudit tetapi belum menangkap interaksi non-linear rob pesisir vs sungai perkotaan."
+      },
+      {
+        "id": "logistic_regression",
+        "name": "Logistic Regression",
+        "family": "Linear Terkalibrasi (class_weight=balanced)",
+        "hyperparameters": "StandardScaler + LogisticRegression(class_weight='balanced', max_iter=500, random_state=42)",
+        "cv_roc_auc_mean": 0.6091,
+        "cv_roc_auc_std": 0.0393,
+        "oof_roc_auc": 0.6058,
+        "cv_pr_auc_mean": 0.3419,
+        "cv_pr_auc_std": 0.0292,
+        "cv_brier_mean": 0.2421,
+        "cv_f1_mean": 0.4341,
+        "spatial_group_roc_auc_mean": 0.5556,
+        "spatial_group_roc_auc_std": 0.0362,
+        "temporal_phys_roc_auc": 0.6312,
+        "temporal_phys_pr_auc": 0.2604,
+        "temporal_hybrid_roc_auc": 0.7588,
+        "temporal_hybrid_pr_auc": 0.471,
+        "temporal_new_cells_roc_auc": 0.6211,
+        "feature_importance_normalized": {
+          "rendah_relatif": 0.0219,
+          "dekat_sungai": 0.9458,
+          "padat_bangunan": 0.0054,
+          "datar": 0.0268
+        },
+        "permutation_importance_roc_auc": {
+          "rendah_relatif": 0.0021,
+          "dekat_sungai": 0.0892,
+          "padat_bangunan": 0.0005,
+          "datar": 0.0025
+        },
+        "notes": "Meningkatkan ROC-AUC CV fisik (+0,068) dan unggul pada uji temporal hybrid 2025-2026, namun keterbatasan linear membuat 3/4 koefisien fisik bernilai negatif."
+      },
+      {
+        "id": "random_forest",
+        "name": "Random Forest",
+        "family": "Ensemble Pohon Non-Linear (class_weight=balanced)",
+        "hyperparameters": "RandomForestClassifier(n_estimators=200, max_depth=8, min_samples_leaf=6, class_weight='balanced', random_state=42)",
+        "cv_roc_auc_mean": 0.7156,
+        "cv_roc_auc_std": 0.027,
+        "oof_roc_auc": 0.7145,
+        "cv_pr_auc_mean": 0.469,
+        "cv_pr_auc_std": 0.033,
+        "cv_brier_mean": 0.2105,
+        "cv_f1_mean": 0.524,
+        "spatial_group_roc_auc_mean": 0.594,
+        "spatial_group_roc_auc_std": 0.1014,
+        "temporal_phys_roc_auc": 0.6508,
+        "temporal_phys_pr_auc": 0.2916,
+        "temporal_hybrid_roc_auc": 0.7424,
+        "temporal_hybrid_pr_auc": 0.4252,
+        "temporal_new_cells_roc_auc": 0.6147,
+        "feature_importance_normalized": {
+          "rendah_relatif": 0.1739,
+          "dekat_sungai": 0.2428,
+          "padat_bangunan": 0.4763,
+          "datar": 0.107
+        },
+        "permutation_importance_roc_auc": {
+          "rendah_relatif": 0.0367,
+          "dekat_sungai": 0.0779,
+          "padat_bangunan": 0.1416,
+          "datar": -0.002
+        },
+        "notes": "Menangkap interaksi non-linear antara dua rezim banjir Medan (luapan DAS padat kota vs rob pesisir elevasi <5 m), meraih ROC-AUC CV, PR-AUC, F1, Brier, dan generalisasi spasial/temporal fisik tertinggi."
+      }
+    ],
+    "feature_importance_summary": [
+      {
+        "feature": "rendah_relatif",
+        "label": "Elevasi Relatif (HAND DEM 30 m)",
+        "hypothesis_weight": 0.4286,
+        "logistic_coef": -0.0808,
+        "logistic_perm_auc": 0.0021,
+        "rf_gini_importance": 0.1739,
+        "rf_perm_auc": 0.0367
+      },
+      {
+        "feature": "dekat_sungai",
+        "label": "Kedekatan Sungai/Kanal (OSM)",
+        "hypothesis_weight": 0.2857,
+        "logistic_coef": 0.3802,
+        "logistic_perm_auc": 0.0892,
+        "rf_gini_importance": 0.2428,
+        "rf_perm_auc": 0.0779
+      },
+      {
+        "feature": "padat_bangunan",
+        "label": "Kepadatan Kawasan Terbangun (OSM)",
+        "hypothesis_weight": 0.1429,
+        "logistic_coef": -0.0205,
+        "logistic_perm_auc": 0.0005,
+        "rf_gini_importance": 0.4763,
+        "rf_perm_auc": 0.1416
+      },
+      {
+        "feature": "datar",
+        "label": "Kerataan Lereng Permukaan (DEM 30 m)",
+        "hypothesis_weight": 0.1429,
+        "logistic_coef": -0.085,
+        "logistic_perm_auc": 0.0025,
+        "rf_gini_importance": 0.107,
+        "rf_perm_auc": -0.002
+      }
+    ],
+    "key_findings": [
+      "Random Forest mencapai performa CV fisik tertinggi: ROC-AUC 0.716 +/- 0.027, PR-AUC 0.469 (vs baseline prevalensi 0.282), Brier 0.210, F1 0.524, unggul atas Logistic Regression (0.609) dan Hipotesis Fisik (0.541).",
+      "Pada uji temporal 2020-2024 -> 2025-2026 (fisik murni out-of-fold), Random Forest mencapai ROC-AUC 0.651 vs Logistic Regression 0.631 dan Hipotesis 0.557; saat digabung riwayat pra-2025 (hybrid 60/40), ketiganya meningkat ke 0.730–0.759.",
+      "Audit spasial StratifiedGroupKFold per kelurahan menurunkan ROC-AUC Random Forest dari 0.716 ke 0.594 (tetap tertinggi di antara 3 model), membuktikan secara jujur adanya efek autokorelasi spasial dari pelabelan level centroid kelurahan."
+    ],
+    "limitations": [
+      "Resolusi DEM 30 m (Copernicus DEM GLO-30): belum menangkap saluran drainase mikro, gorong-gorong, atau tanggul sempit perkotaan.",
+      "Label centroid kelurahan: 67 kejadian historis BPBD/BNPB (2020-2026) tercatat di level kelurahan sehingga seluruh sel H3 dalam kelurahan terdampak ikut berlabel positif.",
+      "Autokorelasi spasial antar-sel bertetangga: skor StratifiedKFold lebih tinggi daripada StratifiedGroupKFold lintas-kelurahan karena sel dalam kelurahan yang sama berbagi karakteristik fisik & label.",
+      "Probabilitas class_weight='balanced': menaikkan deteksi kelas banjir (ROC-AUC/F1) tetapi menggeser probabilitas mentah mendekati 0,5 sehingga Brier score tidak mencerminkan probabilitas absolut terkalibrasi.",
+      "Cakupan ML spasial: pelatihan H3 res-9 (2.269 sel) hanya mencakup Kota Medan; 32 kejadian Pratinjau Sumut (beta) di luar Medan belum masuk grid H3."
+    ]
   },
   "score_summary": {
     "min": 6.7,

@@ -1,7 +1,7 @@
 {
   "name": "Peta Banjir Medan",
   "short_name": "Banjir Medan",
-  "description": "Peta 3D/2D kerawanan banjir Kota Medan (151 kelurahan & H3 30 m) + Pratinjau Sumut (beta): laporan warga berfoto anonim, riwayat banjir, cuaca BMKG, dan skor risiko indikatif.",
+  "description": "Dashboard analitik spasial 3D/2D & AI risiko banjir Kota Medan (151 kelurahan & H3 30 m) + Pratinjau Sumut (beta): benchmark 3 model ML, Simulator What-If, riwayat banjir, dan cuaca BMKG.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

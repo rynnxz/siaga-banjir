@@ -144,22 +144,22 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Peta</strong><br /><code>/</code></td>
-            <td>Peta 3D/2D OpenFreeMap (0 <code>tile.openstreetmap.org</code>), cari 151 kelurahan Medan (sync <code>adm4</code> cuaca), layer <strong>Skor H3 (2.269 sel)</strong> + panel <em>"Kenapa Skor Ini?"</em> (3 ROC-AUC jujur), alur <strong>Lapor Banjir &le;4 ketukan</strong> berfoto bebas EXIF &rarr; blok biru 3D (&times;8) + Bagikan WA, serta modal Cuaca 3 Hari BMKG, Paspor 0/6, Rute Aman Valhalla (manual + cache 10 mnt), dan Simulasi DEM 30 m.</td>
+            <td><strong>1. Peta &amp; AI</strong><br /><code>/</code></td>
+            <td>Peta 3D/2D OpenFreeMap (0 <code>tile.openstreetmap.org</code>, auto-2D perangkat ringan), cari 151 kelurahan Medan (sync <code>adm4</code> BMKG), layer <strong>Skor H3 (2.269 sel)</strong> aktif default + panel <em>"Kenapa Skor Ini?"</em> (5 faktor + perbandingan 3 model ML), <strong>Simulator What-If 3D</strong> (Hujan mm/jam + Rob + Intervensi Drainase 0–50% &rarr; blok biru 3D &times;8), <strong>Cuaca 3 Hari BMKG</strong>, dan <strong>Tanya AI Analis</strong> (Gemini server-side + fallback data grounded, 4 tombol 1-tap juri, guardrail off-topic).</td>
           </tr>
           <tr>
-            <td><strong>2. Riwayat</strong><br /><code>/riwayat</code></td>
-            <td>Analitik <strong>67 kejadian unik Medan</strong> + 32 Pratinjau Sumut (beta) (2020–2026): filter sinkron, 4 KPI, <strong>3 Insight Utama &amp; 2 Rekomendasi Aksi terbuka langsung</strong>, 4 grafik ECharts termasuk <strong>Matriks Panas 21&times;12</strong> (+ PNG), peta koroplet interaktif, ekspor CSV, dan sub-tab <strong>Untuk Instansi</strong> (Top-10 Medan, Cetak/PDF, draf laporan resmi &amp; kanal 112/<code>.go.id</code>).</td>
+            <td><strong>2. Analitik &amp; ML</strong><br /><code>/riwayat</code></td>
+            <td>Analitik <strong>67 kejadian unik Medan</strong> + 32 Pratinjau Sumut (beta) (2020–2026): filter sinkron, 4 KPI, <strong>3 Insight &amp; 2 Rekomendasi terbuka</strong>, kartu ECharts <strong>Perbandingan 3 Model ML &amp; Feature Importance</strong> (+ PNG), 4 grafik riwayat incl. <strong>Matriks Panas 21&times;12</strong>, peta koroplet, CSV, dan sub-tab <strong>Untuk Instansi</strong> (Top-10 Medan, Cetak/PDF, draf resmi &amp; kanal 112/<code>.go.id</code>).</td>
           </tr>
           <tr>
-            <td><strong>3. Data &amp; Info</strong><br /><code>/referensi</code></td>
-            <td>Ringkasan <strong>Permasalahan, Tujuan Analisis &amp; Dataset</strong>, metodologi &amp; kalibrasi jujur (ROC-AUC <code>0,541</code> hipotesis · <code>0,609 &plusmn; 0,039</code> CV · <code>0,730</code> temporal + batas DEM 30 m &amp; centroid), katalog <strong>18 sumber terverifikasi</strong>, akses darurat 112, privasi UU PDP, dan atribusi lengkap.</td>
+            <td><strong>3. Data &amp; Metode</strong><br /><code>/referensi</code></td>
+            <td>Alur arsitektur <strong>Data &rarr; ML &rarr; AI Grounded</strong>, benchmark jujur 3 model (Hipotesis <code>0,541</code> · LogReg <code>0,609</code> / hybrid <code>0,759</code> · Random Forest <code>0,716</code>, PR-AUC <code>0,469</code>, GroupKFold <code>0,594</code> + batas DEM 30 m &amp; centroid), katalog <strong>18 sumber terverifikasi</strong>, darurat 112, privasi UU PDP, dan atribusi lengkap.</td>
           </tr>
         </tbody>
       </table>
 
       <p class="note">
-        <strong>Catatan verifikasi</strong>: Seluruh tautan publik tanpa izin khusus. Terverifikasi 57/57 unit/smoke test lulus, Lighthouse Mobile <strong>Accessibility 100 · Best Practices 100 · SEO 100</strong>. Skor bersifat <em>indikatif berbasis open data, bukan peringatan resmi</em>.
+        <strong>Catatan verifikasi</strong>: Seluruh tautan publik tanpa login atau izin khusus. Terverifikasi <strong>64/64 unit test PASS</strong>, 0 <code>tile.openstreetmap.org</code>, nol data pribadi (UU PDP). Skor dan analisis AI bersifat <em>indikatif berbasis open data, bukan peringatan resmi</em>.
       </p>
     </div>
   </body>

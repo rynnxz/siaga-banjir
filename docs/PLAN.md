@@ -293,6 +293,24 @@ dashbor-banjir/
   - **Kriteria selesai**: Video demo selesai direkam dengan seluruh alur inti berjalan live pada deployment produksi (tanpa mockup palsu).
   - **Estimasi**: S | **Dependensi**: `F6-02`
 
+### Revisi Pivot 2026 — Dashboard Analitik Spasial & AI Risiko Banjir (Stage A–D)
+- [x] **STAGE A — Upgrade Analisis Data & Benchmark 3 Model ML Nyata (`scikit-learn`)**
+  - **Tujuan**: Memperluas `scripts/compute_scores.py` untuk membandingkan 3 model pada `data/h3_features.csv` (2.269 sel H3 res-9, nol data leakage): Bobot Hipotesis Fisik, Logistic Regression (`class_weight=balanced`), dan Random Forest (5-fold StratifiedKFold + Spatial GroupKFold + uji temporal 2020–2024 → 2025–2026), lalu mengekspor metrik jujur (ROC-AUC, PR-AUC, Brier, F1, feature importance, keterbatasan DEM 30 m & centroid kelurahan) ke `data/calibration_metrics.json` dan prediksi OOF per sel ke `public/data/h3_scores_medan.geojson`.
+  - **File yang disentuh**: `scripts/compute_scores.py`, `data/calibration_metrics.json`, `config/score_weights.yaml`, `public/data/h3_scores_medan.geojson`, `src/lib/server/scoresData.ts`, `tests/unit/flood-score.test.ts`.
+  - **Kriteria selesai**: Pipeline Python berjalan bersih tanpa galat/warning; semua metrik terukur nyata & lulus unit test + typecheck + lint.
+- [x] **STAGE B — Halaman 1 (`/`): Peta Risiko 3D Default H3 + Simulator What-If + AI Analis Grounded**
+  - **Tujuan**: Menonaktifkan alur Lapor Banjir & Paspor 0/6 dari UI utama `/`, mengaktifkan layer H3 0–100 default + panel "Kenapa Skor Ini?" (kontribusi fitur + perbandingan 3 model ML), menjadikan Simulator What-If & Cuaca 3 Hari BMKG aksi utama dock bawah, serta menambahkan panel "Tanya AI Analis" (`POST /api/ai-analyst` Gemini server-side + fallback deterministik grounded 100% + 4 tombol 1-tap + rate-limit).
+  - **File yang disentuh**: `src/lib/map/whatIfSimulator.ts`, `src/lib/server/aiAnalyst.ts`, `src/app/api/ai-analyst/route.ts`, `src/components/map/WhatIfSimulatorDrawer.tsx`, `src/components/map/AiAnalystPanel.tsx`, `src/components/map/ScoreExplanationSheet.tsx`, `src/components/map/FloodMap.tsx`, `src/components/map/BottomCtaBar.tsx`, `src/components/map/LayerToggle.tsx`, `src/components/map/MapControls.tsx`, `src/components/map/MapOverlayModals.tsx`, `src/components/layout/BottomNav.tsx`, `src/app/layout.tsx`, `src/app/lencana/page.tsx`, `next.config.ts`, `.env.example`, `tests/unit/stage-b-pivot.test.ts`.
+  - **Kriteria selesai**: Lapor Banjir & Paspor hilang dari `/`, H3 default aktif + blok 3D What-If + AI Analis grounded + 4 tombol cepat + rate-limit + penolakan off-topic lulus `tsc` dan `vitest`.
+- [x] **STAGE C — Halaman 2 (`/riwayat`) & Halaman 3 (`/referensi`)**
+  - **Tujuan**: Memperbarui navigasi 3 tab bersih (`Peta & AI · Analitik & ML · Data & Metode`), menambah kartu Perbandingan 3 Model ML & Feature Importance (ECharts nyata dari `calibration_metrics.json`) di `/riwayat`, serta menampilkan arsitektur Data → ML → AI Grounded, batasan jujur, 18 sumber, dan privasi UU PDP di `/referensi`.
+  - **File yang disentuh**: `src/components/history/MlBenchmarkSection.tsx`, `src/app/riwayat/page.tsx`, `src/components/history/HistoryDashboard.tsx`, `src/app/referensi/page.tsx`, `tests/unit/stage-c-pages.test.ts`.
+  - **Kriteria selesai**: 2 grafik ECharts ML + tabel metrik + temuan/batasan tampil di `/riwayat`; arsitektur 3 lapis Data → ML → AI Grounded + UU PDP + 18 sumber tampil di `/referensi`; lulus `tsc` dan `vitest` 64/64.
+- [x] **STAGE D — Sinkronisasi Berkas Lomba & Verifikasi Akhir**
+  - **Tujuan**: Menyelaraskan seluruh berkas HTML/PDF lomba (`RINGKASAN` pas ≤3 hal A4, `DASHBOARD`, `ORISINALITAS`, `DEK_PRESENTASI_FINAL` 7 slide, `demo-script.md`, `README.md`), menjalankan `typecheck + lint + test + next build --webpack`, cek 0 `tile.openstreetmap.org`, dan validasi cetak PDF headless Edge sebelum push.
+  - **File yang disentuh**: `docs/proposal/RINGKASAN_A4_SIAP_PDF.html`, `docs/proposal/ringkasan-proyek.md`, `docs/proposal/DASHBOARD_A4_SIAP_PDF.html`, `docs/proposal/ORISINALITAS_A4_SIAP_PDF.html`, `docs/proposal/DEK_PRESENTASI_FINAL.html`, `docs/proposal/demo-script.md`, `docs/proposal/submission-checklist.md`, `README.md`, `docs/PLAN.md`, `docs/PROGRESS.md`.
+  - **Kriteria selesai**: Lulus `typecheck` (0 error), `lint` (0/0), `vitest` (18/18 file, 64/64 tes), `next build --webpack` (18 rute), `0` `tile.openstreetmap.org`, dan cetak PDF Edge headless terverifikasi (`RINGKASAN` 3 hal ≤3, `DASHBOARD` 1 hal, `ORISINALITAS` 1 hal, `DEK` 7 slide).
+
 ---
 
 ## 4. 8 Risiko Teratas & Mitigasi

@@ -44,6 +44,9 @@ describe("Kepatuhan Keamanan, Privasi, Lisensi & PWA (End-to-End Invariants)", (
         expect(txt, `Kunci server terdeteksi di komponen klien ${file}`).not.toContain(
           "SUPABASE_SECRET_KEY",
         );
+        expect(txt, `GEMINI_API_KEY terdeteksi di komponen klien ${file}`).not.toContain(
+          "GEMINI_API_KEY",
+        );
       }
     }
   });

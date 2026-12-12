@@ -1,0 +1,183 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it, beforeEach } from "vitest";
+import { runWhatIfSimulation } from "@/lib/map/whatIfSimulator";
+import {
+  __resetAiRateLimiterForTests,
+  AI_ANALYST_DISCLAIMER,
+  isFloodDomainQuestion,
+  QUICK_ANALYST_PROMPTS,
+} from "@/lib/server/aiAnalyst";
+import { POST as postAiAnalyst } from "@/app/api/ai-analyst/route";
+
+function readRepo(rel: string): string {
+  return fs.readFileSync(path.join(process.cwd(), rel), "utf8");
+}
+
+describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst", () => {
+  beforeEach(() => {
+    __resetAiRateLimiterForTests();
+  });
+
+  it("simulates rain mm/h, coastal rob surge, and drainage intervention monotonically on 2.269 H3 cells", () => {
+    const geoPath = path.join(process.cwd(), "public", "data", "h3_scores_medan.geojson");
+    const h3Fc = JSON.parse(fs.readFileSync(geoPath, "utf8")) as GeoJSON.FeatureCollection;
+
+    const stormBase = runWhatIfSimulation(h3Fc, {
+      rainMmHour: 75,
+      tideSurgeM: 0.9,
+      drainageReductionPct: 0,
+    });
+    const stormMitigated = runWhatIfSimulation(h3Fc, {
+      rainMmHour: 75,
+      tideSurgeM: 0.9,
+      drainageReductionPct: 35,
+    });
+    const coastalRob = runWhatIfSimulation(h3Fc, {
+      rainMmHour: 20,
+      tideSurgeM: 1.8,
+      drainageReductionPct: 0,
+    });
+
+    expect(stormBase.totalCells).toBe(2269);
+    expect(stormBase.impactedCells).toBeGreaterThan(200);
+    expect(stormMitigated.impactedCells).toBeLessThan(stormBase.impactedCells);
+    expect(stormMitigated.cellsAvoided).toBe(stormBase.impactedCells - stormMitigated.impactedCells);
+    expect(stormMitigated.reductionPct).toBeGreaterThan(0);
+    expect(stormMitigated.areaSavedKm2).toBeGreaterThan(0);
+    expect(coastalRob.coastalCells).toBeGreaterThan(0);
+    expect(stormBase.topKelurahan.length).toBeGreaterThan(0);
+
+    for (const f of stormMitigated.geojson.features.slice(0, 20)) {
+      const p = f.properties as Record<string, unknown>;
+      expect(Number(p.sim_depth_m)).toBeGreaterThanOrEqual(0.1);
+      expect([1, 2, 3, 4]).toContain(Number(p.depth_class));
+    }
+  });
+
+  it("enforces flood-domain topic guardrail and accepts all 4 quick judge prompts", () => {
+    for (const q of QUICK_ANALYST_PROMPTS) {
+      expect(isFloodDomainQuestion(q)).toBe(true);
+    }
+    expect(isFloodDomainQuestion("Berikan resep nasi goreng paling enak")).toBe(false);
+    expect(isFloodDomainQuestion("Prediksi harga bitcoin dan saham besok")).toBe(false);
+    expect(isFloodDomainQuestion("Buatkan kode python game ular")).toBe(false);
+  });
+
+  it("serves grounded ML/history/cell answers on POST /api/ai-analyst, refuses off-topic, and rate-limits", async () => {
+    const prevKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+
+    try {
+      // 1. Off-topic refusal
+      const offRes = await postAiAnalyst(
+        new Request("http://localhost/api/ai-analyst", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "user-agent": "vitest-offtopic" },
+          body: JSON.stringify({ question: "Berikan resep rendang padang" }),
+        }),
+      );
+      expect(offRes.status).toBe(200);
+      const offJson = (await offRes.json()) as { mode: string; disclaimer: string };
+      expect(offJson.mode).toBe("refused-offtopic");
+      expect(offJson.disclaimer).toBe(AI_ANALYST_DISCLAIMER);
+
+      // 2. Grounded ML question cites real benchmark metrics
+      const mlRes = await postAiAnalyst(
+        new Request("http://localhost/api/ai-analyst", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "user-agent": "vitest-ml" },
+          body: JSON.stringify({ question: "Jelaskan performa model ML & batasannya" }),
+        }),
+      );
+      expect(mlRes.status).toBe(200);
+      const mlJson = (await mlRes.json()) as {
+        mode: string;
+        answer: string;
+        citations: string[];
+      };
+      expect(mlJson.mode).toBe("deterministic-grounded");
+      expect(mlJson.answer).toContain("Random Forest");
+      expect(mlJson.answer).toContain("0.716");
+      expect(mlJson.answer).toMatch(/DEM 30 m/i);
+      expect(mlJson.answer).toMatch(/centroid kelurahan/i);
+      expect(mlJson.citations.length).toBeGreaterThanOrEqual(3);
+
+      // 3. Selected H3 cell context
+      const cellRes = await postAiAnalyst(
+        new Request("http://localhost/api/ai-analyst", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "user-agent": "vitest-cell" },
+          body: JSON.stringify({
+            question: "Jelaskan skor sel ini",
+            selectedCell: {
+              h3: "89650d4e153ffff",
+              kel: "Aur",
+              kec: "Medan Maimun",
+              score: 85.0,
+              staticScore: 0.776,
+              historyScore: 0.96,
+              mlLrScore: 50.7,
+              mlRfScore: 39.5,
+              elevationM: 27.7,
+              handM: 1.1,
+              distRiverM: 349,
+              kelEventsTotal: 8,
+            },
+          }),
+        }),
+      );
+      expect(cellRes.status).toBe(200);
+      const cellJson = (await cellRes.json()) as { answer: string };
+      expect(cellJson.answer).toContain("Kel. Aur");
+      expect(cellJson.answer).toContain("50.7%");
+      expect(cellJson.answer).toContain("39.5%");
+
+      // 4. Rate limit after 12 calls from same client key
+      let lastStatus = 200;
+      for (let i = 0; i < 13; i++) {
+        const r = await postAiAnalyst(
+          new Request("http://localhost/api/ai-analyst", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-forwarded-for": "203.0.113.9",
+              "user-agent": "vitest-ratelimit",
+            },
+            body: JSON.stringify({ question: "Kelurahan mana paling prioritas pra-Oktober?" }),
+          }),
+        );
+        lastStatus = r.status;
+      }
+      expect(lastStatus).toBe(429);
+    } finally {
+      if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    }
+  }, 15000);
+
+  it("removes Lapor Banjir & Paspor 0/6 from / and ships default H3, What-If, AI panel & clean 3-tab nav", () => {
+    const floodMap = readRepo("src/components/map/FloodMap.tsx");
+    expect(floodMap).toContain("hexGrid: true");
+    expect(floodMap).toContain("WhatIfSimulatorDrawer");
+    expect(floodMap).toContain("AiAnalystPanel");
+    expect(floodMap).not.toContain("ReportWizard");
+    expect(floodMap).not.toContain("PassportCard");
+    expect(floodMap).not.toContain("ReportDetailSheet");
+
+    const dock = readRepo("src/components/map/BottomCtaBar.tsx");
+    expect(dock).toContain("Simulator What-If");
+    expect(dock).toContain("Tanya AI");
+    expect(dock).not.toContain("Lapor Banjir");
+
+    const nav = readRepo("src/components/layout/BottomNav.tsx");
+    expect(nav).toContain("Peta & AI");
+    expect(nav).toContain("Analitik & ML");
+    expect(nav).toContain("Data & Metode");
+
+    const aiPanel = readRepo("src/components/map/AiAnalystPanel.tsx");
+    expect(aiPanel).toContain(AI_ANALYST_DISCLAIMER);
+    for (const q of QUICK_ANALYST_PROMPTS) {
+      expect(aiPanel).toContain(q);
+    }
+  });
+});

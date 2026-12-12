@@ -26,9 +26,9 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "Peta Banjir Medan: Peta 3D/2D, Laporan Warga & Analitik (Pratinjau Sumut)",
+  title: "Peta Banjir Medan: Dashboard Analitik Spasial, ML & AI Risiko Banjir (Pratinjau Sumut)",
   description:
-    "Dashboard peta 3D/2D kerawanan banjir Kota Medan (151 kelurahan & H3 30 m) dengan Pratinjau Sumut (beta): laporan warga berfoto anonim, riwayat 2020-2026, prakiraan BMKG, dan skor risiko indikatif.",
+    "Dashboard analitik spasial 3D/2D & AI risiko banjir Kota Medan (151 kelurahan, 2.269 sel H3 30 m, benchmark 3 model ML, Simulator What-If, prakiraan BMKG, dan Pratinjau Sumut beta).",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",

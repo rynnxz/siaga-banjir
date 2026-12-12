@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Award, CloudRain, FlaskConical, X } from "lucide-react";
+import { CloudRain, FlaskConical, X } from "lucide-react";
 import type { WeatherPayload } from "@/lib/server/weatherData";
 
 const WeatherDashboard = dynamic(
@@ -12,18 +12,6 @@ const WeatherDashboard = dynamic(
     loading: () => (
       <div className="p-6 text-center text-xs font-semibold text-slate-600">
         Memuat prakiraan cuaca BMKG...
-      </div>
-    ),
-  }
-);
-
-const PassportDashboard = dynamic(
-  () => import("@/components/badges/PassportDashboard").then((m) => m.PassportDashboard),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="p-6 text-center text-xs font-semibold text-slate-600">
-        Memuat Paspor Pelapor...
       </div>
     ),
   }
@@ -41,7 +29,7 @@ const LabsDashboard = dynamic(
   }
 );
 
-export type MapOverlayPanel = "cuaca" | "paspor" | "alat" | null;
+export type MapOverlayPanel = "cuaca" | "alat" | null;
 
 interface MapOverlayModalsProps {
   activePanel: MapOverlayPanel;
@@ -101,10 +89,8 @@ export function MapOverlayModals({
 
   const meta =
     activePanel === "cuaca"
-      ? { title: "Cuaca & Nowcast BMKG", icon: CloudRain }
-      : activePanel === "paspor"
-        ? { title: "Paspor Pelapor Medan", icon: Award }
-        : { title: "Alat Peta: Rute Aman & Simulasi DEM", icon: FlaskConical };
+      ? { title: "Cuaca 3 Hari & Nowcast BMKG", icon: CloudRain }
+      : { title: "Alat Peta: Rute Aman & Simulasi DEM", icon: FlaskConical };
 
   const Icon = meta.icon;
 
@@ -153,8 +139,6 @@ export function MapOverlayModals({
             ) : weatherData ? (
               <WeatherDashboard initialData={weatherData} embedded />
             ) : null
-          ) : activePanel === "paspor" ? (
-            <PassportDashboard embedded onNavigate={onClose} />
           ) : (
             <LabsDashboard embedded />
           )}

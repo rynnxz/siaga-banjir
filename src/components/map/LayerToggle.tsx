@@ -12,33 +12,24 @@ import {
   X,
 } from "lucide-react";
 
-import type { RealtimeSyncState } from "@/lib/hooks/useRealtimeReports";
-
-export type MarkerStatusFilter = "all" | "active" | "receded";
-
 export interface MapLayerVisibility {
-  floodBlocks: boolean;
-  useUnionedBlocks: boolean;
-  heatmap: boolean;
   hexGrid: boolean;
+  whatIf3d: boolean;
+  heatmap: boolean;
 }
 
 interface LayerToggleProps {
   mode: "3d" | "2d";
   layers: MapLayerVisibility;
-  markerFilter: MarkerStatusFilter;
   onChange: (next: MapLayerVisibility) => void;
-  onChangeMarkerFilter: (next: MarkerStatusFilter) => void;
   onToggleMode: () => void;
   onLocateUser: () => void;
   onFitAll: () => void;
   onOpenInsights: () => void;
   onOpenTools?: () => void;
   locating: boolean;
-  liveReportCount: number;
   historicalCount: number;
-  syncState?: RealtimeSyncState;
-  lastSyncedLabel?: string;
+  h3CellCount: number;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -46,19 +37,15 @@ interface LayerToggleProps {
 export function LayerToggle({
   mode,
   layers,
-  markerFilter,
   onChange,
-  onChangeMarkerFilter,
   onToggleMode,
   onLocateUser,
   onFitAll,
   onOpenInsights,
   onOpenTools,
   locating,
-  liveReportCount,
   historicalCount,
-  syncState = "template",
-  lastSyncedLabel = "--:--",
+  h3CellCount,
   open: controlledOpen,
   onOpenChange,
 }: LayerToggleProps) {
@@ -73,12 +60,7 @@ export function LayerToggle({
     }
   };
 
-  const activeCount = [
-    layers.floodBlocks,
-    layers.heatmap,
-    layers.hexGrid,
-  ].filter(Boolean).length;
-
+  const activeCount = [layers.hexGrid, layers.whatIf3d, layers.heatmap].filter(Boolean).length;
   const targetModeLabel = mode === "3d" ? "2D" : "3D";
 
   function toggle(key: keyof MapLayerVisibility) {
@@ -87,7 +69,7 @@ export function LayerToggle({
 
   return (
     <div className="pointer-events-auto relative flex flex-col items-end">
-      {/* Satu kapsul vertikal tipis di kanan atas (tanpa glassmorphism berlebihan, K-3) */}
+      {/* Satu kapsul vertikal tipis di kanan atas (tanpa glassmorphism berlebihan) */}
       <div className="flex flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_8px_22px_rgba(14,34,80,0.2)] ring-1 ring-[#16326E]/15">
         <button
           type="button"
@@ -112,7 +94,7 @@ export function LayerToggle({
           }`}
         >
           <Layers className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-          {activeCount > 1 && !open ? (
+          {activeCount > 0 && !open ? (
             <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#F0A818] text-[9px] font-black text-[#0E2250]">
               {activeCount}
             </span>
@@ -137,36 +119,20 @@ export function LayerToggle({
         </button>
       </div>
 
-      {/* Popover Terklasifikasi: bottom-sheet di <640px agar lega di 360px, popover kanan di >=640px (A-08) */}
+      {/* Popover Terklasifikasi: bottom-sheet di <640px, popover kanan di >=640px */}
       {open ? (
         <div
           role="region"
           aria-label="Pengaturan layer dan kategori peta"
-          className="fixed inset-x-3 bottom-[84px] z-40 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[76dvh] sm:w-[272px]"
+          className="fixed inset-x-3 bottom-[84px] z-40 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[76dvh] sm:w-[276px]"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
               <span className="block text-xs font-extrabold text-[#16326E]">
-                Layer &amp; Alat Peta
+                Layer Risiko &amp; Alat Peta
               </span>
-              <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    syncState === "realtime-db"
-                      ? "bg-emerald-500"
-                      : syncState === "polling-db"
-                        ? "bg-[#1B67D1]"
-                        : "bg-[#F0A818]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>
-                  {syncState === "realtime-db"
-                    ? `Live · ${lastSyncedLabel}`
-                    : syncState === "polling-db"
-                      ? `Sinkron · ${lastSyncedLabel}`
-                      : `Data contoh aktif · perbarui ${lastSyncedLabel}`}
-                </span>
+              <span className="mt-0.5 block text-[10px] font-semibold text-slate-600">
+                {h3CellCount.toLocaleString("id-ID")} sel H3 · Copernicus DEM 30 m
               </span>
             </div>
             <button
@@ -180,84 +146,19 @@ export function LayerToggle({
           </div>
 
           <div className="space-y-3 text-xs">
-            {/* Kategori 1: Pantau Lapangan */}
+            {/* Kategori 1: Analisis Risiko Spasial */}
             <div>
-              <p className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0E4A2E]">
-                1. Pantau Lapangan
+              <p className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#16326E]">
+                1. Analisis Risiko Spasial
               </p>
               <div className="space-y-1.5">
                 <label
-                  title="Tampilkan blok biru 3D/2D laporan genangan warga"
+                  title="Ketuk sel H3 untuk melihat 5 faktor skor & perbandingan 3 model ML"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">
-                    Blok Banjir 3D ({liveReportCount})
+                    Skor Kerawanan H3 (0-100)
                   </span>
-                  <input
-                    type="checkbox"
-                    checked={layers.floodBlocks}
-                    onChange={() => toggle("floodBlocks")}
-                    className="h-5 w-5 accent-[#16326E]"
-                  />
-                </label>
-
-                <label
-                  title="Satukan blok genangan yang bersinggungan"
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
-                >
-                  <span className="font-bold text-slate-900">Gabung Blok</span>
-                  <input
-                    type="checkbox"
-                    checked={layers.useUnionedBlocks}
-                    onChange={() => toggle("useUnionedBlocks")}
-                    className="h-5 w-5 accent-[#16326E]"
-                  />
-                </label>
-
-                {/* Filter status pin peta */}
-                <div className="rounded-xl bg-[#FAF8F3] p-1.5 ring-1 ring-[#16326E]/10">
-                  <span className="block px-1 pb-1 text-[10px] font-bold text-slate-600">
-                    Filter Status Titik
-                  </span>
-                  <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Filter status titik banjir">
-                    {(
-                      [
-                        { id: "all", label: "Semua" },
-                        { id: "active", label: "Aktif" },
-                        { id: "receded", label: "Surut" },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={markerFilter === opt.id}
-                        onClick={() => onChangeMarkerFilter(opt.id)}
-                        className={`min-h-11 rounded-lg text-[11px] font-bold transition ${
-                          markerFilter === opt.id
-                            ? "bg-[#16326E] text-white"
-                            : "bg-white text-slate-700 hover:bg-[#EEF4FB]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Kategori 2: Analisis Risiko */}
-            <div className="border-t border-slate-200 pt-2.5">
-              <p className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#16326E]">
-                2. Analisis Risiko
-              </p>
-              <div className="space-y-1.5">
-                <label
-                  title="Ketuk sel H3 untuk melihat 5 faktor skor & validasi ROC-AUC"
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
-                >
-                  <span className="font-bold text-slate-900">Skor H3 Medan</span>
                   <input
                     type="checkbox"
                     checked={layers.hexGrid}
@@ -284,11 +185,26 @@ export function LayerToggle({
                 ) : null}
 
                 <label
-                  title="Sebaran titik banjir historis 2020-2026"
+                  title="Tampilkan blok biru 3D simulasi hujan, rob & intervensi drainase (skala vertikal ×8)"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">
-                    Heatmap ({historicalCount})
+                    Blok 3D Simulator What-If
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={layers.whatIf3d}
+                    onChange={() => toggle("whatIf3d")}
+                    className="h-5 w-5 accent-[#0E4A2E]"
+                  />
+                </label>
+
+                <label
+                  title="Sebaran titik banjir historis 2020-2026 (Medan & Pratinjau Sumut)"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Heatmap Historis ({historicalCount})
                   </span>
                   <input
                     type="checkbox"
@@ -300,10 +216,10 @@ export function LayerToggle({
               </div>
             </div>
 
-            {/* Kategori 3: Eksplorasi & Alat */}
+            {/* Kategori 2: Eksplorasi & Alat */}
             <div className="border-t border-slate-200 pt-2.5">
               <p className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">
-                3. Eksplorasi &amp; Alat
+                2. Eksplorasi &amp; Alat
               </p>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
@@ -340,11 +256,11 @@ export function LayerToggle({
                   className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
                 >
                   <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Alat: Rute Aman &amp; Simulasi DEM</span>
+                  <span>Rute Aman Hindari Banjir (Valhalla)</span>
                 </button>
               ) : null}
 
-              {/* A-10: Akses cepat darurat 112 (resmi nasional) & tautan resmi BPBD Medan */}
+              {/* Akses cepat darurat 112 (resmi nasional) & tautan resmi BPBD Medan */}
               <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-2">
                 <a
                   href="tel:112"

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle, Compass, X } from "lucide-react";
+import { AlertTriangle, Compass, Sparkles, X } from "lucide-react";
 import type { CalibrationMetrics } from "@/lib/server/scoresData";
 
 export interface SelectedH3CellScore {
@@ -15,7 +15,8 @@ export interface SelectedH3CellScore {
   staticScore01: number;
   historyScore01: number;
   liveScore01: number;
-  nearbyActiveReports: number;
+  mlLrScore?: number;
+  mlRfScore?: number;
   factors: {
     rendahRelatif: number;
     dekatSungai: number;
@@ -44,6 +45,7 @@ interface ScoreExplanationSheetProps {
   metrics: CalibrationMetrics | null;
   liveRain3hMm: number;
   liveForecast6hMm: number;
+  onAskAiAboutCell?: (cell: SelectedH3CellScore) => void;
   onClose: () => void;
 }
 
@@ -59,6 +61,7 @@ export function ScoreExplanationSheet({
   metrics,
   liveRain3hMm,
   liveForecast6hMm,
+  onAskAiAboutCell,
   onClose,
 }: ScoreExplanationSheetProps) {
   useEffect(() => {
@@ -175,6 +178,40 @@ export function ScoreExplanationSheet({
         </span>
       </div>
 
+      {/* Perbandingan 3 Model ML untuk Sel Ini */}
+      <div className="mt-3 rounded-xl bg-[#FAF8F3] p-2.5 ring-1 ring-[#16326E]/12">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#16326E]">
+          Perbandingan 3 Model ML (Sel Ini · 4 Fitur Fisik)
+        </p>
+        <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center tabular-nums">
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-slate-200">
+            <span className="block text-[9px] font-semibold text-slate-600">Hipotesis</span>
+            <strong className="text-xs font-black text-[#16326E]">
+              {(cell.staticScore01 * 100).toFixed(1)}
+            </strong>
+            <span className="block text-[8.5px] text-slate-500">Fisik /100</span>
+          </div>
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-slate-200">
+            <span className="block text-[9px] font-semibold text-slate-600">LogReg OOF</span>
+            <strong className="text-xs font-black text-[#1B67D1]">
+              {typeof cell.mlLrScore === "number" && Number.isFinite(cell.mlLrScore)
+                ? `${cell.mlLrScore.toFixed(1)}%`
+                : "N/A"}
+            </strong>
+            <span className="block text-[8.5px] text-slate-500">Prob. banjir</span>
+          </div>
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-[#0E4A2E]/25">
+            <span className="block text-[9px] font-semibold text-[#0E4A2E]">Random Forest</span>
+            <strong className="text-xs font-black text-[#0E4A2E]">
+              {typeof cell.mlRfScore === "number" && Number.isFinite(cell.mlRfScore)
+                ? `${cell.mlRfScore.toFixed(1)}%`
+                : "N/A"}
+            </strong>
+            <span className="block text-[8.5px] text-slate-500">Non-linear</span>
+          </div>
+        </div>
+      </div>
+
       {/* Rincian Kontribusi 5 Faktor */}
       <div className="mt-3.5 space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-bold text-[#16326E]">
@@ -207,49 +244,76 @@ export function ScoreExplanationSheet({
         })}
       </div>
 
-      {/* Faktor Live */}
+      {/* Faktor Live Cuaca */}
       <div className="mt-3 rounded-xl bg-[#FAF8F3] p-2.5 text-[11px] text-slate-700 ring-1 ring-slate-200 tabular-nums">
-        <span className="font-bold text-[#16326E]">Pengali Live ({cell.liveScore01.toFixed(2)}):</span>{" "}
-        Hujan 3 jam {liveRain3hMm} mm · Prakiraan 6 jam {liveForecast6hMm} mm ·{" "}
-        {cell.nearbyActiveReports} laporan aktif radius 500 m.
+        <span className="font-bold text-[#16326E]">Pengali Live Cuaca ({cell.liveScore01.toFixed(2)}):</span>{" "}
+        Hujan 3 jam {liveRain3hMm} mm · Prakiraan 6 jam {liveForecast6hMm} mm (BMKG/Open-Meteo).
       </div>
 
-      {/* Metrik Kalibrasi Ilmiah (Transparansi A-05 / K-5) */}
+      {/* Metrik Benchmark 3 Model ML (Transparansi A-05 / Stage A) */}
       {metrics ? (
         <div className="mt-3 rounded-xl bg-[#EEF6F0] p-2.5 text-[11px] text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20 tabular-nums">
           <p className="font-extrabold">
-            Validasi Ilmiah ({metrics.total_cells.toLocaleString("id-ID")} sel H3 Kota Medan)
+            Benchmark 3 Model ML ({metrics.total_cells.toLocaleString("id-ID")} sel H3 Medan)
           </p>
-          <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
-            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
-              <span className="block text-[9px] font-semibold text-slate-600">AUC Hipotesis</span>
-              <strong className="text-xs font-extrabold text-[#16326E]">
-                {metrics.roc_auc_static_hypothesis.toFixed(3)}
-              </strong>
-            </div>
-            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
-              <span className="block text-[9px] font-semibold text-slate-600">AUC 5-Fold CV</span>
-              <strong className="text-xs font-extrabold text-[#16326E]">
-                {metrics.roc_auc_static_cv_mean.toFixed(3)}
-              </strong>
-              <span className="block text-[9px] text-slate-600">
-                ±{metrics.roc_auc_static_cv_std.toFixed(3)}
-              </span>
-            </div>
-            <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
-              <span className="block text-[9px] font-semibold text-slate-600">AUC Temporal</span>
-              <strong className="text-xs font-extrabold text-[#0E4A2E]">
-                {metrics.roc_auc_temporal_2025_2026 !== null
-                  ? metrics.roc_auc_temporal_2025_2026.toFixed(3)
-                  : "N/A"}
-              </strong>
-              <span className="block text-[9px] text-slate-600">2025-2026</span>
-            </div>
-          </div>
+          {(() => {
+            const rfModel = metrics.ml_benchmark?.models.find((m) => m.id === "random_forest");
+            return (
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
+                  <span className="block text-[9px] font-semibold text-slate-600">Hipotesis</span>
+                  <strong className="text-xs font-extrabold text-[#16326E]">
+                    {metrics.roc_auc_static_hypothesis.toFixed(3)}
+                  </strong>
+                  <span className="block text-[8.5px] text-slate-600">ROC-AUC</span>
+                </div>
+                <div className="rounded-lg bg-white/85 px-1.5 py-1 ring-1 ring-[#0E4A2E]/15">
+                  <span className="block text-[9px] font-semibold text-slate-600">LogReg CV</span>
+                  <strong className="text-xs font-extrabold text-[#16326E]">
+                    {metrics.roc_auc_static_cv_mean.toFixed(3)}
+                  </strong>
+                  <span className="block text-[8.5px] text-slate-600">
+                    ±{metrics.roc_auc_static_cv_std.toFixed(3)}
+                  </span>
+                </div>
+                <div className="rounded-lg bg-white/95 px-1.5 py-1 ring-1 ring-[#0E4A2E]/30">
+                  <span className="block text-[9px] font-semibold text-[#0E4A2E]">Random Forest</span>
+                  <strong className="text-xs font-extrabold text-[#0E4A2E]">
+                    {rfModel ? rfModel.cv_roc_auc_mean.toFixed(3) : "N/A"}
+                  </strong>
+                  <span className="block text-[8.5px] text-slate-600">
+                    {rfModel ? `PR ${rfModel.cv_pr_auc_mean.toFixed(2)} · F1 ${rfModel.cv_f1_mean.toFixed(2)}` : ""}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
+
+          <p className="mt-1.5 text-[10px] font-semibold text-[#0E4A2E]">
+            Uji temporal 2025-2026 (hybrid):{" "}
+            <strong>
+              {metrics.roc_auc_temporal_2025_2026 !== null
+                ? metrics.roc_auc_temporal_2025_2026.toFixed(3)
+                : "N/A"}
+            </strong>{" "}
+            (hipotesis) hingga{" "}
+            <strong>
+              {metrics.ml_benchmark?.models
+                .find((m) => m.id === "logistic_regression")
+                ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "0.759"}
+            </strong>{" "}
+            (LogReg) · Audit spasial GroupKFold RF:{" "}
+            <strong>
+              {metrics.ml_benchmark?.models
+                .find((m) => m.id === "random_forest")
+                ?.spatial_group_roc_auc_mean.toFixed(3) ?? "0.594"}
+            </strong>
+            .
+          </p>
 
           <details className="mt-2 rounded-lg bg-white/70 px-2 py-1.5 text-[10px] leading-relaxed text-slate-800 ring-1 ring-[#0E4A2E]/15">
             <summary className="cursor-pointer font-bold text-[#16326E]">
-              Batasan DEM 30 m, centroid &amp; bobot kalibrasi
+              Batasan DEM 30 m, centroid kelurahan &amp; audit spasial
             </summary>
             <ul className="mt-1.5 list-disc space-y-1 pl-4">
               <li>
@@ -259,18 +323,30 @@ export function ScoreExplanationSheet({
                 <strong>Label centroid kelurahan:</strong> kejadian historis 2020-2026 dicatat di tingkat kelurahan/centroid, bukan koordinat genangan persis.
               </li>
               <li>
-                <strong>Bobot hipotesis vs kalibrasi:</strong> 3 dari 4 koefisien regresi logistik fitur fisik bernilai negatif sehingga bobot terkalibrasi didominasi jarak sungai (
-                {Math.round((metrics.learned_static_weights.dekat_sungai ?? 0) * 100)}%). Skor peta memakai bobot hipotesis multi-faktor (60% fisik + 40% riwayat) dengan ketiga AUC ditampilkan terbuka.
+                <strong>Linear vs Non-linear:</strong> pada regresi logistik, 3/4 koefisien fisik bernilai negatif (jarak sungai{" "}
+                {Math.round((metrics.learned_static_weights.dekat_sungai ?? 0) * 100)}%); Random Forest menangkap interaksi non-linear rob pesisir vs DAS padat.
               </li>
             </ul>
           </details>
 
-          <Link
-            href="/referensi"
-            className="mt-1.5 inline-block font-bold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
-          >
-            Baca metodologi &amp; sumber lengkap di Referensi
-          </Link>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <Link
+              href="/referensi"
+              className="font-bold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
+            >
+              Metodologi lengkap di Data &amp; Metode
+            </Link>
+            {onAskAiAboutCell ? (
+              <button
+                type="button"
+                onClick={() => onAskAiAboutCell(cell)}
+                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#F0A818] px-3 text-[11px] font-extrabold text-[#0E2250] hover:bg-[#e39b0e]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tanya AI sel ini</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

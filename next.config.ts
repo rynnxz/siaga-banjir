@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
       "./data/flood_events_geocoded.csv",
       "./data/sumut_flood_events.csv",
     ],
+    "/api/ai-analyst": [
+      "./data/calibration_metrics.json",
+      "./data/flood_events_geocoded.csv",
+      "./data/sumut_flood_events.csv",
+      "./data/sources.csv",
+      "./data/admin_areas.geojson",
+    ],
   },
 };
 

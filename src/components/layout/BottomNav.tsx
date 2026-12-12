@@ -51,11 +51,11 @@ function ReferenceBookIcon() {
   );
 }
 
-// K-2: Navigasi disatukan ke 3 tab inti (Cuaca, Paspor, Alat jadi sheet/modal di Peta; Instansi di tab Riwayat)
+// Navigasi bersih 3 tab inti: Peta & AI (/), Analitik & ML (/riwayat), Data & Metode (/referensi)
 const CORE_NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Peta", desc: "Peta 3D, Cuaca & Lapor", icon: <MapFoldIcon /> },
-  { href: "/riwayat", label: "Riwayat", desc: "Analitik & Untuk Instansi", icon: <HistoryCalendarIcon /> },
-  { href: "/referensi", label: "Data & Info", desc: "18 sumber & metode", icon: <ReferenceBookIcon /> },
+  { href: "/", label: "Peta & AI", desc: "Peta 3D, What-If & AI", icon: <MapFoldIcon /> },
+  { href: "/riwayat", label: "Analitik & ML", desc: "Riwayat, ML & Instansi", icon: <HistoryCalendarIcon /> },
+  { href: "/referensi", label: "Data & Metode", desc: "18 sumber & UU PDP", icon: <ReferenceBookIcon /> },
 ];
 
 export function BottomNav() {

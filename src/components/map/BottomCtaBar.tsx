@@ -1,34 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, CloudRain } from "lucide-react";
+import { CloudRain, SlidersHorizontal, Sparkles } from "lucide-react";
 
 interface BottomCtaBarProps {
   mode: "3d" | "2d";
   hexGridActive?: boolean;
   timelineOpen: boolean;
   timelineRainLabel?: string;
+  whatIfOpen: boolean;
+  whatIfImpactedCount?: number | null;
+  aiOpen: boolean;
   onToggleTimeline: () => void;
-  onOpenReport: () => void;
+  onToggleWhatIf: () => void;
+  onToggleAi: () => void;
 }
 
 export function BottomCtaBar({
   mode,
-  hexGridActive = false,
+  hexGridActive = true,
   timelineOpen,
   timelineRainLabel,
+  whatIfOpen,
+  whatIfImpactedCount,
+  aiOpen,
   onToggleTimeline,
-  onOpenReport,
+  onToggleWhatIf,
+  onToggleAi,
 }: BottomCtaBarProps) {
   return (
     <div className="pointer-events-none flex w-full flex-col items-center gap-1.5">
-      {/* Dock super ramping: hanya 2 aksi warga (Timeline Cuaca + Lapor Banjir), nol duplikasi dengan menu Layer */}
-      <div className="pointer-events-auto flex w-full max-w-[336px] items-center gap-1.5 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_26px_rgba(14,34,80,0.22)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
+      {/* Dock analitik utama: Cuaca 3 Hari BMKG · Simulator What-If · Tanya AI Analis */}
+      <div className="pointer-events-auto flex w-full max-w-[448px] items-center gap-1.5 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_26px_rgba(14,34,80,0.22)] ring-1 ring-[#16326E]/12 backdrop-blur-md">
         <button
           type="button"
           onClick={onToggleTimeline}
           aria-pressed={timelineOpen}
-          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#F0A818] ${
+          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#F0A818] ${
             timelineOpen
               ? "bg-[#16326E] text-white shadow-xs"
               : "bg-[#EEF4FB] text-[#16326E] hover:bg-[#dce9f8]"
@@ -36,28 +44,51 @@ export function BottomCtaBar({
         >
           <CloudRain className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">
-            {timelineRainLabel ? `Cuaca · ${timelineRainLabel}` : "Prediksi Cuaca"}
+            {timelineRainLabel ? `Cuaca · ${timelineRainLabel}` : "Cuaca 3 Hari"}
           </span>
         </button>
 
         <button
           type="button"
-          onClick={onOpenReport}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F0A818] px-3.5 text-xs font-extrabold text-[#0E2250] shadow-xs transition hover:bg-[#e39b0e] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#16326E] sm:text-[13px]"
+          onClick={onToggleWhatIf}
+          aria-pressed={whatIfOpen}
+          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#F0A818] ${
+            whatIfOpen
+              ? "bg-[#0E4A2E] text-white shadow-xs"
+              : "bg-[#EEF6F0] text-[#0E4A2E] hover:bg-[#dceddf]"
+          }`}
         >
-          <Camera className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
-          <span>Lapor Banjir</span>
+          <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {whatIfOpen && typeof whatIfImpactedCount === "number"
+              ? `What-If (${whatIfImpactedCount})`
+              : "Simulator What-If"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleAi}
+          aria-pressed={aiOpen}
+          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold shadow-xs transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#16326E] ${
+            aiOpen
+              ? "bg-[#16326E] text-[#FCD34D] ring-1 ring-[#F0A818]"
+              : "bg-[#F0A818] text-[#0E2250] hover:bg-[#e39b0e]"
+          }`}
+        >
+          <Sparkles className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+          <span className="truncate">Tanya AI</span>
         </button>
       </div>
 
-      {/* Satu baris catatan & atribusi ringkas dengan area sentuh >=44px (A-08) */}
+      {/* Satu baris catatan & atribusi ringkas dengan area sentuh >=44px */}
       <Link
         href="/referensi"
         className="pointer-events-auto inline-flex min-h-11 items-center px-1 focus-visible:outline-2 focus-visible:outline-[#16326E]"
       >
         <span className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#FAF8F3]/95 px-2.5 py-1 text-[9.5px] font-semibold text-slate-700 ring-1 ring-[#16326E]/10 transition hover:bg-white hover:text-[#16326E]">
           <span>
-            Indikatif{mode === "3d" ? " · 3D ×8" : ""}
+            Indikatif{mode === "3d" ? " · 3D ×8 skala dilebihkan" : ""}
           </span>
           <span aria-hidden="true">·</span>
           <span>

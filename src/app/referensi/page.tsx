@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, PhoneCall, ShieldAlert } from "lucide-react";
+import { ArrowRight, BrainCircuit, Database, ExternalLink, PhoneCall, ShieldAlert, Sparkles } from "lucide-react";
 import { getSourcesCatalog, type SourceCatalogItem } from "@/lib/server/historyData";
 import { loadCalibrationMetrics } from "@/lib/server/scoresData";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
@@ -40,10 +40,10 @@ export default async function ReferensiPage() {
           Peta Banjir Medan · Pratinjau Sumut (beta)
         </span>
         <h1 className="font-editorial mt-1.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
-          Data, Sumber &amp; Metodologi
+          Data, Arsitektur ML &amp; Metode
         </h1>
-        <p className="mt-1 max-w-xl text-xs text-slate-700 sm:text-sm">
-          {sources.length} sumber terbuka terverifikasi ({totalTaggedRecords.toLocaleString("id-ID")} catatan terhubung). Semua angka bersifat indikatif.
+        <p className="mt-1 max-w-2xl text-xs text-slate-700 sm:text-sm">
+          {sources.length} sumber terbuka terverifikasi ({totalTaggedRecords.toLocaleString("id-ID")} catatan terhubung), pipeline Data → ML → AI Grounded, batasan jujur, dan kepatuhan UU PDP.
         </p>
       </header>
 
@@ -110,7 +110,7 @@ export default async function ReferensiPage() {
             Permasalahan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
-            Banjir sungai (DAS Deli, Babura, Belawan) dan rob pesisir Medan berulang tiap tahun, namun rekap riwayat, cuaca BMKG, elevasi DEM, dan kondisi genangan jalan terpisah tanpa peta terbuka.
+            Banjir luapan sungai (DAS Deli, Babura, Belawan, Sunggal) dan rob pesisir Medan berulang tiap tahun, namun rekap historis, prakiraan BMKG, elevasi DEM 30 m, dan simulasi intervensi drainase masih terpisah tanpa analitik spasial terbuka.
           </p>
         </div>
         <div>
@@ -118,7 +118,7 @@ export default async function ReferensiPage() {
             Tujuan Analisis
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
-            Menjawab: (1) kelurahan &amp; bulan mana paling berulang (2020-2026)? (2) seberapa akurat skor fisik H3 30 m memetakan risiko banjir secara transparan dan dapat diaudit?
+            Menjawab: (1) kelurahan &amp; bulan mana paling prioritas pra-Oktober (2020-2026)? (2) bagaimana performa 3 model ML (Hipotesis, Logistic Regression, Random Forest) pada 2.269 sel H3 beserta batasannya? (3) bagaimana dampak simulasi hujan, rob, &amp; drainase?
           </p>
         </div>
         <div>
@@ -128,6 +128,77 @@ export default async function ReferensiPage() {
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
             <strong>67 kejadian unik Kota Medan</strong> (21 kec / 151 kel) + 32 kejadian Pratinjau Sumut (beta), <strong>2.269 sel H3 res-9</strong> (Copernicus DEM 30 m + OSM), BMKG &amp; Open-Meteo.
           </p>
+        </div>
+      </section>
+
+      {/* Arsitektur End-to-End: Data -> ML -> AI Grounded */}
+      <section
+        aria-label="Arsitektur Data ke ML hingga AI Grounded"
+        className="mt-4 rounded-2xl border border-[#16326E]/15 bg-white p-4 shadow-xs sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+              Arsitektur Sistem Analitik
+            </p>
+            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+              Alur Data → ML (scikit-learn) → AI Grounded
+            </h2>
+          </div>
+          <Link
+            href="/?panel=ai"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#F0A818] px-3.5 text-xs font-extrabold text-[#0E2250] hover:bg-[#e39b0e]"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Coba AI Analis</span>
+          </Link>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="relative rounded-xl border border-[#16326E]/12 bg-[#EEF4FB]/70 p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#16326E] px-2.5 py-1 text-[10px] font-extrabold text-white">
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                1. Lapisan Data Terbuka
+              </span>
+              <ArrowRight className="hidden h-4 w-4 text-[#16326E]/50 md:block" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-xs font-bold text-slate-900">
+              {sources.length} Sumber · 2.269 Sel H3 Res-9
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+              Copernicus DEM GLO-30 (30 m), 280 segmen sungai &amp; 1.857 arteri OSM, 67 kejadian unik Medan + 32 Pratinjau Sumut (beta), serta API BMKG &amp; Open-Meteo.
+            </p>
+          </div>
+
+          <div className="relative rounded-xl border border-[#0E4A2E]/20 bg-[#EEF6F0]/80 p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E4A2E] px-2.5 py-1 text-[10px] font-extrabold text-white">
+                <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
+                2. Benchmark 3 Model ML
+              </span>
+              <ArrowRight className="hidden h-4 w-4 text-[#0E4A2E]/50 md:block" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-xs font-bold text-slate-900">
+              Hipotesis · LogReg · Random Forest
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+              Validasi 5-fold StratifiedKFold (nol data leakage), audit spasial GroupKFold antar-kelurahan, uji temporal 2020-2024 ke 2025-2026, plus Simulator What-If DEM 30 m.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#F0A818]/50 bg-[#FFF8E6]/85 p-3.5">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F0A818] px-2.5 py-1 text-[10px] font-extrabold text-[#0E2250]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              3. AI Analis Grounded
+            </span>
+            <p className="mt-2 text-xs font-bold text-slate-900">
+              Gemini API Server-Side + Fallback Data
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+              Endpoint <code>POST /api/ai-analyst</code> dikunci 100% pada JSON nyata (KPI, Top-10, metrik ML, cuaca BMKG, sel H3, skenario What-If), tolak topik di luar banjir, dan rate-limit berbasis hash.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -151,36 +222,67 @@ export default async function ReferensiPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-extrabold text-[#0E4A2E]">2. Blok Biru 3D &amp; Buffer ±4 m</dt>
+              <dt className="font-extrabold text-[#0E4A2E]">2. Simulator What-If 3D &amp; Skala Vertikal</dt>
               <dd className="mt-0.5">
-                Garis genangan dibuffer ±4 m di PostGIS. Tinggi ekstrusi 3D memakai 4 kelas kedalaman (0,10 / 0,45 / 0,75 / 1,10 m) × 8 dengan catatan terbuka &ldquo;skala vertikal dilebihkan&rdquo;.
+                Skenario Curah Hujan (0-100 mm/jam), Pasang Rob (+0-2,5 m), dan Intervensi Drainase (0-50%) memodelkan kenaikan muka air indikatif pada 2.269 sel H3. Blok biru 3D memakai eksagerasi <code>×8</code> dengan catatan terbuka &ldquo;skala vertikal dilebihkan&rdquo;.
               </dd>
             </div>
             <div>
-              <dt className="font-extrabold text-[#0E4A2E]">3. Flood Score H3 &amp; Kalibrasi Jujur</dt>
+              <dt className="font-extrabold text-[#0E4A2E]">3. Benchmark 3 Model ML &amp; Batasan Jujur</dt>
               <dd className="mt-0.5 space-y-2">
                 <p>
-                  Per sel H3 res-9 (~0,1 km²): 60% fisik (HAND DEM 30, sungai OSM 20, padat 10, datar 10) + 40% riwayat decay 5 thn, dikali pengali live hujan + laporan 500 m.
+                  Per sel H3 res-9 (~0,1 km²): 60% fisik (HAND DEM 30, sungai OSM 20, padat 10, datar 10) + 40% riwayat decay 5 thn, dikali pengali cuaca live.
                 </p>
                 {calibration ? (
                   <div className="space-y-1.5 rounded-xl bg-[#EEF6F0] px-3 py-2 text-[11px] text-[#0E4A2E] tabular-nums">
                     <p>
-                      <strong>Kalibrasi ({calibration.total_cells.toLocaleString("id-ID")} sel H3 Medan):</strong>{" "}
-                      AUC hipotesis statis = <strong>{calibration.roc_auc_static_hypothesis.toFixed(3)}</strong> ·
-                      AUC 5-fold CV = <strong>{calibration.roc_auc_static_cv_mean.toFixed(3)}</strong> (±
+                      <strong>Benchmark ({calibration.total_cells.toLocaleString("id-ID")} sel H3 Medan):</strong>{" "}
+                      Hipotesis statis = <strong>{calibration.roc_auc_static_hypothesis.toFixed(3)}</strong> ·
+                      Logistic Regression 5-fold CV = <strong>{calibration.roc_auc_static_cv_mean.toFixed(3)}</strong> (±
                       {calibration.roc_auc_static_cv_std.toFixed(3)})
-                      {calibration.roc_auc_temporal_2025_2026 !== null ? (
+                      {calibration.ml_benchmark?.models.find((m) => m.id === "random_forest") ? (
                         <>
-                          {" "}· AUC temporal 2025-2026 ={" "}
-                          <strong>{calibration.roc_auc_temporal_2025_2026.toFixed(3)}</strong>
+                          {" "}· Random Forest 5-fold CV ={" "}
+                          <strong>
+                            {calibration.ml_benchmark.models
+                              .find((m) => m.id === "random_forest")
+                              ?.cv_roc_auc_mean.toFixed(3)}
+                          </strong>{" "}
+                          (PR-AUC{" "}
+                          {calibration.ml_benchmark.models
+                            .find((m) => m.id === "random_forest")
+                            ?.cv_pr_auc_mean.toFixed(3)}
+                          , Brier{" "}
+                          {calibration.ml_benchmark.models
+                            .find((m) => m.id === "random_forest")
+                            ?.cv_brier_mean.toFixed(3)}
+                          , F1{" "}
+                          {calibration.ml_benchmark.models
+                            .find((m) => m.id === "random_forest")
+                            ?.cv_f1_mean.toFixed(3)}
+                          , GroupKFold{" "}
+                          {calibration.ml_benchmark.models
+                            .find((m) => m.id === "random_forest")
+                            ?.spatial_group_roc_auc_mean.toFixed(3)}
+                          )
                         </>
                       ) : null}
-                      .
+                      {calibration.roc_auc_temporal_2025_2026 !== null ? (
+                        <>
+                          {" "}· Temporal hybrid 2025-2026 ={" "}
+                          <strong>{calibration.roc_auc_temporal_2025_2026.toFixed(3)}</strong> (hipotesis) hingga{" "}
+                          <strong>
+                            {calibration.ml_benchmark?.models
+                              .find((m) => m.id === "logistic_regression")
+                              ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "0.759"}
+                          </strong>{" "}
+                          (LogReg).
+                        </>
+                      ) : null}
                     </p>
                     <p className="text-slate-800">
                       <strong>Keterbatasan DEM 30 m &amp; centroid kelurahan:</strong>{" "}
-                      Copernicus DEM GLO-30 (30 m) belum menangkap saluran drainase mikro dan label 67 kejadian historis masih di level centroid kelurahan. Pada regresi logistik 4 fitur fisik, 3/4 koefisien bernilai negatif sehingga bobot terkalibrasi didominasi jarak sungai (
-                      {Math.round((calibration.learned_static_weights.dekat_sungai ?? 0) * 100)}%). Skor peta memakai bobot hipotesis multi-faktor dengan ketiga AUC ditampilkan terbuka.
+                      Copernicus DEM GLO-30 (30 m) belum menangkap saluran drainase mikro dan label 67 kejadian historis masih di level centroid kelurahan. Penurunan ROC-AUC pada audit spasial StratifiedGroupKFold (0,716 ke 0,594) mencatat secara jujur pengaruh autokorelasi spasial antar-sel bertetangga.
                     </p>
                   </div>
                 ) : null}
@@ -189,10 +291,10 @@ export default async function ReferensiPage() {
           </dl>
         </details>
 
-        <details className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+        <details open className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
             <h2 className="font-editorial text-base font-bold text-[#16326E]">
-              Privasi (UU PDP), Hak Cipta &amp; Batasan
+              Privasi (UU PDP), Hak Cipta &amp; Kepatuhan
             </h2>
             <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
               Pelajari
@@ -201,16 +303,16 @@ export default async function ReferensiPage() {
 
           <ul className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700">
             <li>
-              <strong>Anonim tanpa login:</strong> tidak mengumpulkan nama, HP, email, atau IP mentah. Token perangkat di-hash satu arah HMAC-SHA256.
+              <strong>Nol data pribadi (UU PDP):</strong> dashboard tidak memerlukan login, tidak mengumpulkan nama, HP, email, atau unggahan foto pengguna, dan tidak menyimpan alamat IP mentah.
             </li>
             <li>
-              <strong>EXIF dihapus otomatis:</strong> GPS EXIF hanya dibaca lokal untuk cek jarak ≤300 m lalu gambar dirender ulang lewat Canvas sebelum diunggah.
+              <strong>Keamanan AI Analis &amp; kunci server:</strong> <code>GEMINI_API_KEY</code> hanya dibaca di server Next.js (tidak pernah dikirim ke klien); rate-limit memakai hash SHA-256 sementara di memori dengan guardrail penolakan topik di luar data banjir.
             </li>
             <li>
-              <strong>Hak cipta media:</strong> nol salin teks artikel berita; hanya fakta terstruktur dan <code>source_url</code> yang disimpan.
+              <strong>Hak cipta media &amp; tile peta:</strong> nol salin teks artikel berita (hanya fakta terstruktur + <code>source_url</code>); peta memakai OpenFreeMap gratis (ODbL, nol <code>tile.openstreetmap.org</code>).
             </li>
             <li>
-              <strong>Cakupan non-komersial:</strong> data inti lengkap untuk 151 kelurahan Kota Medan; wilayah lain pada Pratinjau Sumut (beta) masih terbatas pada arsip publik.
+              <strong>Lisensi non-komersial &amp; cakupan:</strong> Open-Meteo (CC BY 4.0 non-komersial), BMKG, dan Copernicus DEM (ESA/Airbus) diatribusikan terbuka; grid ML H3 khusus 151 kelurahan Medan, sedangkan 32 kejadian regional Sumut berlabel <em>Pratinjau Sumut (beta)</em>.
             </li>
           </ul>
         </details>

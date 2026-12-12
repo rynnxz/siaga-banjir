@@ -1,56 +1,51 @@
 # Skrip Demo 3 Babak — Peta Banjir Medan (≤ 3 Menit)
 
-> **Aturan navigasi demo**: Seluruh alur hanya memakai **3 tab inti** (`Peta · Riwayat · Data & Info`) dengan **maksimal 1 tap pindah tab** antar babak.
-> **Persiapan sebelum merekam**: Buka URL produksi (atau build lokal `http://localhost:3000`) pada viewport **Desktop (`1440×900`)** atau **Mobile (`390×844`)**, siapkan **1 foto genangan lokal** untuk demo unggah, dan pastikan koneksi internet aktif untuk tile OpenFreeMap & cuaca BMKG.
+> **Aturan navigasi demo**: Seluruh alur hanya memakai **3 tab inti** (`Peta & AI · Analitik & ML · Data & Metode`) dengan **maksimal 1 tap pindah tab** antar babak. Tanpa alur lapor warga, tanpa login, dan tanpa ketergantungan Turnstile.
+> **Persiapan sebelum merekam**: Buka URL produksi Vercel (atau build lokal `http://localhost:3000`) pada viewport **Desktop (`1440×900`)** lalu tutup dengan cuplikan **Mobile (`390×844`)**. Pastikan koneksi internet aktif untuk tile OpenFreeMap & prakiraan BMKG.
 
 ---
 
-## Babak 1 (0:00 – 0:55) | WOW Peta 3D Medan + Skor H3 Jujur
-*Lokasi: Tab **Peta** (`/`) — **0 pindah tab***
+## Babak 1 (0:00 – 0:55) | Peta Risiko 3D Default H3 + Panel "Kenapa Skor Ini?"
+*Lokasi: Tab **Peta & AI** (`/`) — **0 pindah tab***
 
-1. **Buka Peta 3D Kota Medan**: Tunjukkan kanvas peta 3D penuh (`pitch 60°`, bangunan OSM ter-ekstrusi via OpenFreeMap tanpa `tile.openstreetmap.org`), strip onboarding 1× ringkas, dan polaroid miring **Paspor 0/6** di kiri-atas.
-2. **Cari Kelurahan & Sinkron Cuaca**: Ketik `"Aur"` pada kolom **"Cari 151 kelurahan Medan..."** → peta terbang ke **Kel. Aur (Medan Maimun)** sekaligus menyinkronkan kode `adm4` pada strip & sheet **Cuaca 3 Hari BMKG**.
-3. **Nyalakan Layer Skor H3 (Lazy-Fetch)**: Ketuk tombol **Layer** → aktifkan **Skor Kerawanan H3 (0–100)** (GeoJSON 1,2 MB baru dimuat saat aktif; atribusi footer otomatis menampilkan **Copernicus DEM (ESA/Airbus)**).
-4. **Buka Panel "Kenapa Skor Ini?"**: Ketuk 1 sel heksagon H3 di koridor Sungai Deli → tunjukkan:
-   - Rincian 5 faktor (elevasi relatif HAND, jarak sungai OSM, kepadatan bangunan, kemiringan, riwayat 5 tahun).
-   - **Transparansi Validasi ROC-AUC**: hipotesis fisik **`0,541`**, validasi silang 5-fold CV **`0,609 ± 0,039`**, dan uji temporal 2025–2026 **`0,730`**.
-   - **Batasan jujur**: resolusi Copernicus DEM GLO-30 (30 m, saluran drainase mikro belum tertangkap), label riwayat berbasis centroid kelurahan, dan disclaimer **"Skor indikatif berbasis open data, bukan peringatan resmi"**.
-5. *(Opsional 10 detik, tetap di tab Peta)*: Buka modal **Alat** → tunjukkan tombol manual **"Hitung Rute Aman"** (Valhalla + cache 10 menit, tanpa auto-fetch) atau **Simulasi DEM 30 m**.
+1. **Buka Peta Risiko 3D Kota Medan**: Tunjukkan kanvas peta 3D penuh (`pitch 60°`, bangunan OSM via OpenFreeMap tanpa `tile.openstreetmap.org`) dengan layer **Skor Kerawanan H3 (0–100, 2.269 sel Medan)** sudah aktif default dan atribusi `© OSM (ODbL) · BMKG · Open-Meteo · Copernicus DEM (ESA/Airbus)`.
+2. **Cari 151 Kelurahan & Sinkron Cuaca BMKG**: Ketik `"Aur"` pada kolom pencarian kiri-atas → peta terbang ke **Kel. Aur (Medan Maimun)** sekaligus menyinkronkan kode `adm4` untuk tombol **Cuaca 3 Hari** di dock bawah (klik 1× untuk menampilkan timeline 3 jam BMKG).
+3. **Buka Panel "Kenapa Skor Ini?"**: Ketuk 1 sel heksagon H3 di tepi Sungai Deli → tunjukkan:
+   - Rincian 5 faktor kontribusi (HAND DEM 30 m, jarak sungai OSM, kepadatan bangunan, kemiringan, riwayat 5 tahun).
+   - **Perbandingan 3 Model ML untuk sel ini**: skor fisik Hipotesis, probabilitas **Logistic Regression OOF**, dan probabilitas **Random Forest OOF**.
+   - **Validasi Jujur & Batasan**: ROC-AUC CV `0,541` (Hipotesis) · `0,609 ± 0,039` (LogReg) · **`0,716 ± 0,027`** (Random Forest, PR-AUC `0,469`, GroupKFold `0,594`), plus catatan batas Copernicus DEM 30 m & label centroid kelurahan dan disclaimer **"indikatif, bukan peringatan resmi"**.
 
 ---
 
-## Babak 2 (0:55 – 1:55) | Lapor ≤4 Ketukan + Blok Biru 3D + Bagikan WA
-*Lokasi: Tetap di Tab **Peta** (`/`) — **0 pindah tab***
+## Babak 2 (0:55 – 1:55) | Simulator What-If 3D + Tanya AI Analis Grounded
+*Lokasi: Tetap di Tab **Peta & AI** (`/`) — **0 pindah tab***
 
-1. **Ketukan 1 — Buka Form**: Ketuk tombol amber **Lapor Banjir** di dock bawah (sheet terbuka dengan mode default **Titik**, tanpa ketik wajib).
-2. **Ketukan 2 — Unggah Foto Wajib**: Ketuk **Pilih Galeri / Ambil Foto** → pilih 1 foto genangan.
-   - Tunjukkan kompresi otomatis WebP `<500 KB`, **hapus metadata EXIF otomatis** (badge `No EXIF`), catatan privasi *"Hindari memotret wajah & pelat kendaraan"*, serta auto-pin EXIF/GPS & auto-isi kelurahan (atau 1-tap pilih **Garis 3D / Area 3D** untuk memamerkan ekstrusi blok 3D sepanjang jalan).
-3. **Ketukan 3 — Pilih Tinggi Air (Sheet yang Sama)**: Pilih kelas kedalaman anatomis (mis. **Paha · ~75 cm**).
-4. **Ketukan 4 — Kirim ke Peta**: Ketuk **Kirim ke Peta**.
-5. **Hasil Langsung di Peta 3D**:
-   - Laporan langsung muncul sebagai **marker foto + blok biru 3D** (tinggi = kedalaman × eksagerasi `×8`, dilengkapi chip **`Skala 3D ×8 ⓘ`** *"skala vertikal dilebihkan"*).
-   - Pita **`CONTOH DATA RIWAYAT`** pada marker contoh otomatis hilang begitu laporan warga riil tersedia; progres polaroid **Paspor** bertambah anonim tanpa login.
-6. **Verifikasi Komunitas & Bagikan WA**: Ketuk marker laporan → tunjukkan badge verifikasi (`Lokasi cocok` / `Belum terverifikasi`), tombol **Saya juga lihat**, aturan **Sudah surut** (butuh ≥2 suara warga atau 1 suara + foto bukti), lalu ketuk **Bagikan WA** (Web Share / `wa.me` berisi tautan langsung ke titik laporan).
+1. **Buka Simulator What-If**: Ketuk tombol **Simulator What-If** di dock bawah.
+2. **Uji Skenario Badai vs Mitigasi Drainase**:
+   - Klik preset **Badai Nov 2024** (`75 mm/jam · Rob +0,9 m`) → ratusan sel H3 langsung muncul sebagai **blok biru 3D** (`skala vertikal dilebihkan ×8`) beserta estimasi luas `km²` dan Top-5 kelurahan terdampak.
+   - Geser slider **Intervensi Drainase & Pompa** ke **35%** (atau klik preset **Badai + Mitigasi 35%**) → tunjukkan langsung **delta sel & luas km² yang terselamatkan** dibanding baseline `0%`.
+   - Klik **Rob Pesisir** (`20 mm/jam · Rob +1,8 m`) untuk menunjukkan pergeseran genangan ke pesisir rendah Medan Belawan–Marelan.
+3. **Buka Tanya AI Analis**: Ketuk tombol amber **Tanya AI** (atau klik *"Analisis Skenario di AI"* dari drawer What-If).
+   - Klik 1 tombol cepat juri, mis. **"Jelaskan performa model ML & batasannya"** atau **"Bandingkan risiko DAS Deli vs rob Belawan"** → tunjukkan jawaban terstruktur yang 100% grounded pada JSON data nyata + pil sitasi sumber + label wajib **"Analisis AI berbasis data terbuka · indikatif, bukan peringatan resmi"**.
+   - *(Opsional 5 detik)*: Ketik pertanyaan di luar topik (mis. *"Resep nasi goreng"*) untuk membuktikan guardrail penolakan topik off-topic berjalan aktif.
 
 ---
 
-## Babak 3 (1:55 – 2:55) | Riwayat + Untuk Instansi + Sumber & Penutup Mobile
-*Navigasi: **1 tap** ke **Riwayat**, lalu **1 tap** ke **Data & Info***
+## Babak 3 (1:55 – 2:55) | Analitik & Benchmark ML (`/riwayat`) + Data & Metode (`/referensi`) + Mobile
+*Navigasi: **1 tap** ke **Analitik & ML**, lalu **1 tap** ke **Data & Metode***
 
-1. **Pindah ke Tab Riwayat (1 tap)**: Ketuk tab **Riwayat** (`/riwayat`).
-   - Tunjukkan chip definisi wajib **`1 kejadian = kombinasi unik (kelurahan, tanggal)`** dan 4 kartu KPI dari **67 kejadian terstruktur Kota Medan (2020–2026)**.
-   - Sorot grafik ECharts (tren bulanan/tahunan, peringkat kecamatan, **Matriks Panas 21×12** + unduh PNG), filter cakupan dengan label jujur **Pratinjau Sumut (beta)** (32 kejadian), dan tombol **Ekspor CSV**.
-2. **Sub-tab Untuk Instansi (di halaman yang sama)**: Ketuk sub-tab **Untuk Instansi** (`/riwayat?tab=instansi`).
-   - Tunjukkan **Top-10 kelurahan berulang Kota Medan**, tombol **Cetak / PDF**, pembuat draf laporan resmi siap salin, serta akses darurat **112** dan tautan resmi **`bpbd.medan.go.id`**.
-3. **Pindah ke Tab Data & Info (1 tap)**: Ketuk tab **Data & Info** (`/referensi`).
-   - Tunjukkan katalog **18 sumber terbuka & terverifikasi** (BMKG, BNPB/DIBI, BPBD Kota Medan, OpenStreetMap/OpenFreeMap, Open-Meteo, Copernicus DEM GLO-30, media berita fakta terstruktur + tautan tanpa menyalin teks artikel).
-   - Buka accordion **Pelajari** untuk menunjukkan transparansi ROC-AUC, privasi UU PDP (tanpa akun wajib, EXIF dihapus, tanpa IP mentah), dan atribusi lengkap.
-4. **Penutup Mobile (10 detik)**: Perlihatkan viewport **Mobile (`360–390 px`)** — 3 tab bottom-nav rapi, seluruh target sentuh ≥44 px, dan drawer layer ramah satu tangan.
+1. **Pindah ke Tab Analitik & ML (1 tap)**: Ketuk **Analitik & ML** (`/riwayat`).
+   - Tunjukkan definisi **`1 kejadian = kombinasi unik (kelurahan, tanggal)`**, 4 KPI dari **67 kejadian unik Medan** (+ 32 *Pratinjau Sumut beta*), serta **3 Insight Utama & 2 Rekomendasi Aksi** yang langsung terbuka.
+   - Sorot kartu **Perbandingan 3 Model ML & Feature Importance** (2 grafik **ECharts** nyata dari `data/calibration_metrics.json` + tabel audit 8 metrik + tombol unduh PNG).
+   - Gulir singkat ke **Matriks Panas 21×12**, peta koroplet interaktif, tombol **Ekspor CSV**, lalu klik sub-tab **Untuk Instansi** (Top-10 Medan, tombol **Cetak / PDF**, draf laporan resmi & kanal `112`/`bpbd.medan.go.id`).
+2. **Pindah ke Tab Data & Metode (1 tap)**: Ketuk **Data & Metode** (`/referensi`).
+   - Tunjukkan kartu alur **Data → ML (scikit-learn) → AI Grounded**, ringkasan keterbatasan jujur (DEM 30 m, centroid kelurahan, GroupKFold), **18 sumber terbuka terverifikasi**, dan kepatuhan **UU PDP** (nol login/PII, nol IP mentah).
+3. **Penutup Mobile (10 detik)**: Tampilkan viewport **Mobile (`390×844`)** — 3 tab bottom-nav rapi (`Peta & AI · Analitik & ML · Data & Metode`) dan seluruh tombol sentuh `≥44 px`.
 
 ---
 
 ## Ceklis Cepat Sebelum Tampil / Rekam
-- [ ] Pastikan tab **Peta** tampil mulus di 3D (atau fallback 2D bila perangkat tanpa akselerasi WebGL).
-- [ ] Siapkan 1 file gambar `.jpg`/`.png` genangan ukuran kecil untuk demo Babak 2.
+- [ ] Pastikan layer Skor H3 tampil mulus di 3D (atau auto-2D pada perangkat ringan).
 - [ ] Pastikan tidak ada `tile.openstreetmap.org` di tab Network DevTools.
-- [ ] Siapkan kalimat penutup 10 detik: *"Peta Banjir Medan menggabungkan analisis H3 yang jujur akan batasannya, pelaporan warga ≤4 ketukan bebas data pribadi, dan ringkasan siap pakai untuk BPBD/Pemko — 100% open data & reproducible."*
+- [ ] Pastikan `POST /api/ai-analyst` merespons cepat (Gemini API bila `GEMINI_API_KEY` diset, atau fallback deterministik grounded).
+- [ ] Kalimat penutup 10 detik: *"Peta Banjir Medan menyatukan 18 sumber terbuka, benchmark 3 model ML tanpa data leakage, Simulator What-If 3D, dan AI Analis Grounded — jujur pada batasannya dan siap dipakai BPBD tanpa hambatan login."*

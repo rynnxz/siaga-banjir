@@ -1,7 +1,61 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getReportsFeed } from "@/lib/server/reportsStore";
 import { getWeatherPayload } from "@/lib/server/weatherData";
+
+export interface MlModelBenchmark {
+  id: string;
+  name: string;
+  family: string;
+  hyperparameters: string;
+  cv_roc_auc_mean: number;
+  cv_roc_auc_std: number;
+  oof_roc_auc: number;
+  cv_pr_auc_mean: number;
+  cv_pr_auc_std: number;
+  cv_brier_mean: number;
+  cv_f1_mean: number;
+  spatial_group_roc_auc_mean: number;
+  spatial_group_roc_auc_std: number;
+  temporal_phys_roc_auc: number;
+  temporal_phys_pr_auc: number;
+  temporal_hybrid_roc_auc: number | null;
+  temporal_hybrid_pr_auc: number;
+  temporal_new_cells_roc_auc: number | null;
+  feature_importance_normalized: Record<string, number>;
+  permutation_importance_roc_auc: Record<string, number>;
+  notes: string;
+}
+
+export interface FeatureImportanceRow {
+  feature: string;
+  label: string;
+  hypothesis_weight: number;
+  logistic_coef: number;
+  logistic_perm_auc: number;
+  rf_gini_importance: number;
+  rf_perm_auc: number;
+}
+
+export interface MlBenchmarkSummary {
+  dataset: string;
+  features: string[];
+  feature_labels: Record<string, string>;
+  cv_strategy: string;
+  spatial_audit_strategy: string;
+  temporal_strategy: string;
+  prevalence_all: number;
+  prevalence_pre2025: number;
+  prevalence_2025_2026: number;
+  positive_cells_pre2025: number;
+  positive_cells_2025_2026: number;
+  new_positive_cells_2025_2026: number;
+  best_cv_model_id: string;
+  best_temporal_hybrid_model_id: string;
+  models: MlModelBenchmark[];
+  feature_importance_summary: FeatureImportanceRow[];
+  key_findings: string[];
+  limitations: string[];
+}
 
 export interface CalibrationMetrics {
   version: string;
@@ -18,6 +72,7 @@ export interface CalibrationMetrics {
   hypothesis_static_weights_normalized: Record<string, number>;
   learned_static_weights: Record<string, number>;
   raw_logistic_coefficients: Record<string, number>;
+  ml_benchmark?: MlBenchmarkSummary;
   score_summary: {
     min: number;
     median: number;
@@ -79,25 +134,13 @@ export function loadCalibrationMetrics(): CalibrationMetrics | null {
 
 export async function getLiveScoreContext(): Promise<LiveScoreContext> {
   const metrics = loadCalibrationMetrics();
-  const [feed, weather] = await Promise.all([
-    getReportsFeed(),
-    getWeatherPayload("12.71.15.1001").catch(() => null),
-  ]);
+  const weather = await getWeatherPayload("12.71.15.1001").catch(() => null);
 
   const hourly = weather?.hourlyRain ?? [];
   const rain3hMm =
     Math.round(hourly.slice(0, 3).reduce((sum, p) => sum + p.precipitationMm, 0) * 10) / 10;
   const forecast6hMm =
     Math.round(hourly.slice(3, 9).reduce((sum, p) => sum + p.precipitationMm, 0) * 10) / 10;
-
-  const activeReports = feed.reports
-    .filter((r) => r.status === "active")
-    .map((r) => ({
-      id: r.id,
-      lon: r.centroid[0],
-      lat: r.centroid[1],
-      depthClass: r.depthClass,
-    }));
 
   const liveWeatherComponent = computeLiveScoreMultiplier(rain3hMm, forecast6hMm, 0);
 
@@ -106,7 +149,7 @@ export async function getLiveScoreContext(): Promise<LiveScoreContext> {
     liveRain3hMm: rain3hMm,
     liveForecast6hMm: forecast6hMm,
     liveWeatherComponent,
-    activeReports,
+    activeReports: [],
     geojsonUrl: "/data/h3_scores_medan.geojson",
     fetchedAt: new Date().toISOString(),
   };

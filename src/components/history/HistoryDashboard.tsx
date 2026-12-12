@@ -17,11 +17,11 @@ import {
 } from "lucide-react";
 import type { HistoryAnalytics, HistoryFilters } from "@/lib/server/historyData";
 import type { GovDashboardData } from "@/lib/server/govDashboard";
+import type { CalibrationMetrics } from "@/lib/server/scoresData";
 import { buildHistoryCsv } from "@/lib/exportCsv";
-import { recordBadgeActivity } from "@/lib/badges";
-import { useRealtimeReports } from "@/lib/hooks/useRealtimeReports";
 import { HistoryCharts } from "@/components/history/HistoryCharts";
 import { HistoryInteractiveMap } from "@/components/history/HistoryInteractiveMap";
+import { MlBenchmarkSection } from "@/components/history/MlBenchmarkSection";
 import { GovDashboard } from "@/components/gov/GovDashboard";
 import { SourceChip } from "@/components/layout/SourceChip";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
@@ -29,6 +29,7 @@ import { AttributionFooter } from "@/components/layout/AttributionFooter";
 interface HistoryDashboardProps {
   initialData: HistoryAnalytics;
   govData?: GovDashboardData;
+  calibration?: CalibrationMetrics | null;
   initialTab?: "all" | "map" | "charts" | "instansi";
 }
 
@@ -37,6 +38,7 @@ type HistoryViewMode = "analytics" | "instansi";
 export function HistoryDashboard({
   initialData,
   govData,
+  calibration = null,
   initialTab = "all",
 }: HistoryDashboardProps) {
   const [data, setData] = useState<HistoryAnalytics>(initialData);
@@ -55,10 +57,6 @@ export function HistoryDashboard({
   useEffect(() => {
     filtersRef.current = filters;
   }, [filters]);
-
-  useEffect(() => {
-    recordBadgeActivity({ type: "history_explored" });
-  }, []);
 
   const availableKelurahan = useMemo(() => {
     if (filters.kecamatan === "all") return data.filterOptions.kelurahan;
@@ -101,18 +99,8 @@ export function HistoryDashboard({
     [fetchWithFilters]
   );
 
-  const handleRealtimeRefresh = useCallback(async () => {
-    await fetchWithFilters(filtersRef.current, true);
-  }, [fetchWithFilters]);
-
-  const { syncState, lastSyncedLabel, markSynced } = useRealtimeReports({
-    storageMode: data.storageMode,
-    onRefresh: handleRealtimeRefresh,
-  });
-
   const handleManualRefresh = async () => {
     await fetchWithFilters(filters, false);
-    markSynced();
   };
 
   const handleChangeYear = useCallback(
@@ -189,27 +177,21 @@ export function HistoryDashboard({
   const allowMedanDrilldown = filters.kabkota === "all" || filters.kabkota === "12.71";
 
   const syncBadge =
-    syncState === "realtime-db"
+    data.storageMode === "supabase"
       ? {
           dot: "bg-emerald-500",
           bg: "bg-emerald-50 text-[#0E4A2E] ring-emerald-200",
-          label: `Live Realtime · PostGIS (${lastSyncedLabel} WIB)`,
+          label: "Basis Data PostGIS · Terverifikasi",
         }
-      : syncState === "polling-db"
-        ? {
-            dot: "bg-[#1B67D1]",
-            bg: "bg-[#EEF4FB] text-[#16326E] ring-[#16326E]/15",
-            label: `Live DB · Sinkron ${lastSyncedLabel} WIB`,
-          }
-        : {
-            dot: "bg-[#F0A818]",
-            bg: "bg-[#FFF8E6] text-[#7C2D12] ring-[#F0A818]/45",
-            label: `Data arsip aktif · perbarui ${lastSyncedLabel} WIB`,
-          };
+      : {
+          dot: "bg-[#1B67D1]",
+          bg: "bg-[#EEF4FB] text-[#16326E] ring-[#16326E]/15",
+          label: "Dataset Terbuka 2020-2026 · Terverifikasi",
+        };
 
   return (
     <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 md:pb-10 sm:px-6">
-      {/* Header halaman editorial ringkas + 3 sub-tab inti */}
+      {/* Header halaman editorial ringkas + 2 sub-tab inti */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#16326E]/15 pb-4">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -227,10 +209,10 @@ export function HistoryDashboard({
             </span>
           </div>
           <h1 className="font-editorial text-2xl font-bold text-[#16326E] sm:text-3xl">
-            Riwayat Banjir Medan
+            Analitik Riwayat &amp; Benchmark ML
           </h1>
           <p className="mt-1 max-w-xl text-xs text-slate-700 sm:text-sm">
-            Data kejadian 2020-2026 (151 kelurahan Medan + Pratinjau Sumut beta) serta rekap prioritas untuk instansi.
+            Riwayat 2020-2026 (151 kelurahan Medan + Pratinjau Sumut beta), benchmark 3 model ML H3, dan rekap Cetak PDF untuk instansi.
           </p>
         </div>
 
@@ -644,6 +626,9 @@ export function HistoryDashboard({
               </div>
             </div>
           </details>
+
+          {/* Perbandingan 3 Model ML & Feature Importance (ECharts nyata dari calibration_metrics.json) */}
+          <MlBenchmarkSection calibration={calibration} />
 
           {/* 4 Grafik ECharts + Matriks Panas 21x12 */}
           <div className="mt-4">

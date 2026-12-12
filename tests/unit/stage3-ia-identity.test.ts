@@ -19,18 +19,18 @@ describe("Stage 3: 3-Tab IA (A-06/K-2), Medan Identity (K-1/A-07/K-3) & Copy Bud
     expect(nav).not.toContain('href: "/pemerintah"');
 
     expect(readSrc("src/app/cuaca/page.tsx")).toContain('redirect("/?panel=cuaca")');
-    expect(readSrc("src/app/lencana/page.tsx")).toContain('redirect("/?panel=paspor")');
+    expect(readSrc("src/app/lencana/page.tsx")).toContain('redirect("/")');
     expect(readSrc("src/app/labs/page.tsx")).toContain('redirect("/?panel=alat")');
     expect(readSrc("src/app/pemerintah/page.tsx")).toContain('redirect("/riwayat?tab=instansi")');
   });
 
-  it("restores PassportCard & conditional TornBanner, removes dead ChoroplethMap, and keeps paper grain <= 2 KB", () => {
+  it("keeps conditional TornBanner without PassportCard clutter, removes dead ChoroplethMap, and keeps paper grain <= 2 KB", () => {
     expect(
       fs.existsSync(path.join(process.cwd(), "src", "components", "history", "ChoroplethMap.tsx"))
     ).toBe(false);
 
     const controls = readSrc("src/components/map/MapControls.tsx");
-    expect(controls).toContain("PassportCard");
+    expect(controls).not.toContain("PassportCard");
     expect(controls).toContain("TornBanner");
     expect(controls).toContain("alertBanner?.isAlert");
 
@@ -74,7 +74,7 @@ describe("Stage 3: 3-Tab IA (A-06/K-2), Medan Identity (K-1/A-07/K-3) & Copy Bud
     expect(weather).not.toContain("60 permintaan/menit");
 
     const layer = readSrc("src/components/map/LayerToggle.tsx");
-    expect(layer).toContain("Data contoh aktif");
+    expect(layer).toContain("Skor Kerawanan H3");
     expect(layer).not.toContain("Mode Template · Siap DB");
 
     const passport = readSrc("src/components/badges/PassportDashboard.tsx");

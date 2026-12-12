@@ -7,7 +7,7 @@
     <style>
       @page {
         size: A4;
-        margin: 1.8cm 2cm;
+        margin: 1.7cm 1.9cm;
       }
       body {
         font-family: "Times New Roman", Times, Georgia, serif;
@@ -21,7 +21,7 @@
       }
       .sheet {
         background: #ffffff;
-        padding: 1.8cm 2cm;
+        padding: 1.7cm 1.9cm;
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
       }
       .toolbar {
@@ -48,46 +48,46 @@
         white-space: nowrap;
       }
       h1 {
-        font-size: 13.5pt;
+        font-size: 13pt;
         text-align: center;
         text-transform: uppercase;
-        margin: 0 0 6pt;
-        line-height: 1.35;
+        margin: 0 0 5pt;
+        line-height: 1.32;
       }
       h2 {
         font-size: 12pt;
         text-transform: uppercase;
-        margin: 9pt 0 3pt;
+        margin: 7pt 0 2.5pt;
         border-bottom: 1px solid #cbd5e1;
-        padding-bottom: 1.5pt;
+        padding-bottom: 1pt;
         break-after: avoid;
         page-break-after: avoid;
       }
       p {
-        margin: 0 0 4pt;
+        margin: 0 0 3.5pt;
         text-align: justify;
       }
       ul, ol {
-        margin: 1pt 0 4pt 16pt;
+        margin: 1pt 0 3.5pt 16pt;
         padding: 0;
       }
       li {
-        margin-bottom: 2pt;
+        margin-bottom: 1.5pt;
         text-align: justify;
       }
       .meta {
         width: 100%;
         border-collapse: collapse;
-        margin: 4pt 0 7pt;
+        margin: 3pt 0 6pt;
         font-size: 12pt;
-        line-height: 1.35;
+        line-height: 1.32;
       }
       .meta td {
         padding: 1pt 3pt;
         vertical-align: top;
       }
       .meta td:first-child {
-        width: 170px;
+        width: 168px;
         font-weight: bold;
         white-space: nowrap;
       }
@@ -104,13 +104,13 @@
         width: 100%;
         border-collapse: collapse;
         font-size: 10.5pt;
-        line-height: 1.3;
-        margin-top: 4pt;
+        line-height: 1.28;
+        margin-top: 3pt;
       }
       table.ai-table th,
       table.ai-table td {
         border: 1px solid #334155;
-        padding: 3.5pt 5pt;
+        padding: 3pt 5pt;
         text-align: left;
         vertical-align: top;
       }
@@ -149,7 +149,7 @@
 
     <div class="sheet">
       <h1>
-        Peta Banjir Medan: Dashboard 3D/2D Open Data, Pelaporan Warga Berfoto, Analitik Riwayat, dan Flood Score H3 Terkalibrasi
+        Peta Banjir Medan: Dashboard Analitik Spasial 3D/2D, Benchmark 3 Model ML H3, Simulator What-If, dan AI Analis Grounded
       </h1>
 
       <table class="meta">
@@ -169,44 +169,44 @@
 
       <h2>1. Permasalahan &amp; Tujuan Analisis</h2>
       <p>
-        Kota Medan (21 kecamatan, 151 kelurahan) berulang kali dilanda banjir luapan DAS Deli, Babura, Belawan, dan Percut serta banjir rob pesisir Belawan–Marelan. Namun rekap historis, peringatan cuaca BMKG, elevasi DEM, dan kondisi genangan jalan masih terpisah tanpa peta terbuka. <strong>Peta Banjir Medan</strong> (+ <em>Pratinjau Sumut beta</em>) menjawab dua pertanyaan utama: (1) kelurahan dan bulan mana yang paling sering terdampak (2020–2026)? (2) seberapa andal skor kerawanan H3 berbasis open data memetakan risiko sekaligus memfasilitasi pelaporan warga anonim secara cepat?
+        Kota Medan (21 kecamatan, 151 kelurahan) berulang kali dilanda banjir luapan DAS Deli, Babura, Belawan, dan Sunggal serta rob pesisir Belawan–Marelan. Namun data historis, prakiraan cuaca BMKG, elevasi DEM 30 m, dan simulasi dampak drainase masih terpisah tanpa analitik spasial terbuka. <strong>Peta Banjir Medan</strong> (+ <em>Pratinjau Sumut beta</em>) menjawab tiga pertanyaan utama: (1) kelurahan dan bulan mana paling prioritas pra-Oktober (2020–2026)? (2) bagaimana perbandingan performa 3 model ML risiko banjir pada 2.269 sel H3 beserta batasannya? (3) berapa penurunan risiko dari skenario intervensi drainase dan rob?
       </p>
 
-      <h2>2. Dataset &amp; Kualitas Data (18 Sumber Terverifikasi)</h2>
+      <h2>2. Dataset &amp; Kualitas Data (18 Sumber Terbuka Terverifikasi)</h2>
       <p>
-        Seluruh 18 sumber terbuka teraudit di <code>/referensi</code>: (a) batas Kemendagri <code>12.71.*</code> 21 kecamatan &amp; 151 kelurahan Medan + 33 Kab/Kota Sumut (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 <em>unmatched</em>); (b) <strong>67 kejadian unik Kota Medan</strong> + 32 kejadian <em>Pratinjau Sumut (beta)</em> (2020–2026) dari BPBD, BNPB/DIBI, serta fakta terstruktur + <code>source_url</code> dari 8 media (tanpa menyalin teks berita), dengan definisi baku <strong>1 kejadian = kombinasi unik (kelurahan, tanggal WIB)</strong>; (c) <strong>Copernicus DEM GLO-30 (30 m)</strong>, 280 segmen sungai &amp; 1.857 arteri OSM pada <strong>2.269 sel H3 res-9</strong> (~0,1 km&sup2;); (d) API Prakiraan 3 Hari BMKG (cache 3 jam), RSS Nowcast Sumut terfilter ketat, dan Open-Meteo (CC BY 4.0). Laporan warga mewajibkan foto WebP &lt;500 KB tanpa EXIF, cek duplikasi 64-bit dHash, tanpa akun/PII (UU PDP), dan auto-expire 24 jam.
+        Seluruh 18 sumber teraudit di <code>/referensi</code>: (a) batas Kemendagri <code>12.71.*</code> 21 kecamatan &amp; 151 kelurahan Medan + 33 Kab/Kota Sumut (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 <em>unmatched</em>); (b) <strong>67 kejadian unik Kota Medan</strong> + 32 kejadian <em>Pratinjau Sumut (beta)</em> (2020–2026) dari BPBD, BNPB/DIBI, dan fakta terstruktur + <code>source_url</code> 8 media (nol salin teks berita), dengan definisi baku <strong>1 kejadian = kombinasi unik (kelurahan, tanggal WIB)</strong>; (c) <strong>Copernicus DEM GLO-30 (30 m)</strong>, 280 segmen sungai &amp; 1.857 arteri OSM pada <strong>2.269 sel H3 res-9</strong> (~0,1 km&sup2;); (d) API Prakiraan 3 Hari BMKG (cache 3 jam), RSS Nowcast Sumut ketat, dan Open-Meteo (CC BY 4.0). Nol pengumpulan data pribadi/login (patuh UU PDP).
       </p>
 
-      <h2>3. Metodologi Flood Score H3 &amp; Validasi Jujur</h2>
+      <h2>3. Benchmark 3 Model ML (scikit-learn) &amp; Batasan Jujur</h2>
       <p>
-        Skor 0–100 per sel H3 dapat diaudit lewat panel <em>"Kenapa Skor Ini?"</em>: <code>base = 0,60&times;static + 0,40&times;history</code> (<code>static</code>: 30% HAND DEM 30 m, 20% jarak sungai OSM, 10% kepadatan bangunan, 10% lereng; <code>history</code>: kerapatan kejadian decay 5 tahun), dikali pengali <em>live</em> hujan 3–6 jam dan laporan radius 500 m. Validasi regresi logistik (<em>5-fold StratifiedKFold</em> tanpa <em>data leakage</em>) mencatat secara transparan: <strong>ROC-AUC hipotesis fisik = 0,541</strong>, <strong>5-fold CV = 0,609 &plusmn; 0,039</strong>, dan <strong>uji temporal 2025–2026 = 0,730</strong> (koridor rawan BPBD rata-rata <strong>50,4</strong> vs wilayah lain <strong>43,8</strong>). Keterbatasan dicatat jujur: DEM 30 m belum menangkap drainase mikro dan label riwayat berbasis centroid kelurahan; skor berlabel <strong>"indikatif, bukan peringatan resmi"</strong>.
+        Evaluasi 4 fitur fisik murni tanpa <em>data leakage</em> (<em>5-fold StratifiedKFold</em>, <em>StratifiedGroupKFold</em> per kelurahan, dan uji temporal out-of-fold 2020–2024 &rarr; 2025–2026 pada 2.269 sel H3; 640 positif / 1.629 negatif, prevalensi 0,282): (1) <strong>Bobot Hipotesis Fisik</strong>: ROC-AUC CV <strong>0,541</strong>, PR-AUC 0,325, Brier 0,324, F1 0,418, temporal hybrid 0,730; (2) <strong>Logistic Regression</strong> (<code>class_weight=balanced</code>): ROC-AUC CV <strong>0,609 &plusmn; 0,039</strong>, PR-AUC 0,342, Brier 0,242, F1 0,434, temporal hybrid tertinggi <strong>0,759</strong>; (3) <strong>Random Forest</strong> (<code>depth=8, leaf=6</code>): ROC-AUC CV tertinggi <strong>0,716 &plusmn; 0,027</strong>, PR-AUC <strong>0,469</strong>, Brier <strong>0,211</strong>, F1 <strong>0,524</strong>, GroupKFold <strong>0,594</strong>, temporal fisik <strong>0,651</strong> (RF Gini: kepadatan bangunan 47,6%, jarak sungai 24,3%, HAND DEM 17,4%, lereng 10,7%). Keterbatasan dicatat jujur: DEM 30 m belum menangkap drainase mikro, label berbasis centroid kelurahan, dan selisih SKF (0,716) vs GroupKFold (0,594) menunjukkan efek autokorelasi spasial. Seluruh skor berlabel <strong>"indikatif, bukan peringatan resmi"</strong>.
       </p>
 
-      <h2>4. Produk 3 Halaman &amp; Visualisasi Utama</h2>
+      <h2>4. Produk 3 Halaman Inti &amp; Visualisasi Utama</h2>
       <ul>
-        <li><strong>Halaman 1 — Peta 3D/2D &amp; Lapor (<code>/</code>)</strong>: Bangunan 3D OSM gratis (OpenFreeMap, 0 <code>tile.openstreetmap.org</code>, auto-2D pada perangkat lambat), cari 151 kelurahan (sync <code>adm4</code> cuaca), layer H3 <em>lazy-fetch</em>, blok biru 3D (&times;8 skala vertikal dilebihkan), alur lapor <strong>&le;4 ketukan</strong> (foto &rarr; tinggi air &rarr; kirim) + Bagikan WA + aturan surut &ge;2 suara/foto bukti, serta modal Cuaca, Paspor 0/6, Rute Aman Valhalla (manual + cache 10 mnt), dan Simulasi DEM 30 m.</li>
-        <li><strong>Halaman 2 — Analitik Riwayat &amp; Instansi (<code>/riwayat</code>)</strong>: Filter sinkron, 4 KPI, 3 Insight &amp; 2 Rekomendasi terbuka langsung, 4 grafik ECharts (bulanan, tahunan, peringkat kecamatan, <strong>Matriks Panas 21&times;12</strong> + PNG), peta koroplet, ekspor CSV, serta sub-tab <strong>Untuk Instansi</strong> (Top-10 Medan, Cetak/PDF, draf laporan resmi &amp; kanal 112/<code>.go.id</code>).</li>
-        <li><strong>Halaman 3 — Data, Metodologi &amp; Sumber (<code>/referensi</code>)</strong>: Ringkasan masalah/tujuan, validasi ROC-AUC jujur, katalog 18 sumber, akses darurat 112, dan privasi UU PDP. Teruji <strong>57/57 tes</strong> &amp; Lighthouse Mobile <strong>A11y/BP/SEO 100/100/100</strong>.</li>
+        <li><strong>Halaman 1 — Peta &amp; AI (<code>/</code>)</strong>: Peta 3D/2D OpenFreeMap (0 <code>tile.openstreetmap.org</code>, auto-2D perangkat ringan), layer <strong>Skor H3 (0–100)</strong> aktif default + panel <em>"Kenapa Skor Ini?"</em> (5 kontribusi + perbandingan 3 model ML per sel), <strong>Simulator What-If 3D</strong> (Hujan 0–100 mm/jam, Rob +0–2,5 m, Intervensi Drainase 0–50% &rarr; blok biru 3D &times;8 skala dilebihkan), <strong>Cuaca 3 Hari BMKG</strong>, dan <strong>Tanya AI Analis</strong> (<code>POST /api/ai-analyst</code> Gemini server-side + fallback data 100% grounded, 4 tombol 1-tap juri, guardrail off-topic, rate-limit hash).</li>
+        <li><strong>Halaman 2 — Analitik &amp; ML (<code>/riwayat</code>)</strong>: Filter sinkron, 4 KPI, 3 Insight &amp; 2 Rekomendasi terbuka, kartu ECharts <strong>Perbandingan 3 Model ML &amp; Feature Importance</strong> (+ PNG), 4 grafik riwayat incl. <strong>Matriks Panas 21&times;12</strong>, koroplet, CSV, dan sub-tab <strong>Untuk Instansi</strong> (Top-10 Medan, Cetak/PDF, draf resmi &amp; kanal 112/<code>.go.id</code>).</li>
+        <li><strong>Halaman 3 — Data &amp; Metode (<code>/referensi</code>)</strong>: Alur arsitektur <strong>Data &rarr; ML &rarr; AI Grounded</strong>, batasan model jujur, katalog 18 sumber, darurat 112, dan privasi UU PDP. Teruji <strong>64/64 unit test PASS</strong>.</li>
       </ul>
 
-      <h2>5. Insight Utama (3) &amp; Rekomendasi Berbasis Data (2)</h2>
+      <h2>5. Insight Utama (3) &amp; Rekomendasi Berbasis Bukti (2)</h2>
       <ol>
-        <li><strong>Puncak Musiman Tajam</strong>: <strong>79% (53/67)</strong> kejadian Medan terjadi pada Oktober–Desember dengan puncak <strong>November (37 kejadian)</strong>.</li>
-        <li><strong>Konsentrasi Spasial Tinggi</strong>: <strong>61% kejadian</strong> terkonsentrasi di 10 kelurahan teratas (Aur 8, Gedung Johor 7, Sei Mati 4, Belawan I 4, Beringin 4).</li>
-        <li><strong>Dua Mekanisme Berbeda</strong>: Maimun–Johor–Sunggal didominasi luapan DAS Deli/Babura/Sunggal, sedangkan Belawan–Marelan–Labuhan dipicu rob pesisir (&lt;5 m).</li>
-        <li><strong>Rekomendasi 1 (Pra-Oktober)</strong>: Prioritaskan pengerukan drainase, pompa bergerak, dan papan ukur air di 10 kelurahan teratas sebelum Oktober, dibedakan antara normalisasi DAS dan pintu klep rob pesisir.</li>
-        <li><strong>Rekomendasi 2 (Posko BPBD &amp; Warga)</strong>: Integrasikan laporan berfoto bebas EXIF (blok koridor jalan 3D 24 jam) dan rekap <code>Untuk Instansi</code> untuk pemetaan ruas putus cepat menuju kanal resmi 112 dan <code>bpbd.medan.go.id</code>.</li>
+        <li><strong>Insight 1 — Puncak Musiman Tajam</strong>: <strong>79% (53/67)</strong> kejadian Medan terjadi Oktober–Desember dengan puncak <strong>November (37 kejadian)</strong>.</li>
+        <li><strong>Insight 2 — Konsentrasi Spasial Tinggi</strong>: <strong>61% kejadian</strong> terpusat di Top-10 kelurahan (Aur 8, Gedung Johor 7, Sei Mati 4, Belawan I 4, Beringin 4).</li>
+        <li><strong>Insight 3 — Dua Rezim Banjir Non-Linear</strong>: Maimun–Johor–Sunggal didominasi luapan DAS padat sedangkan Belawan–Marelan–Labuhan dipicu rob pesisir (&lt;5 m), menjelaskan keunggulan Random Forest (+0,107 AUC vs linear).</li>
+        <li><strong>Rekomendasi 1 (Pra-Oktober Terpisah Mekanisme)</strong>: Prioritaskan pengerukan drainase &amp; pompa DAS di Maimun–Johor–Sunggal serta tanggul &amp; pintu klep rob di Belawan–Marelan–Labuhan sebelum Oktober.</li>
+        <li><strong>Rekomendasi 2 (Briefing BPBD Berbasis Skenario)</strong>: Gunakan <strong>Simulator What-If H3</strong>, <strong>AI Analis Grounded</strong>, dan cetak PDF sub-tab <code>Untuk Instansi</code> untuk kesiapsiagaan cepat menuju kanal resmi <strong>112</strong> &amp; <code>bpbd.medan.go.id</code>.</li>
       </ol>
 
       <div class="ai-wrap">
         <h2>6. Tools &amp; Lampiran 2: AI Assistance Disclosure</h2>
         <p>
-          <strong>Tools</strong>: Next.js 16 (TypeScript), Tailwind v4, MapLibre GL v6 + OpenFreeMap, Terra Draw, Turf.js, ECharts v6, Valhalla, Supabase (PostGIS/RLS/Realtime), Python (<code>h3</code>, <code>rasterio</code>, <code>scikit-learn</code>), Vitest, Vercel.
+          <strong>Tools</strong>: Next.js 16 (TS), Tailwind v4, MapLibre GL v6 + OpenFreeMap, ECharts v6, Valhalla, Gemini API (<code>gemini-4-hydrogen</code> server-side), Python (<code>h3</code>, <code>rasterio</code>, <code>scikit-learn</code>), Vitest, Vercel.
         </p>
         <table class="ai-table">
           <thead>
             <tr>
-              <th style="width: 30px; text-align: center;">No.</th>
+              <th style="width: 28px; text-align: center;">No.</th>
               <th style="width: 145px;">Tools AI</th>
               <th>Tujuan penggunaan</th>
               <th>Bagian karya yang terkait</th>
@@ -216,20 +216,20 @@
             <tr>
               <td style="text-align: center;">1</td>
               <td>Antigravity AI Coding Assistant</td>
-              <td>Membantu arsitektur, skema PostGIS/RLS, kode 3 halaman web, optimasi performa, dan pengujian otomatis (seluruh keputusan, audit, dan data diverifikasi tim).</td>
-              <td>Halaman <code>/</code>, <code>/riwayat</code>, <code>/referensi</code>, migrasi SQL, API/Edge Functions, 57 unit &amp; smoke test</td>
+              <td>Membantu arsitektur 3 halaman web, Simulator What-If 3D, integrasi ECharts, optimasi performa, dan pengujian otomatis (seluruh data &amp; hasil diverifikasi tim).</td>
+              <td>Halaman <code>/</code>, <code>/riwayat</code>, <code>/referensi</code>, <code>whatIfSimulator.ts</code>, 64 unit test</td>
             </tr>
             <tr>
               <td style="text-align: center;">2</td>
               <td>Antigravity AI Coding Assistant</td>
-              <td>Membantu skrip Python ekstraksi Copernicus DEM 30 m, grid H3 res-9, dan kalibrasi regresi logistik tanpa <em>data leakage</em> (nol data fiktif).</td>
-              <td><code>build_h3_features.py</code>, <code>compute_scores.py</code>, <code>calibration_metrics.json</code>, panel Skor H3</td>
+              <td>Membantu skrip Python ekstraksi Copernicus DEM 30 m, grid H3 res-9, dan benchmark 3 model ML <code>scikit-learn</code> tanpa <em>data leakage</em> (nol data fiktif).</td>
+              <td><code>build_h3_features.py</code>, <code>compute_scores.py</code>, <code>calibration_metrics.json</code></td>
             </tr>
             <tr>
               <td style="text-align: center;">3</td>
-              <td>AI Image Generator (Antigravity)</td>
-              <td>Menghasilkan draf ilustrasi logo maskot tetes air + Istana Maimun sesuai palet tim, lalu diseleksi dan dikompres ke WebP 3,6 KB.</td>
-              <td><code>logo-siaga-medan.webp</code>, <code>MascotLogo</code>, ikon PWA</td>
+              <td>Gemini API (<code>gemini-4-hydrogen</code>) &amp; Image Gen</td>
+              <td>Mesin opsional server-side panel <em>Tanya AI Analis</em> terkunci 100% pada JSON data terbuka (+ fallback deterministik) serta draf logo maskot WebP 3,6 KB.</td>
+              <td><code>POST /api/ai-analyst</code>, <code>AiAnalystPanel</code>, <code>logo-siaga-medan.webp</code></td>
             </tr>
           </tbody>
         </table>

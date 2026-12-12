@@ -146,17 +146,13 @@ describe("A-03 / K-4: Fast <=4-Tap Report Flow Helpers (Kelurahan Lookup, Draft,
     expect(getHourlyQuotaState(baseMs + 70 * 60_000, storage).remaining).toBe(5);
   });
 
-  it("enforces default point kind, visible center preview, exit confirmation, and empty receded filter UI", () => {
+  it("enforces default point kind, visible center preview, and exit confirmation in legacy wizard helpers", () => {
     const wizardSrc = fs.readFileSync(
       path.join(process.cwd(), "src", "components", "report", "ReportWizard.tsx"),
       "utf8"
     );
     const drawerSrc = fs.readFileSync(
       path.join(process.cwd(), "src", "components", "report", "GeometryDrawer.tsx"),
-      "utf8"
-    );
-    const mapSrc = fs.readFileSync(
-      path.join(process.cwd(), "src", "components", "map", "FloodMap.tsx"),
       "utf8"
     );
 
@@ -167,6 +163,5 @@ describe("A-03 / K-4: Fast <=4-Tap Report Flow Helpers (Kelurahan Lookup, Draft,
     expect(wizardSrc).toContain("quota.remaining === 1");
     expect(drawerSrc).toContain("report-draft-preview-src");
     expect(drawerSrc).toContain("Pakai Pusat Peta");
-    expect(mapSrc).toContain("Belum ada titik berstatus Surut saat ini.");
   });
 });

@@ -1,5 +1,6 @@
 import { getHistoryAnalytics } from "@/lib/server/historyData";
 import { getGovDashboardData } from "@/lib/server/govDashboard";
+import { loadCalibrationMetrics } from "@/lib/server/scoresData";
 import { HistoryDashboard } from "@/components/history/HistoryDashboard";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function RiwayatPage({ searchParams }: RiwayatPageProps) {
     getHistoryAnalytics({ year: "all" }),
     getGovDashboardData(),
   ]);
+  const calibration = loadCalibrationMetrics();
   const initialTab =
     params.tab === "instansi"
       ? "instansi"
@@ -27,6 +29,7 @@ export default async function RiwayatPage({ searchParams }: RiwayatPageProps) {
     <HistoryDashboard
       initialData={initialData}
       govData={govData}
+      calibration={calibration}
       initialTab={initialTab}
     />
   );

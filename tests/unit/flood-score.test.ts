@@ -55,7 +55,51 @@ describe("Fase 4: Flood Score v1, H3 Res-9 GeoJSON & ROC-AUC Calibration", () =>
       const contribSum =
         Number(p.c_low) + Number(p.c_riv) + Number(p.c_urb) + Number(p.c_flt) + Number(p.c_hst);
       expect(Math.abs(contribSum - Number(p.score))).toBeLessThanOrEqual(0.5);
+      expect(Number(p.s_lr)).toBeGreaterThanOrEqual(0);
+      expect(Number(p.s_lr)).toBeLessThanOrEqual(100);
+      expect(Number(p.s_rf)).toBeGreaterThanOrEqual(0);
+      expect(Number(p.s_rf)).toBeLessThanOrEqual(100);
     }
+  });
+
+  it("exports 3-model ML benchmark (Hypothesis, LogisticRegression, RandomForest) with CV, PR-AUC, Brier, F1, temporal & limitations", () => {
+    const metrics = loadCalibrationMetrics();
+    expect(metrics).not.toBeNull();
+    const bench = metrics?.ml_benchmark;
+    expect(bench).toBeDefined();
+    if (!bench) return;
+
+    expect(bench.dataset).toBe("data/h3_features.csv");
+    expect(bench.features).toEqual(["rendah_relatif", "dekat_sungai", "padat_bangunan", "datar"]);
+    expect(bench.models).toHaveLength(3);
+    expect(bench.models.map((m) => m.id)).toEqual([
+      "hypothesis_baseline",
+      "logistic_regression",
+      "random_forest",
+    ]);
+
+    for (const model of bench.models) {
+      expect(model.cv_roc_auc_mean).toBeGreaterThan(0.5);
+      expect(model.cv_roc_auc_mean).toBeLessThanOrEqual(1);
+      expect(model.cv_pr_auc_mean).toBeGreaterThan(0);
+      expect(model.cv_pr_auc_mean).toBeLessThanOrEqual(1);
+      expect(model.cv_brier_mean).toBeGreaterThan(0);
+      expect(model.cv_brier_mean).toBeLessThan(0.5);
+      expect(model.cv_f1_mean).toBeGreaterThan(0);
+      expect(model.cv_f1_mean).toBeLessThanOrEqual(1);
+      expect(model.spatial_group_roc_auc_mean).toBeGreaterThan(0.5);
+      expect(model.temporal_phys_roc_auc).toBeGreaterThan(0.5);
+      expect(model.temporal_hybrid_roc_auc ?? 0).toBeGreaterThan(0.65);
+    }
+
+    const hyp = bench.models[0];
+    const lr = bench.models[1];
+    const rf = bench.models[2];
+    expect(lr.cv_roc_auc_mean).toBeGreaterThan(hyp.cv_roc_auc_mean);
+    expect(rf.cv_roc_auc_mean).toBeGreaterThan(lr.cv_roc_auc_mean);
+    expect(bench.feature_importance_summary).toHaveLength(4);
+    expect(bench.limitations.join(" ")).toMatch(/DEM\s*30\s*m/i);
+    expect(bench.limitations.join(" ")).toMatch(/centroid\s+kelurahan/i);
   });
 
   it("displays honest hypothesis, CV, and temporal ROC-AUC alongside DEM 30 m & centroid limits (A-05/K-5)", () => {

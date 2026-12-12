@@ -499,7 +499,7 @@
             <div>
               <h1>Peta Banjir Medan</h1>
               <p class="cover-sub">
-                Dashboard peta 3D/2D <strong>3 halaman inti</strong> 100% open data untuk <strong>151 kelurahan Kota Medan</strong> (+ <em>Pratinjau Sumut beta</em>): pelaporan warga berfoto bebas EXIF &le;4 ketukan, analitik 67 kejadian unik 2020–2026, cuaca BMKG, dan Flood Score H3 terkalibrasi secara jujur.
+                Dashboard analitik spasial 3D/2D &amp; AI <strong>3 halaman inti</strong> 100% open data untuk <strong>151 kelurahan Kota Medan</strong> (+ <em>Pratinjau Sumut beta</em>): <strong>2.269 sel H3 res-9</strong>, benchmark <strong>3 model ML</strong> nyata, <strong>Simulator What-If 3D</strong>, dan <strong>AI Analis Grounded</strong>.
               </p>
               <div class="cover-meta">
                 <div>
@@ -561,24 +561,24 @@
             <div class="card">
               <div class="kpi-num">3 Halaman Inti</div>
               <div class="kpi-label">
-                Menyatukan peta 3D, laporan berfoto, cuaca BMKG, analitik riwayat, rekap instansi, dan 18 sumber terbuka dalam <strong>maks 1 tap pindah tab</strong>.
+                <strong>Peta &amp; AI (<code>/</code>)</strong> · <strong>Analitik &amp; ML (<code>/riwayat</code>)</strong> · <strong>Data &amp; Metode (<code>/referensi</code>)</strong> dalam <strong>maks 1 tap pindah tab</strong>.
               </div>
             </div>
           </div>
 
           <div class="grid-2-eq">
             <div class="card">
-              <div class="card-title">Dua Pertanyaan Analisis (Tujuan)</div>
+              <div class="card-title">Tiga Pertanyaan Analisis (Tujuan)</div>
               <ul class="clean">
-                <li><strong>Di mana &amp; kapan paling rawan?</strong> Mengidentifikasi kelurahan berulang, pola musiman, dan beda mekanisme luapan DAS vs rob pesisir.</li>
-                <li><strong>Seberapa andal skor terbuka?</strong> Mengukur akurasi Flood Score H3 30 m secara jujur sekaligus menyediakan pelaporan genangan warga &le;4 ketukan.</li>
+                <li><strong>Di mana &amp; kapan paling prioritas?</strong> Mengidentifikasi kelurahan berulang, pola musiman, dan beda mekanisme luapan DAS vs rob pesisir.</li>
+                <li><strong>Model ML mana paling andal &amp; apa batasnya?</strong> Membandingkan 3 model pada 2.269 sel H3 tanpa <em>data leakage</em> dan mensimulasikan dampak intervensi drainase.</li>
               </ul>
             </div>
             <div class="card navy">
-              <div class="card-title">Dampak Nyata: Warga &amp; Instansi</div>
+              <div class="card-title">Dampak Nyata: Publik &amp; Instansi</div>
               <ul class="clean">
-                <li><strong>Warga</strong>: Cek genangan 3D, cuaca BMKG per kelurahan, rute aman Valhalla, dan lapor cepat bebas data pribadi + Bagikan WA.</li>
-                <li><strong>BPBD / Pemko</strong>: Analitik <code>/riwayat</code>, Top-10 prioritas + Cetak PDF, draf laporan resmi, dan akses 112/<code>bpbd.medan.go.id</code>.</li>
+                <li><strong>Publik &amp; Perencana</strong>: Peta risiko H3 3D, Simulator What-If (hujan + rob + drainase), prakiraan 3 hari BMKG, Rute Aman Valhalla, dan Tanya AI Analis.</li>
+                <li><strong>BPBD / Pemko</strong>: Analitik <code>/riwayat</code> + ECharts 3 model ML, Top-10 prioritas + Cetak PDF, draf resmi, dan akses 112/<code>bpbd.medan.go.id</code>.</li>
               </ul>
             </div>
           </div>
@@ -590,12 +590,12 @@
         </div>
       </section>
 
-      <!-- SLIDE 3: KUALITAS DATA & ARSITEKTUR -->
+      <!-- SLIDE 3: KUALITAS DATA & ARSITEKTUR DATA -> ML -> AI -->
       <section class="slide" data-slide="3">
         <div class="slide-head">
           <div>
-            <div class="kicker">02 · Kualitas Data &amp; Kepatuhan (Bobot 15%)</div>
-            <h2>18 Sumber Terbuka Terverifikasi, Biaya Tile Rp 0, Patuh Privasi UU PDP</h2>
+            <div class="kicker">02 · Kualitas Data &amp; Arsitektur (Bobot 15%)</div>
+            <h2>Alur Data &rarr; ML &rarr; AI Grounded: 18 Sumber Terbuka, 0 PII, Biaya Rp 0</h2>
           </div>
           <span class="tag">1:20 - 2:10</span>
         </div>
@@ -607,16 +607,16 @@
               <div class="kpi-label">Kelurahan Medan berkode Kemendagri <code>12.71.*</code> (GADM 4.1 + <code>cahyadsn/wilayah</code>, 0 unmatched).</div>
             </div>
             <div class="card">
-              <div class="kpi-num">30 meter</div>
-              <div class="kpi-label"><strong>Copernicus DEM GLO-30</strong> + 280 segmen sungai OSM + 1.857 arteri OSM pada 2.269 sel H3 res-9.</div>
+              <div class="kpi-num">2.269 Sel</div>
+              <div class="kpi-label"><strong>Copernicus DEM GLO-30 (30 m)</strong> + 280 segmen sungai &amp; 1.857 arteri OSM pada grid H3 res-9.</div>
             </div>
             <div class="card">
-              <div class="kpi-num">EXIF = 0</div>
-              <div class="kpi-label">Foto wajib WebP &lt;500 KB tanpa EXIF, dHash 64-bit, tanpa akun/PII, dan Turnstile <em>fail-closed</em> di produksi.</div>
+              <div class="kpi-num">0 PII</div>
+              <div class="kpi-label">Tanpa login, tanpa simpan IP mentah (rate-limit hash SHA-256), nol salin teks berita (UU PDP).</div>
             </div>
             <div class="card forest">
-              <div class="kpi-num">100 / 100</div>
-              <div class="kpi-label">Lighthouse Mobile <strong>A11y · Best Practices · SEO = 100</strong> di 3 halaman + <strong>57/57 tes lulus</strong>.</div>
+              <div class="kpi-num">64 / 64</div>
+              <div class="kpi-label">Seluruh unit &amp; regression test <strong>PASS (18 file)</strong> + <strong>0</strong> request <code>tile.openstreetmap.org</code>.</div>
             </div>
           </div>
 
@@ -630,82 +630,123 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Peta 3D/2D &amp; Rute</strong></td>
-                <td>MapLibre GL v6 + OpenFreeMap + Terra Draw + Turf.js + Valhalla (manual + cache 10 mnt)</td>
-                <td><strong>0</strong> request <code>tile.openstreetmap.org</code> · Auto-2D bila WebGL lambat · Atribusi ODbL &amp; ESA/Airbus</td>
+                <td><strong>1. Data Terbuka</strong></td>
+                <td>BMKG 3 Hari + Nowcast Sumut ketat, Open-Meteo (CC BY 4.0), Copernicus DEM 30 m, BPBD/BNPB, 8 media terstruktur</td>
+                <td>Definisi unik <code>(kelurahan, tanggal)</code> · nol salin artikel berita · atribusi ODbL, BMKG &amp; ESA/Airbus</td>
               </tr>
               <tr>
-                <td><strong>Backend &amp; Moderasi</strong></td>
-                <td>Supabase PostGIS, RLS, Realtime, Edge Functions</td>
-                <td>Konsensus "Surut" &ge;2 suara / 1 suara + foto bukti · Badge "Belum terverifikasi" · Auto-expire 24 jam</td>
+                <td><strong>2. ML &amp; Peta 3D</strong></td>
+                <td>Python <code>scikit-learn</code> (3 model) + MapLibre GL v6 + OpenFreeMap + Simulator What-If 3D + ECharts v6 + Valhalla</td>
+                <td><strong>0</strong> <code>tile.openstreetmap.org</code> · Auto-2D perangkat ringan · skala 3D &times;8 berlabel terbuka</td>
               </tr>
               <tr>
-                <td><strong>Cuaca &amp; Riwayat</strong></td>
-                <td>BMKG 3 Hari (cache 3 jam) + Nowcast Sumut ketat + Open-Meteo CC BY 4.0</td>
-                <td>Nol salin teks berita (hanya fakta terstruktur + <code>source_url</code>) · 10&times; smoke test lapor lulus</td>
+                <td><strong>3. AI Grounded</strong></td>
+                <td><code>POST /api/ai-analyst</code>: Gemini API (<code>gemini-4-hydrogen</code> server-side) + fallback deterministik berbasis JSON nyata</td>
+                <td>Terkunci 100% pada KPI/ML/BMKG · tolak topik off-topic · <code>GEMINI_API_KEY</code> server-only</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="slide-foot">
-          <span>Seluruh katalog 18 sumber &amp; lisensi dapat diaudit langsung di halaman /referensi</span>
+          <span>Arsitektur lengkap &amp; katalog 18 sumber dapat diaudit langsung di halaman /referensi</span>
           <span>Slide 3 / 7</span>
         </div>
       </section>
 
-      <!-- SLIDE 4: METODOLOGI FLOOD SCORE & VALIDASI JUJUR -->
+      <!-- SLIDE 4: BENCHMARK 3 MODEL ML & FEATURE IMPORTANCE -->
       <section class="slide" data-slide="4">
         <div class="slide-head">
           <div>
-            <div class="kicker">03 · Analisis Data &amp; Pemodelan (Bobot 20%)</div>
-            <h2>Flood Score v1 (2.269 Sel H3): Validasi Jujur Tanpa Data Leakage</h2>
+            <div class="kicker">03 · Analisis Data &amp; Benchmark ML Nyata (Bobot 20%)</div>
+            <h2>Perbandingan 3 Model ML (2.269 Sel H3): Validasi Jujur Tanpa Data Leakage</h2>
           </div>
           <span class="tag">2:10 - 3:10</span>
         </div>
 
         <div class="body">
-          <div class="formula">
-            base = 0,60 &times; static (30% HAND DEM + 20% Sungai OSM + 10% Terbangun + 10% Lereng) + 0,40 &times; history (decay 5 thn)<br />
-            Flood Score (0–100) = 100 &times; clamp(base &times; (1 + 0,8 &times; live [hujan 3–6 jam + laporan aktif 500 m]), 0, 1)
-          </div>
-
           <div class="grid-2">
             <div class="card">
-              <div class="card-title">3 Metrik ROC-AUC Terbuka (calibration_metrics.json)</div>
-              <div class="bar-row">
-                <span>Hipotesis Fisik</span>
-                <div class="bar-track"><div class="bar-fill amber" style="width: 54%"></div></div>
-                <strong>0,541</strong>
-              </div>
-              <div class="bar-row">
-                <span>5-Fold CV (Logistik)</span>
-                <div class="bar-track"><div class="bar-fill forest" style="width: 61%"></div></div>
-                <strong>0,609 &plusmn; 0,039</strong>
-              </div>
-              <div class="bar-row">
-                <span>Temporal 2025–2026</span>
-                <div class="bar-track"><div class="bar-fill" style="width: 73%"></div></div>
-                <strong>0,730</strong>
-              </div>
-              <p style="font-size: 12.5px; color: var(--muted); margin: 10px 0 0;">
-                <strong>Sanity check koridor BPBD</strong>: rata-rata skor <strong>50,4</strong> (Maimun, Belawan, Johor, Sunggal) vs <strong>43,8</strong> wilayah lain.
+              <div class="card-title">Benchmark 3 Model ML (4 Fitur Fisik · calibration_metrics.json)</div>
+              <table class="data" style="font-size: 12px;">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>ROC-AUC CV</th>
+                    <th>PR-AUC</th>
+                    <th>Brier &darr;</th>
+                    <th>F1</th>
+                    <th>GroupKF</th>
+                    <th>Temp.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Hipotesis Fisik</strong></td>
+                    <td>0,541</td>
+                    <td>0,325</td>
+                    <td>0,324</td>
+                    <td>0,418</td>
+                    <td>0,539</td>
+                    <td>0,557 / 0,730*</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Logistic Reg.</strong></td>
+                    <td>0,609 &plusmn; 0,039</td>
+                    <td>0,342</td>
+                    <td>0,242</td>
+                    <td>0,434</td>
+                    <td>0,556</td>
+                    <td>0,631 / <strong>0,759*</strong></td>
+                  </tr>
+                  <tr style="background: #eef6f0;">
+                    <td><strong>3. Random Forest</strong></td>
+                    <td><strong>0,716 &plusmn; 0,027</strong></td>
+                    <td><strong>0,469</strong></td>
+                    <td><strong>0,211</strong></td>
+                    <td><strong>0,524</strong></td>
+                    <td><strong>0,594</strong></td>
+                    <td><strong>0,651</strong> / 0,742*</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style="font-size: 11px; color: var(--muted); margin: 8px 0 0;">
+                *Temporal 2020–2024 &rarr; 2025–2026: fisik murni / hybrid 60:40. Prevalensi = 0,282 (640/2.269). Koridor BPBD <strong>50,4</strong> vs lain <strong>43,8</strong>.
               </p>
             </div>
 
             <div class="card navy">
-              <div class="card-title">Kejujuran Ilmiah &amp; Batasan Model</div>
-              <ul class="clean" style="font-size: 13.5px;">
-                <li><strong>Mengapa bobot hipotesis dipertahankan?</strong> Regresi logistik menaruh 86,4% bobot ke jarak sungai (3/4 koefisien mentah negatif), sehingga bobot multi-faktor dipertahankan agar transparan di panel <em>"Kenapa Skor Ini?"</em>.</li>
-                <li><strong>Batas DEM 30 m</strong>: Copernicus GLO-30 belum menangkap drainase mikro; label 67 kejadian masih di level centroid kelurahan.</li>
-                <li><strong>Disclaimer wajib</strong>: Skor bersifat <em>indikatif berbasis open data, bukan peringatan resmi pemerintah</em>.</li>
+              <div class="card-title">Feature Importance (RF Gini) &amp; Batasan Jujur</div>
+              <div class="bar-row" style="font-size: 12px; color: #f1f5f9;">
+                <span>Padat Bangunan</span>
+                <div class="bar-track"><div class="bar-fill amber" style="width: 48%"></div></div>
+                <strong>47,6%</strong>
+              </div>
+              <div class="bar-row" style="font-size: 12px; color: #f1f5f9;">
+                <span>Dekat Sungai OSM</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 24%"></div></div>
+                <strong>24,3%</strong>
+              </div>
+              <div class="bar-row" style="font-size: 12px; color: #f1f5f9;">
+                <span>HAND DEM 30 m</span>
+                <div class="bar-track"><div class="bar-fill forest" style="width: 17%; background: #4ade80;"></div></div>
+                <strong>17,4%</strong>
+              </div>
+              <div class="bar-row" style="font-size: 12px; color: #f1f5f9;">
+                <span>Lereng Datar DEM</span>
+                <div class="bar-track"><div class="bar-fill" style="width: 11%; background: #93c5fd;"></div></div>
+                <strong>10,7%</strong>
+              </div>
+              <ul class="clean" style="font-size: 12px; margin-top: 8px; gap: 5px;">
+                <li><strong>Non-linear</strong>: RF unggul (+0,107 AUC) karena rezim luapan DAS padat berbeda dari rob pesisir (&lt;5 m).</li>
+                <li><strong>Batasan jujur</strong>: DEM 30 m belum menangkap drainase mikro; label centroid kelurahan memicu autokorelasi (SKF 0,716 &rarr; GroupKF 0,594).</li>
               </ul>
             </div>
           </div>
         </div>
 
         <div class="slide-foot">
-          <span>Reproducible 100% via python scripts/compute_scores.py · Seluruh 3 ROC-AUC tampil terbuka di UI</span>
+          <span>Reproducible 100% via python scripts/compute_scores.py · Grafik ECharts tampil terbuka di /riwayat &amp; panel H3</span>
           <span>Slide 4 / 7</span>
         </div>
       </section>
@@ -753,9 +794,9 @@
               </p>
             </div>
             <div class="card navy">
-              <div class="kicker" style="color: #fde68a;">Rekomendasi 2 · Posko BPBD &amp; Warga</div>
+              <div class="kicker" style="color: #fde68a;">Rekomendasi 2 · Briefing BPBD Berbasis Skenario</div>
               <p style="margin: 6px 0 0; font-size: 13.5px; line-height: 1.45;">
-                Integrasikan laporan berfoto bebas EXIF (blok koridor jalan 3D 24 jam, konsensus surut &ge;2 suara) &amp; cetak PDF sub-tab <code>Untuk Instansi</code> untuk pemetaan ruas putus cepat menuju kanal resmi <strong>112</strong> &amp; <code>bpbd.medan.go.id</code>.
+                Padukan <strong>Simulator What-If H3</strong> (uji dampak intervensi drainase 0–50%), <strong>AI Analis Grounded</strong>, dan cetak PDF sub-tab <code>Untuk Instansi</code> untuk pemetaan prioritas cepat menuju kanal resmi <strong>112</strong> &amp; <code>bpbd.medan.go.id</code>.
               </p>
             </div>
           </div>
@@ -780,37 +821,37 @@
         <div class="body">
           <div class="grid-3">
             <div class="card">
-              <div class="card-title"><span class="step-pill">Babak 1</span>Peta 3D &amp; Skor H3 (<code>/</code>)</div>
+              <div class="card-title"><span class="step-pill">Babak 1</span>Peta 3D H3 &amp; ML (<code>/</code>)</div>
               <ul class="clean" style="font-size: 13.5px;">
-                <li>Bangunan 3D OpenFreeMap, cari 151 kelurahan (<em>Aur</em> &rarr; sync <code>adm4</code> cuaca BMKG).</li>
-                <li>Nyalakan H3 <em>lazy-fetch</em> &rarr; klik sel &rarr; panel <strong>"Kenapa Skor Ini?"</strong> (3 ROC-AUC jujur).</li>
-                <li>Sheet <strong>Alat</strong>: Rute Aman Valhalla manual (+ cache 10 mnt) &amp; Simulasi DEM 30 m.</li>
+                <li>Layer <strong>Skor H3 (2.269 sel)</strong> aktif default di peta 3D OpenFreeMap; cari 151 kelurahan (<em>Aur</em> &rarr; sync <code>adm4</code> BMKG).</li>
+                <li>Klik sel H3 &rarr; panel <strong>"Kenapa Skor Ini?"</strong> (5 faktor + perbandingan 3 model ML &amp; batas DEM 30 m).</li>
+                <li>Tunjukkan <strong>Cuaca 3 Hari BMKG</strong> &amp; Rute Aman Valhalla.</li>
               </ul>
             </div>
 
             <div class="card soft-amber">
-              <div class="card-title"><span class="step-pill">Babak 2</span>Lapor &le;4 Ketukan &amp; 3D (<code>/</code>)</div>
+              <div class="card-title"><span class="step-pill">Babak 2</span>What-If 3D &amp; AI Analis (<code>/</code>)</div>
               <ul class="clean" style="font-size: 13.5px;">
-                <li><strong>Lapor</strong> &rarr; <strong>Foto wajib</strong> (WebP &lt;500 KB, EXIF=0, auto-pin) &rarr; <strong>Tinggi air</strong> &rarr; <strong>Kirim</strong>.</li>
-                <li>Langsung tampil sebagai <strong>blok biru 3D (&times;8)</strong> + tombol <strong>Bagikan WA</strong> deep-link.</li>
-                <li>Verifikasi warga + aturan surut &ge;2 suara/foto bukti + Paspor 0/6 anonim.</li>
+                <li>Buka <strong>Simulator What-If</strong> &rarr; <em>Badai Nov 2024</em> &rarr; blok biru 3D (&times;8) &rarr; uji <strong>Intervensi Drainase 35%</strong> (delta sel &amp; km&sup2;).</li>
+                <li>Buka <strong>Tanya AI Analis</strong> &rarr; klik 1-tap pertanyaan juri + uji penolakan topik off-topic.</li>
+                <li>Tunjukkan sitasi data nyata &amp; label wajib indikatif.</li>
               </ul>
             </div>
 
             <div class="card soft-blue">
-              <div class="card-title"><span class="step-pill">Babak 3</span>Riwayat &amp; Data (1 Tap)</div>
+              <div class="card-title"><span class="step-pill">Babak 3</span>Analitik ML &amp; Metode (1 Tap)</div>
               <ul class="clean" style="font-size: 13.5px;">
-                <li><strong>1 tap &rarr; <code>/riwayat</code></strong>: 4 KPI, 3 Insight &amp; 2 Rekomendasi, 4 grafik ECharts (<strong>Matriks 21&times;12</strong> + PNG), koroplet, CSV, &amp; sub-tab <strong>Untuk Instansi</strong>.</li>
-                <li><strong>1 tap &rarr; <code>/referensi</code></strong>: 18 sumber, metodologi, privasi UU PDP, dan darurat 112.</li>
+                <li><strong>1 tap &rarr; <code>/riwayat</code></strong>: 4 KPI, 3 Insight &amp; 2 Rekomendasi, grafik ECharts <strong>3 Model ML &amp; Feature Importance</strong>, <strong>Matriks 21&times;12</strong>, koroplet, &amp; sub-tab <strong>Untuk Instansi (Cetak PDF)</strong>.</li>
+                <li><strong>1 tap &rarr; <code>/referensi</code></strong>: Arsitektur Data &rarr; ML &rarr; AI, 18 sumber, UU PDP, dan 112.</li>
               </ul>
             </div>
           </div>
 
           <div class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--paper-alt);">
             <div style="font-size: 13.5px;">
-              <strong>Responsif Mobile 360 px &ndash; Desktop</strong>: Target sentuh &ge;44 px, logo WebP 3,6 KB, bottom-nav 3 tab bersih, serta PWA offline.
+              <strong>Responsif Mobile 360 px &ndash; Desktop</strong>: Target sentuh &ge;44 px, logo WebP 3,6 KB, bottom-nav 3 tab bersih, tanpa ketergantungan login/Turnstile.
             </div>
-            <span class="tag">57/57 Tes · 10&times; Smoke PASS</span>
+            <span class="tag">64/64 Tes · 0 OSM Tile</span>
           </div>
         </div>
 
@@ -836,7 +877,7 @@
               <div class="card-title">Kepatuhan Hukum, Privasi &amp; AI Disclosure</div>
               <ul class="clean">
                 <li><strong>Lisensi</strong>: OSM ODbL, OpenFreeMap, BMKG, Open-Meteo (CC BY 4.0), Copernicus DEM (ESA/Airbus) — <strong>0</strong> <code>tile.openstreetmap.org</code>.</li>
-                <li><strong>Privasi UU PDP</strong>: Tanpa login, tanpa IP mentah, EXIF dihapus di browser, pengingat hindari wajah/pelat.</li>
+                <li><strong>Privasi UU PDP</strong>: Tanpa login, tanpa pengumpulan data pribadi/foto, tanpa simpan IP mentah (rate-limit AI memakai hash SHA-256 sementara).</li>
                 <li><strong>AI Disclosure</strong>: Terbuka sesuai Lampiran 2 Guidebook; seluruh data &amp; uji diverifikasi langsung oleh tim.</li>
               </ul>
             </div>

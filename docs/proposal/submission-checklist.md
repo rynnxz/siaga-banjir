@@ -16,10 +16,9 @@ Rujukan: **Guidebook AI & Coding Dashboard Challenge · Festival & Expo Sains Da
 - [ ] **6. Dek Presentasi Final (7 slide 16:9)**: Buka [DEK_PRESENTASI_FINAL.html](file:///c:/dashbor-banjir/docs/proposal/DEK_PRESENTASI_FINAL.html) (untuk babak final 5 mnt + 3 mnt demo; catatan di [slide-notes.md](file:///c:/dashbor-banjir/docs/proposal/slide-notes.md)).
 
 ## Kepatuhan Teknis, Produk & Etika (Terverifikasi)
-- [x] **9/9 Komponen Minimal Produk (Hal. 9)** hadir langsung di **3 halaman inti** (`/` Peta, `/riwayat` Analitik & Instansi, `/referensi` Data & Metodologi): Judul, Permasalahan, Tujuan, Dataset, ≥3 Visualisasi, Interaktivitas, 3 Insight (terbuka default), 2 Rekomendasi (terbuka default), dan 18 Sumber.
-- [x] **Atribusi & Disclaimer**: OSM (ODbL), OpenFreeMap, BMKG, Open-Meteo, Copernicus DEM (dinamis saat H3 aktif), dan disclaimer *"indikatif, bukan peringatan resmi"*.
+- [x] **9/9 Komponen Minimal Produk (Hal. 9)** hadir langsung di **3 halaman inti** (`/` Peta & AI, `/riwayat` Analitik & ML + Untuk Instansi, `/referensi` Data & Metode): Judul, Permasalahan, Tujuan, Dataset, ≥3 Visualisasi (termasuk ECharts 3 Model ML, Matriks 21×12 & 3D What-If), Interaktivitas, 3 Insight (terbuka default), 2 Rekomendasi (terbuka default), dan 18 Sumber.
+- [x] **Atribusi & Disclaimer**: OSM (ODbL), OpenFreeMap, BMKG, Open-Meteo, Copernicus DEM (ESA/Airbus), dan disclaimer *"indikatif, bukan peringatan resmi"*.
 - [x] **0 `tile.openstreetmap.org`** di seluruh kode dan bundle produksi.
-- [x] **Privasi UU PDP**: tanpa login/PII, foto WebP <500 KB bebas EXIF, dHash anti-duplikat, tanpa IP mentah, Turnstile fail-closed di produksi.
-- [x] **Kualitas terverifikasi**: `typecheck` + `lint` + **57/57 unit & smoke test** + `next build --webpack` lulus; Lighthouse Mobile **Accessibility 100 · Best Practices 100 · SEO 100**.
-- [x] **SQL Migrasi Supabase**: sudah dipasang user (`storageMode=supabase` aktif).
-- [ ] **Deploy Vercel + Smoke Test Live**: isi env Vercel (Supabase + Turnstile), jalankan `node scripts/smoke_post_deploy.mjs <URL_VERCEL>`, serta jalankan `seed_flood_events.py` & `compute_scores.py --upsert-db` bila belum.
+- [x] **Privasi UU PDP**: tanpa login/PII, tanpa penyimpanan IP mentah (rate-limit AI memakai hash SHA-256 sementara), `GEMINI_API_KEY` server-only, nol ketergantungan Turnstile.
+- [x] **Kualitas terverifikasi**: `typecheck` + `lint` + **64/64 unit test** + `next build --webpack` lulus; cetak PDF headless Edge memverifikasi `RINGKASAN` **2 hal A4** (≤3), `DASHBOARD` **1 hal**, `ORISINALITAS` **1 hal**, `DEK` **7 slide**.
+- [ ] **Deploy Vercel + Opsional `GEMINI_API_KEY`**: deploy dari branch `main` (berjalan 100% bahkan tanpa env key berkat fallback deterministik grounded; tambahkan `GEMINI_API_KEY` server-side bila ingin jawaban Gemini live).

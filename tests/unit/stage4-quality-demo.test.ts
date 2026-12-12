@@ -29,9 +29,9 @@ describe("Stage 4: Quality, Performance (A-08/A-09), Demo Readiness (A-10) & Att
     expect(nextCfg).not.toContain("./data/*.json");
   });
 
-  it("lazy-fetches H3 geojson, enables manual Valhalla + 10m cache (K-7), and supports auto-2D fallback", () => {
+  it("enables default H3 risk layer with non-blocking fetch, manual Valhalla + 10m cache (K-7), and auto-2D fallback", () => {
     const floodMap = readRepoFile("src/components/map/FloodMap.tsx");
-    expect(floodMap).toContain("if (!layers.hexGrid || h3ScoresGeoJson) return");
+    expect(floodMap).toContain("hexGrid: true");
     expect(floodMap).toContain("prefers-reduced-motion: reduce");
     expect(floodMap).toContain("selectedAdm4");
     expect(floodMap).toContain("peta_banjir_medan_onboarding_v1");
