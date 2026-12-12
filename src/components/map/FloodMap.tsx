@@ -1054,7 +1054,13 @@ export function FloodMap() {
       });
 
       const map = mapRef.current;
-      if (map) {
+      if (
+        map &&
+        Array.isArray(created.centroid) &&
+        created.centroid.length === 2 &&
+        Number.isFinite(created.centroid[0]) &&
+        Number.isFinite(created.centroid[1])
+      ) {
         syncLayerVisibility(map, "3d", layers);
         map.easeTo({
           center: created.centroid,

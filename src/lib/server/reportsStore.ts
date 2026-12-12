@@ -183,6 +183,134 @@ function geometryToEwkt(geom: ReportGeometry): string {
   return `SRID=4326;POLYGON(${rings})`;
 }
 
+function getSupabasePublicBaseUrl(): string {
+  return (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+}
+
+function isValidReportGeometry(raw: unknown): raw is ReportGeometry {
+  if (!raw || typeof raw !== "object") return false;
+  const g = raw as { type?: unknown; coordinates?: unknown };
+  if (g.type === "Point") {
+    return (
+      Array.isArray(g.coordinates) &&
+      g.coordinates.length >= 2 &&
+      typeof g.coordinates[0] === "number" &&
+      typeof g.coordinates[1] === "number"
+    );
+  }
+  if (g.type === "LineString") {
+    return Array.isArray(g.coordinates) && g.coordinates.length >= 2;
+  }
+  if (g.type === "Polygon") {
+    return Array.isArray(g.coordinates) && g.coordinates.length >= 1;
+  }
+  return false;
+}
+
+function isValidFloodPolygon(raw: unknown): raw is GeoJSON.Polygon | GeoJSON.MultiPolygon {
+  if (!raw || typeof raw !== "object") return false;
+  const g = raw as { type?: unknown; coordinates?: unknown };
+  return (g.type === "Polygon" || g.type === "MultiPolygon") && Array.isArray(g.coordinates);
+}
+
+function buildPublicThumbUrls(supabaseUrl: string, thumbPaths: string[]): string[] {
+  if (!supabaseUrl) return [];
+  return thumbPaths
+    .filter(Boolean)
+    .map((tp) => `${supabaseUrl}/storage/v1/object/public/report-photos-public/${tp}`);
+}
+
+interface SupabaseFloodRow {
+  id: unknown;
+  created_at: unknown;
+  expires_at: unknown;
+  kind: unknown;
+  geom?: unknown;
+  flood_geom?: unknown;
+  length_m?: unknown;
+  area_m2?: unknown;
+  depth_class: unknown;
+  depth_m?: unknown;
+  kelurahan_code?: unknown;
+  location_label?: unknown;
+  note?: unknown;
+  status: unknown;
+  confirms?: unknown;
+  denies?: unknown;
+  abuse_flags?: unknown;
+  photo_geo_ok?: boolean | null;
+  report_photos?: { thumb_path?: string }[] | null;
+}
+
+function mapSupabaseRowToPublicReport(
+  row: SupabaseFloodRow,
+  opts: {
+    supabaseUrl: string;
+    fallbackGeometry?: ReportGeometry;
+    thumbPaths?: string[];
+    fallbackThumbUrls?: string[];
+  }
+): PublicFloodReport {
+  const kind: ReportKind =
+    row.kind === "line" || row.kind === "polygon" || row.kind === "point"
+      ? row.kind
+      : "point";
+  const geometry: ReportGeometry = isValidReportGeometry(row.geom)
+    ? row.geom
+    : opts.fallbackGeometry ?? { type: "Point", coordinates: [98.6722, 3.5952] };
+
+  const metrics = computeGeometryMetrics(geometry);
+  const fallbackFloodPolygon: GeoJSON.Polygon | null =
+    kind === "line" && geometry.type === "LineString"
+      ? bufferLineToCorridorPolygon(geometry.coordinates, 4)
+      : kind === "polygon" && geometry.type === "Polygon"
+        ? geometry
+        : null;
+
+  const floodPolygon = isValidFloodPolygon(row.flood_geom)
+    ? row.flood_geom
+    : fallbackFloodPolygon;
+
+  const rawDepth = Number(row.depth_class);
+  const depthClass: 1 | 2 | 3 | 4 =
+    rawDepth === 1 || rawDepth === 2 || rawDepth === 3 || rawDepth === 4 ? rawDepth : 2;
+
+  const rawPaths =
+    opts.thumbPaths ??
+    (Array.isArray(row.report_photos)
+      ? row.report_photos.map((p) => String(p.thumb_path ?? "")).filter(Boolean)
+      : []);
+  const publicUrls = buildPublicThumbUrls(opts.supabaseUrl, rawPaths);
+  const thumbUrls =
+    publicUrls.length > 0 ? publicUrls : (opts.fallbackThumbUrls ?? []);
+
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    expiresAt: String(row.expires_at),
+    kind,
+    geometry,
+    floodPolygon,
+    centroid: metrics.centroid,
+    lengthM: row.length_m != null ? Number(row.length_m) : metrics.lengthM,
+    areaM2: row.area_m2 != null ? Number(row.area_m2) : metrics.areaM2,
+    affectedBuildingsEst: metrics.affectedBuildingsEst,
+    depthClass,
+    depthM: row.depth_m != null ? Number(row.depth_m) : DEPTH_CLASSES[depthClass].meters,
+    kelurahanCode: row.kelurahan_code ? String(row.kelurahan_code) : null,
+    locationLabel: String(row.location_label || "Laporan Warga Medan"),
+    note: row.note ? String(row.note) : null,
+    status: (row.status as PublicFloodReport["status"]) || "active",
+    confirms: Number(row.confirms ?? 0),
+    denies: Number(row.denies ?? 0),
+    abuseFlags: Number(row.abuse_flags ?? 0),
+    photoGeoOk: row.photo_geo_ok ?? null,
+    thumbUrls,
+    isLocalPreview: false,
+    isTemplate: false,
+  };
+}
+
 function getSupabaseServerClient(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
@@ -388,44 +516,10 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
       .limit(200);
 
     if (!error && Array.isArray(data)) {
-      const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
-      const reports: PublicFloodReport[] = data.map((row) => {
-        const geom = row.geom as ReportGeometry;
-        const metrics = computeGeometryMetrics(geom);
-        const photosArr = Array.isArray(row.report_photos) ? row.report_photos : [];
-        const thumbUrls = photosArr
-          .map((p: { thumb_path?: string }) =>
-            p.thumb_path
-              ? `${supabaseUrl}/storage/v1/object/public/report-photos-public/${p.thumb_path}`
-              : ""
-          )
-          .filter(Boolean);
-
-        return {
-          id: String(row.id),
-          createdAt: String(row.created_at),
-          expiresAt: String(row.expires_at),
-          kind: row.kind as ReportKind,
-          geometry: geom,
-          floodPolygon: (row.flood_geom as GeoJSON.MultiPolygon | null) ?? null,
-          centroid: metrics.centroid,
-          lengthM: row.length_m ? Number(row.length_m) : metrics.lengthM,
-          areaM2: row.area_m2 ? Number(row.area_m2) : metrics.areaM2,
-          affectedBuildingsEst: metrics.affectedBuildingsEst,
-          depthClass: row.depth_class as 1 | 2 | 3 | 4,
-          depthM: Number(row.depth_m),
-          kelurahanCode: row.kelurahan_code ? String(row.kelurahan_code) : null,
-          locationLabel: String(row.location_label || "Laporan Warga Medan"),
-          note: row.note ? String(row.note) : null,
-          status: row.status as PublicFloodReport["status"],
-          confirms: Number(row.confirms ?? 0),
-          denies: Number(row.denies ?? 0),
-          abuseFlags: 0,
-          photoGeoOk: row.photo_geo_ok ?? null,
-          thumbUrls,
-          isLocalPreview: false,
-        };
-      });
+      const supabaseUrl = getSupabasePublicBaseUrl();
+      const reports: PublicFloodReport[] = data.map((row) =>
+        mapSupabaseRowToPublicReport(row as SupabaseFloodRow, { supabaseUrl })
+      );
 
       const { data: unionRows } = await supabase.rpc("get_unioned_active_floods");
       const unionedFloods: GeoJSON.FeatureCollection = Array.isArray(unionRows)
@@ -600,14 +694,16 @@ export async function createFloodReport(
           photo_geo_ok: anyGeoOk,
           device_hash: deviceHash,
         })
-        .select("id, created_at, expires_at, kind, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, photo_geo_ok")
+        .select(
+          "id, created_at, expires_at, kind, geom, flood_geom, length_m, area_m2, depth_class, depth_m, kelurahan_code, location_label, note, status, confirms, denies, abuse_flags, photo_geo_ok"
+        )
         .single();
 
       if (insErr || !inserted) {
         return { status: 500, body: { error: insErr?.message ?? "Gagal menyimpan ke Supabase." } };
       }
 
-      const photoRows = [];
+      const photoRows: { report_id: unknown; storage_path: string; thumb_path: string; phash: string }[] = [];
       for (let i = 0; i < decodedPhotos.length; i++) {
         const dp = decodedPhotos[i];
         const ext = dp.mime === "image/webp" ? "webp" : dp.mime === "image/png" ? "png" : "jpg";
@@ -633,9 +729,16 @@ export async function createFloodReport(
       await supabase.from("report_photos").insert(photoRows);
       await supabase.rpc("refresh_flood_incidents");
 
+      const mappedReport = mapSupabaseRowToPublicReport(inserted as SupabaseFloodRow, {
+        supabaseUrl: getSupabasePublicBaseUrl(),
+        fallbackGeometry: payload.geometry,
+        thumbPaths: photoRows.map((p) => p.thumb_path),
+        fallbackThumbUrls: decodedPhotos.map((p) => p.thumbDataUrl),
+      });
+
       return {
         status: 201,
-        body: { storageMode: "supabase", report: inserted },
+        body: { storageMode: "supabase", report: mappedReport },
       };
     }
   }
