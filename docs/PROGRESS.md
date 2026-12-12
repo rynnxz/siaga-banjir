@@ -87,7 +87,23 @@
   - **Masker Inversi Putih Luar Sumut & Visibilitas Penuh Kepulauan Nias**: Membangun [sumut_mask.geojson](file:///c:/dashbor-banjir/public/data/sumut_mask.geojson) (`27,5 KB`, masker putih bersih `#FFFFFF` menutupi wilayah di luar Sumut sementara daratan Sumut, Danau Toba, dan seluruh Kepulauan Nias + Pulau-Pulau Batu tetap terbuka utuh), memperluas `SUMUT_MAX_BOUNDS` (`[94.8, -2.0]..[102.6, 5.6]`), `SUMUT_FIT_BOUNDS` (`[96.85, -0.75]..[100.6, 4.45]`), `MAP_MIN_ZOOM = 5.6`, dan validasi pelaporan warga hingga Nias Selatan (`-0.75°S`).
 
 ## Sedang
-- **Audit Sprint (`fix/audit-sprint`)**: Stage 4 (`A-08`, `A-09`, `A-10`, `A-12` + `K-7` + 3 temuan UX live Stage 3) selesai → **FEATURE FREEZE** (tidak ada fitur baru lagi, hanya bugfix). Siap masuk Stage 5 (Demo script 3 babak, smoke test 10×, Lighthouse mobile, README publik, merge `main` & tag `v1.0-lomba`).
+- **Audit Sprint (`fix/audit-sprint` → `main` @ `v1.0-lomba`)**: Seluruh 5 stage (Stage 0–5) selesai dan di-merge ke `main` dengan tag **`v1.0-lomba`**. Tinggal eksekusi langkah manual user (deploy Vercel, env Turnstile, rotasi kunci, seed opsional, rekam video demo & kumpul berkas PDF sebelum 16 Des 2026 23.59 WIB).
+
+## Audit Sprint — Stage 5 Selesai: Demo, Verifikasi & Rilis `v1.0-lomba` (12 Des 2026)
+- **Skrip Demo 3 Babak**: [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md) ditulis ulang menjadi 3 babak (WOW peta 3D + skor H3 jujur · lapor ≤4 ketukan + blok biru 3D + Bagikan WA · riwayat + Untuk Instansi + sumber & mobile), maksimal 1 tap pindah tab antar babak.
+- **README Publik**: [README.md](file:///c:/dashbor-banjir/README.md) diperbarui sebagai panduan publik siap juri (cara jalan lokal, env, reproduksibilitas Python, katalog 18 sumber, metodologi & ROC-AUC jujur + batasan DEM 30 m / centroid / Pratinjau Sumut beta, atribusi lengkap & privasi UU PDP).
+- **Smoke Test Alur Lapor 10×**: [smoke-report-10x.test.ts](file:///c:/dashbor-banjir/tests/unit/smoke-report-10x.test.ts) & [smoke_report_10x.mjs](file:///c:/dashbor-banjir/scripts/smoke_report_10x.mjs) — **10/10 lulus** (point/line/polygon, kedalaman 1–4, 3 status verifikasi foto `true`/`null`/`false→confirm`, konsensus `receded` ≥2 suara & 1 suara + foto bukti, serta sembunyikan marker template).
+- **Smoke Test Produksi Lokal (`next start`)**: [smoke_post_deploy.mjs](file:///c:/dashbor-banjir/scripts/smoke_post_deploy.mjs) (diperbaiki field `timeline`/`kpis.totalIncidents` pada `GET /api/history`) — **14/14 lulus** (`storageMode=supabase`, `POST /api/reports` tanpa Turnstile ditolak `HTTP 503` fail-closed, 0 `tile.openstreetmap.org`).
+- **Audit 0 `tile.openstreetmap.org`**: **0 kemunculan** di seluruh kode produksi, `public/`, `supabase/`, dan seluruh bundle hasil build `.next/static` & `.next/server/app` (hanya komentar dokumentasi di `style.ts:57`).
+- **Lighthouse Mobile (terukur pada build produksi `next start` lokal via Edge Headless)**:
+  - `/` (Peta 3D WebGL): Performance **36** (FCP `1,2 s` · LCP `9,9 s` · TBT `12,25 s` · CLS `0,02` — wajar karena kanvas MapLibre WebGL di-render software/SwiftShader + 4× CPU throttle), Accessibility **100**, Best Practices **100**, SEO **100**.
+  - `/riwayat`: Performance **65** (FCP `1,2 s` · LCP `1,2 s` · TBT `12,13 s` · CLS `0`), Accessibility **100**, Best Practices **100**, SEO **100**.
+  - `/referensi`: Performance **68** (FCP `1,3 s` · LCP `1,3 s` · TBT `3,88 s` · CLS `0,001`), Accessibility **100**, Best Practices **100**, SEO **100**.
+- **Daftar Jujur yang BELUM Selesai (Langkah Manual User)**:
+  1. Deploy produksi **Vercel** + isi variabel env (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, Supabase keys) lalu jalankan `node scripts/smoke_post_deploy.mjs <URL_VERCEL>`.
+  2. Rotasi `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_SECRET_KEY` sebelum publikasi repositori/source code lomba.
+  3. Jalankan `.\.venv\Scripts\python.exe scripts\seed_flood_events.py` dan `compute_scores.py --upsert-db` bila belum dieksekusi setelah migrasi SQL (plus hapus 1 laporan uji Stage 3 di `Kel. Bantan` bila ingin DB bersih saat demo).
+  4. Rekam video demo 3 babak mengikuti [demo-script.md](file:///c:/dashbor-banjir/docs/proposal/demo-script.md), ekspor 6 berkas PDF lomba (`RINGKASAN`, `DASHBOARD`, `ORISINALITAS`, dek final) dengan data tim/kampus, dan push tag `v1.0-lomba` ke remote jika siap.
 
 ## Audit Sprint — Stage 4 Selesai & FEATURE FREEZE (12 Des 2026)
 - **Verifikasi A-08, A-09, A-10, A-12**: Seluruh 4 ID **TERBUKTI NYATA** (12+ tombol `<44 px`, `logo-siaga-medan.png` 236,5 KB, `h3_scores_medan.geojson` 1,2 MB eager-fetch, `outputFileTracingIncludes: "/**"`, Valhalla auto-fetch tanpa cache, nol Bagikan WA / 112 / onboarding / sync `adm4`, 18 path `/logos/*.svg` hilang, nol atribusi Copernicus DEM di footer peta).

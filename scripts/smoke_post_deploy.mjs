@@ -112,9 +112,14 @@ async function main() {
     const resp = await fetchWithTimeout(`${baseUrl}/api/history`);
     if (resp.status !== 200) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
-    const count = data.events?.length ?? data.totalEvents ?? 0;
+    const count =
+      data.timeline?.length ??
+      data.kpis?.totalIncidents ??
+      data.events?.length ??
+      data.totalEvents ??
+      0;
     if (count < 1) throw new Error("Data riwayat kosong");
-    return `events=${count}`;
+    return `incidents=${data.kpis?.totalIncidents ?? count}, timeline=${count}`;
   });
 
   await check("GET /api/sources", async () => {
