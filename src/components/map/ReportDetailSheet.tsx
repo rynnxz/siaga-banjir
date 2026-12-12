@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import {
+  AlertCircle,
+  Camera,
   CheckCircle2,
   Compass,
   Droplets,
@@ -19,9 +21,11 @@ import type { FloodMarkerItem } from "@/lib/mockReports";
 import { SourceChip } from "@/components/layout/SourceChip";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
 import { getOrCreateAnonDeviceId } from "@/lib/deviceId";
+import { processReportPhoto } from "@/lib/photo";
 
 export interface DetailMarkerItem extends FloodMarkerItem {
   confirms?: number;
+  recededVotes?: number;
   photoGeoOk?: boolean | null;
   isLiveReport?: boolean;
 }
@@ -33,7 +37,7 @@ interface ReportDetailSheetProps {
   onFocus3D: (item: DetailMarkerItem) => void;
   onVoteUpdated?: (
     reportId: string,
-    patch: { status?: "active" | "receded"; confirms?: number }
+    patch: { status?: "active" | "receded"; confirms?: number; recededVotes?: number }
   ) => void;
 }
 
@@ -46,8 +50,12 @@ export function ReportDetailSheet({
 }: ReportDetailSheetProps) {
   const [voting, setVoting] = useState<string | null>(null);
   const [voteFeedback, setVoteFeedback] = useState<string | null>(null);
+  const recededPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   const depthInfo = DEPTH_CLASSES[item.depthClass];
+  const isUnverified =
+    !item.isPreviewSample && item.photoGeoOk !== true && (item.confirms ?? 0) === 0;
+  const recededVotes = item.recededVotes ?? 0;
   const kindLabel =
     item.kind === "polygon"
       ? "Area genangan"
@@ -55,7 +63,10 @@ export function ReportDetailSheet({
         ? "Koridor jalan"
         : "Titik genangan";
 
-  async function handleVote(voteType: "confirm" | "receded" | "abuse") {
+  async function handleVote(
+    voteType: "confirm" | "receded" | "abuse",
+    evidencePhoto?: { originalDataUrl: string; thumbDataUrl: string; phash: string }
+  ) {
     if (!item.isLiveReport) return;
     setVoting(voteType);
     setVoteFeedback(null);
@@ -66,11 +77,17 @@ export function ReportDetailSheet({
         body: JSON.stringify({
           voteType,
           clientDeviceId: getOrCreateAnonDeviceId(),
+          ...(evidencePhoto ? { evidencePhoto } : {}),
         }),
       });
       const data = (await resp.json()) as {
         error?: string;
-        report?: { status: "active" | "receded"; confirms: number };
+        report?: {
+          status: "active" | "receded";
+          confirms: number;
+          recededVotes?: number;
+          recededRequired?: number;
+        };
       };
       if (!resp.ok) {
         setVoteFeedback(data.error ?? "Gagal mengirim suara.");
@@ -79,16 +96,45 @@ export function ReportDetailSheet({
       if (data.report && onVoteUpdated) {
         onVoteUpdated(item.id, data.report);
       }
-      setVoteFeedback(
-        voteType === "confirm"
-          ? "Terima kasih! Konfirmasimu tercatat."
-          : voteType === "receded"
-            ? "Status diperbarui menjadi sudah surut."
-            : "Laporan penyalahgunaan dikirim untuk ditinjau."
-      );
+      if (voteType === "confirm") {
+        setVoteFeedback("Terima kasih! Konfirmasimu tercatat.");
+      } else if (voteType === "receded") {
+        if (data.report?.status === "receded") {
+          setVoteFeedback("Status diperbarui menjadi sudah surut.");
+        } else {
+          const count = data.report?.recededVotes ?? 1;
+          const req = data.report?.recededRequired ?? 2;
+          setVoteFeedback(
+            `Suara surut tercatat (${count}/${req}). Butuh ${Math.max(1, req - count)} warga lagi atau foto bukti surut.`
+          );
+        }
+      } else {
+        setVoteFeedback("Laporan penyalahgunaan dikirim untuk ditinjau.");
+      }
     } catch {
       setVoteFeedback("Koneksi gagal saat mengirim verifikasi.");
     } finally {
+      setVoting(null);
+    }
+  }
+
+  async function handleRecededEvidenceFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !item.isLiveReport) return;
+    setVoting("receded-photo");
+    setVoteFeedback(null);
+    try {
+      const processed = await processReportPhoto(file, item.coordinates);
+      await handleVote("receded", {
+        originalDataUrl: processed.originalDataUrl,
+        thumbDataUrl: processed.thumbDataUrl,
+        phash: processed.phash,
+      });
+    } catch (err) {
+      setVoteFeedback(
+        err instanceof Error ? err.message : "Gagal memproses foto bukti surut."
+      );
       setVoting(null);
     }
   }
@@ -149,6 +195,12 @@ export function ReportDetailSheet({
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0E4A2E] px-2 py-0.5 text-[10px] font-bold text-white">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         <span>Lokasi cocok</span>
+                      </span>
+                    ) : null}
+                    {isUnverified ? (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950 ring-1 ring-amber-400/70">
+                        <AlertCircle className="h-3 w-3" aria-hidden="true" />
+                        <span>Belum terverifikasi</span>
                       </span>
                     ) : null}
                   </div>
@@ -231,9 +283,40 @@ export function ReportDetailSheet({
                   className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#EAF3FB] px-2.5 text-xs font-bold text-[#1E3A8A] hover:bg-[#dcebfa] disabled:opacity-60"
                 >
                   <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{item.status === "receded" ? "Sudah surut" : "Tandai surut"}</span>
+                  <span>
+                    {item.status === "receded"
+                      ? "Sudah surut"
+                      : recededVotes > 0
+                        ? `Tandai surut (${recededVotes}/2)`
+                        : "Tandai surut"}
+                  </span>
                 </button>
               </div>
+              {item.status !== "receded" ? (
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    ref={recededPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleRecededEvidenceFile}
+                    className="sr-only"
+                    aria-label="Unggah foto bukti genangan sudah surut"
+                  />
+                  <button
+                    type="button"
+                    disabled={voting !== null}
+                    onClick={() => recededPhotoInputRef.current?.click()}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#1E3A8A]/20 bg-[#FAF8F3] px-3 text-[11px] font-bold text-[#16326E] hover:bg-[#EEF4FB] disabled:opacity-60"
+                  >
+                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {voting === "receded-photo"
+                        ? "Memproses foto bukti surut..."
+                        : "Surut langsung dengan foto bukti (tanpa EXIF)"}
+                    </span>
+                  </button>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between gap-2">
                 {voteFeedback ? (
                   <span role="status" className="text-[11px] font-semibold text-[#0E4A2E]">

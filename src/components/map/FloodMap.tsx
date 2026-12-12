@@ -116,6 +116,7 @@ function mapLiveReportToMarker(r: PublicFloodReport, order: number): DetailMarke
     isPreviewSample: isTpl,
     isLiveReport: true,
     confirms: r.confirms,
+    recededVotes: r.recededVotes ?? 0,
     photoGeoOk: r.photoGeoOk,
     sourceName: r.sourceName || "Laporan Warga",
     sourceDate: r.sourceDate || formatRelativeMinutes(r.createdAt),
@@ -1081,7 +1082,10 @@ export function FloodMap() {
   );
 
   const handleVoteUpdated = useCallback(
-    (reportId: string, patch: { status?: "active" | "receded"; confirms?: number }) => {
+    (
+      reportId: string,
+      patch: { status?: "active" | "receded"; confirms?: number; recededVotes?: number }
+    ) => {
       recordBadgeActivity({ type: "vote_cast" });
       notifyRealtimeReportChange();
       setFeed((prev) => ({
@@ -1092,6 +1096,7 @@ export function FloodMap() {
                 ...r,
                 status: patch.status ?? r.status,
                 confirms: patch.confirms ?? r.confirms,
+                recededVotes: patch.recededVotes ?? r.recededVotes,
               }
             : r
         ),

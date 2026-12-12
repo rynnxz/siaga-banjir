@@ -133,8 +133,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: "Token perangkat anonim tidak valid." }, { status: 400, headers: corsHeaders });
     }
 
-    // Verifikasi Cloudflare Turnstile bila TURNSTILE_SECRET_KEY disetel
-    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    // Fail-closed di produksi: Turnstile wajib aktif kecuali mode dev eksplisit
+    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY")?.trim();
+    const allowUnverifiedDev = Deno.env.get("ALLOW_UNVERIFIED_DEV") === "true";
+    if (!turnstileSecret && !allowUnverifiedDev) {
+      return Response.json(
+        { error: "Verifikasi anti-bot Turnstile belum dikonfigurasi di server." },
+        { status: 503, headers: corsHeaders }
+      );
+    }
     if (turnstileSecret) {
       if (!body.turnstileToken) {
         return Response.json({ error: "Verifikasi anti-bot Turnstile diperlukan." }, { status: 403, headers: corsHeaders });

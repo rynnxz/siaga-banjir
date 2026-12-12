@@ -17,6 +17,8 @@ import {
 import { hasExifMetadataBytes, isLikelyDuplicateHash } from "@/lib/photo";
 import type { SubmitReportPayload, VoteReportPayload } from "@/lib/validators/report";
 
+export const RECEDED_VOTES_REQUIRED = 2;
+
 export interface PublicFloodReport {
   id: string;
   createdAt: string;
@@ -37,6 +39,7 @@ export interface PublicFloodReport {
   confirms: number;
   denies: number;
   abuseFlags: number;
+  recededVotes?: number;
   photoGeoOk: boolean | null;
   thumbUrls: string[];
   isLocalPreview: boolean;
@@ -126,6 +129,7 @@ function buildTemplateReports(): StoredLocalReport[] {
       confirms: m.status === "active" ? Math.max(1, 3 - Math.floor(idx / 2)) : 2,
       denies: 0,
       abuseFlags: 0,
+      recededVotes: m.status === "receded" ? RECEDED_VOTES_REQUIRED : 0,
       photoGeoOk: true,
       thumbUrls: [m.photoDataUri],
       isLocalPreview: true,
@@ -304,6 +308,7 @@ function mapSupabaseRowToPublicReport(
     confirms: Number(row.confirms ?? 0),
     denies: Number(row.denies ?? 0),
     abuseFlags: Number(row.abuse_flags ?? 0),
+    recededVotes: row.status === "receded" ? RECEDED_VOTES_REQUIRED : 0,
     photoGeoOk: row.photo_geo_ok ?? null,
     thumbUrls,
     isLocalPreview: false,
@@ -387,9 +392,19 @@ export function loadHistoricalFloodPoints(): HistoricalPoint[] {
   return pts;
 }
 
+export function isTurnstileRequiredEnvironment(): boolean {
+  return (
+    process.env.NODE_ENV === "production" ||
+    process.env.VERCEL_ENV === "production"
+  );
+}
+
 export async function verifyTurnstileToken(token: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secret) return true;
+  if (!secret) {
+    // Fail-closed di produksi: Turnstile tidak boleh diam-diam nonaktif saat env kosong.
+    return !isTurnstileRequiredEnvironment();
+  }
   if (!token) return false;
   try {
     const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -521,6 +536,28 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
         mapSupabaseRowToPublicReport(row as SupabaseFloodRow, { supabaseUrl })
       );
 
+      if (reports.length > 0) {
+        const ids = reports.map((r) => r.id);
+        const { data: recRows } = await supabase
+          .from("report_votes")
+          .select("report_id")
+          .in("report_id", ids)
+          .eq("vote_type", "receded");
+
+        if (Array.isArray(recRows)) {
+          const recCounts = new Map<string, number>();
+          for (const vr of recRows as { report_id?: string }[]) {
+            if (!vr.report_id) continue;
+            recCounts.set(vr.report_id, (recCounts.get(vr.report_id) ?? 0) + 1);
+          }
+          for (const rep of reports) {
+            const count = recCounts.get(rep.id) ?? 0;
+            rep.recededVotes =
+              rep.status === "receded" ? Math.max(count, RECEDED_VOTES_REQUIRED) : count;
+          }
+        }
+      }
+
       const { data: unionRows } = await supabase.rpc("get_unioned_active_floods");
       const unionedFloods: GeoJSON.FeatureCollection = Array.isArray(unionRows)
         ? {
@@ -581,6 +618,7 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
       confirms: r.confirms,
       denies: r.denies,
       abuseFlags: r.abuseFlags,
+      recededVotes: r.recededVotes ?? 0,
       photoGeoOk: r.photoGeoOk,
       thumbUrls: r.thumbUrls,
       isLocalPreview: true,
@@ -602,6 +640,15 @@ export async function getReportsFeed(): Promise<ReportsFeedResponse> {
 export async function createFloodReport(
   payload: SubmitReportPayload
 ): Promise<{ status: number; body: Record<string, unknown> }> {
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!turnstileSecret && isTurnstileRequiredEnvironment()) {
+    return {
+      status: 503,
+      body: {
+        error: "Verifikasi anti-bot Turnstile belum dikonfigurasi di server produksi.",
+      },
+    };
+  }
   if (!(await verifyTurnstileToken(payload.turnstileToken))) {
     return { status: 403, body: { error: "Verifikasi anti-bot Turnstile gagal." } };
   }
@@ -796,6 +843,7 @@ export async function createFloodReport(
     confirms: 0,
     denies: 0,
     abuseFlags: 0,
+    recededVotes: 0,
     photoGeoOk: anyGeoOk,
     thumbUrls: decodedPhotos.map((p) => p.thumbDataUrl),
     isLocalPreview: true,
@@ -833,6 +881,7 @@ export async function createFloodReport(
         confirms: record.confirms,
         denies: record.denies,
         abuseFlags: record.abuseFlags,
+        recededVotes: record.recededVotes ?? 0,
         photoGeoOk: record.photoGeoOk,
         thumbUrls: record.thumbUrls,
         isLocalPreview: true,
@@ -845,6 +894,39 @@ export async function voteOnFloodReport(
   reportId: string,
   payload: VoteReportPayload
 ): Promise<{ status: number; body: Record<string, unknown> }> {
+  let decodedEvidence: {
+    orig: Uint8Array;
+    thumb: Uint8Array;
+    mime: string;
+    phash: string;
+    thumbDataUrl: string;
+  } | null = null;
+
+  if (payload.voteType === "receded" && payload.evidencePhoto) {
+    const orig = decodeBase64DataUrl(payload.evidencePhoto.originalDataUrl);
+    const thumb = decodeBase64DataUrl(payload.evidencePhoto.thumbDataUrl);
+    if (!orig || !thumb) {
+      return { status: 400, body: { error: "Format biner foto bukti surut tidak valid." } };
+    }
+    if (orig.bytes.byteLength > 524_288) {
+      return { status: 400, body: { error: "Ukuran foto bukti surut melebihi batas 500 KB." } };
+    }
+    if (hasExifMetadataBytes(orig.bytes) || hasExifMetadataBytes(thumb.bytes)) {
+      return {
+        status: 400,
+        body: { error: "Foto bukti surut ditolak karena masih mengandung metadata EXIF." },
+      };
+    }
+    decodedEvidence = {
+      orig: orig.bytes,
+      thumb: thumb.bytes,
+      mime: orig.mime,
+      phash: payload.evidencePhoto.phash ?? "0000000000000000",
+      thumbDataUrl: payload.evidencePhoto.thumbDataUrl,
+    };
+  }
+
+  const hasValidEvidencePhoto = Boolean(decodedEvidence);
   const deviceHash = hashDevice(payload.clientDeviceId);
   const supabase = getSupabaseServerClient();
 
@@ -867,11 +949,55 @@ export async function voteOnFloodReport(
       }
 
       const patch: Record<string, unknown> = {};
+      let recededVotesCount: number | undefined;
+
       if (payload.voteType === "confirm") {
         patch.confirms = (report.confirms ?? 0) + 1;
         if (report.status === "pending") patch.status = "active";
       } else if (payload.voteType === "receded") {
-        patch.status = "receded";
+        if (decodedEvidence) {
+          const ext =
+            decodedEvidence.mime === "image/webp"
+              ? "webp"
+              : decodedEvidence.mime === "image/png"
+                ? "png"
+                : "jpg";
+          const stamp = Date.now();
+          const origPath = `originals/${reportId}/receded-${stamp}.${ext}`;
+          const thumbPath = `thumbs/${reportId}/receded-${stamp}.${ext}`;
+          const [u1, u2] = await Promise.all([
+            supabase.storage
+              .from("report-photos")
+              .upload(origPath, decodedEvidence.orig, { contentType: decodedEvidence.mime }),
+            supabase.storage
+              .from("report-photos-public")
+              .upload(thumbPath, decodedEvidence.thumb, { contentType: decodedEvidence.mime }),
+          ]);
+          if (u1.error || u2.error) {
+            return {
+              status: 500,
+              body: { error: "Gagal mengunggah foto bukti surut ke Supabase Storage." },
+            };
+          }
+          await supabase.from("report_photos").insert({
+            report_id: reportId,
+            storage_path: origPath,
+            thumb_path: thumbPath,
+            phash: decodedEvidence.phash,
+          });
+        }
+
+        const { count: recCount } = await supabase
+          .from("report_votes")
+          .select("id", { count: "exact", head: true })
+          .eq("report_id", reportId)
+          .eq("vote_type", "receded");
+
+        recededVotesCount = Math.max(1, recCount ?? 1);
+        // K-6: status Surut butuh >=2 suara warga atau 1 suara + foto bukti.
+        if (recededVotesCount >= RECEDED_VOTES_REQUIRED || hasValidEvidencePhoto) {
+          patch.status = "receded";
+        }
       } else if (payload.voteType === "deny") {
         patch.denies = (report.denies ?? 0) + 1;
       } else if (payload.voteType === "abuse") {
@@ -880,14 +1006,36 @@ export async function voteOnFloodReport(
         if (nextAbuse >= 3) patch.status = "rejected";
       }
 
-      const { data: updated } = await supabase
-        .from("flood_reports")
-        .update(patch)
-        .eq("id", reportId)
-        .select("id, status, confirms, denies")
-        .single();
+      let finalReport = {
+        id: report.id,
+        status: report.status,
+        confirms: report.confirms ?? 0,
+        denies: report.denies ?? 0,
+      };
 
-      return { status: 200, body: { storageMode: "supabase", report: updated } };
+      if (Object.keys(patch).length > 0) {
+        const { data: updated } = await supabase
+          .from("flood_reports")
+          .update(patch)
+          .eq("id", reportId)
+          .select("id, status, confirms, denies")
+          .single();
+        if (updated) {
+          finalReport = updated;
+        }
+      }
+
+      return {
+        status: 200,
+        body: {
+          storageMode: "supabase",
+          report: {
+            ...finalReport,
+            recededVotes: recededVotesCount,
+            recededRequired: RECEDED_VOTES_REQUIRED,
+          },
+        },
+      };
     }
 
     if (voteErr.code === "23505") {
@@ -917,7 +1065,14 @@ export async function voteOnFloodReport(
     target.confirms += 1;
     if (target.status === "pending") target.status = "active";
   } else if (payload.voteType === "receded") {
-    target.status = "receded";
+    target.recededVotes = (target.recededVotes ?? 0) + 1;
+    if (decodedEvidence) {
+      target.thumbUrls = [...target.thumbUrls, decodedEvidence.thumbDataUrl];
+    }
+    // K-6: status Surut butuh >=2 suara warga atau 1 suara + foto bukti.
+    if (target.recededVotes >= RECEDED_VOTES_REQUIRED || hasValidEvidencePhoto) {
+      target.status = "receded";
+    }
   } else if (payload.voteType === "deny") {
     target.denies += 1;
   } else if (payload.voteType === "abuse") {
@@ -934,6 +1089,8 @@ export async function voteOnFloodReport(
         status: target.status,
         confirms: target.confirms,
         denies: target.denies,
+        recededVotes: target.recededVotes ?? 0,
+        recededRequired: RECEDED_VOTES_REQUIRED,
       },
     },
   };

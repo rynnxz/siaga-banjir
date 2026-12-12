@@ -66,9 +66,22 @@ export const submitReportSchema = z.object({
   }
 );
 
+export const voteEvidencePhotoSchema = z.object({
+  originalDataUrl: z
+    .string()
+    .regex(/^data:image\/(webp|jpeg|png);base64,/, "Format foto bukti harus WebP, JPG, atau PNG.")
+    .max(750_000, "Ukuran foto bukti melebihi batas 500 KB."),
+  thumbDataUrl: z
+    .string()
+    .regex(/^data:image\/(webp|jpeg|png);base64,/, "Format thumbnail bukti tidak valid.")
+    .max(280_000, "Ukuran thumbnail bukti terlalu besar."),
+  phash: z.string().regex(/^[0-9a-f]{16}$/i, "Hash foto bukti tidak valid.").optional(),
+});
+
 export const voteReportSchema = z.object({
   voteType: z.enum(["confirm", "receded", "deny", "abuse"]),
   clientDeviceId: z.string().trim().min(8).max(128),
+  evidencePhoto: voteEvidencePhotoSchema.optional(),
 });
 
 export type SubmitReportPayload = z.infer<typeof submitReportSchema>;

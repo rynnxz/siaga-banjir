@@ -18,7 +18,7 @@ vi.mock("@supabase/supabase-js", () => ({
   })),
 }));
 
-import { createFloodReport, getReportsFeed } from "@/lib/server/reportsStore";
+import { createFloodReport, getReportsFeed, voteOnFloodReport } from "@/lib/server/reportsStore";
 
 const CLEAN_WEBP =
   "data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=";
@@ -250,5 +250,75 @@ describe("A-02: Supabase Live Path Response Shape (Mocked Client)", () => {
     ]);
     expect(feed.reports[1].centroid).toHaveLength(2);
     expect(Number.isFinite(feed.reports[1].centroid[0])).toBe(true);
+  });
+
+  it("requires >=2 receded votes on Supabase path before flipping active to receded (A-04/K-6)", async () => {
+    let recededVotesInDb = 0;
+    const mockUpdate = vi.fn(() => ({
+      eq: () => ({
+        select: () => ({
+          single: () =>
+            Promise.resolve({
+              data: { id: "rep-supa-vote", status: "receded", confirms: 1, denies: 0 },
+              error: null,
+            }),
+        }),
+      }),
+    }));
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === "report_votes") {
+        return {
+          insert: () => {
+            recededVotesInDb += 1;
+            return Promise.resolve({ error: null });
+          },
+          select: () => ({
+            eq: () => ({
+              eq: () => Promise.resolve({ count: recededVotesInDb, error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "flood_reports") {
+        return {
+          select: () => ({
+            eq: () => ({
+              single: () =>
+                Promise.resolve({
+                  data: {
+                    id: "rep-supa-vote",
+                    status: "active",
+                    confirms: 1,
+                    denies: 0,
+                    abuse_flags: 0,
+                  },
+                  error: null,
+                }),
+            }),
+          }),
+          update: mockUpdate,
+        };
+      }
+      throw new Error(`Unexpected table: ${table}`);
+    });
+
+    const v1 = await voteOnFloodReport("rep-supa-vote", {
+      voteType: "receded",
+      clientDeviceId: "supa-voter-0001",
+    });
+    expect(v1.status).toBe(200);
+    expect((v1.body.report as { status: string; recededVotes: number }).status).toBe("active");
+    expect((v1.body.report as { recededVotes: number }).recededVotes).toBe(1);
+    expect(mockUpdate).not.toHaveBeenCalled();
+
+    const v2 = await voteOnFloodReport("rep-supa-vote", {
+      voteType: "receded",
+      clientDeviceId: "supa-voter-0002",
+    });
+    expect(v2.status).toBe(200);
+    expect((v2.body.report as { status: string; recededVotes: number }).status).toBe("receded");
+    expect((v2.body.report as { recededVotes: number }).recededVotes).toBe(2);
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
   });
 });

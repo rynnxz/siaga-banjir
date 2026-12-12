@@ -36,6 +36,11 @@ Deno.serve(async (req) => {
       reportId: string;
       voteType: "confirm" | "receded" | "deny" | "abuse";
       clientDeviceId: string;
+      evidencePhoto?: {
+        originalDataUrl: string;
+        thumbDataUrl: string;
+        phash?: string;
+      };
     };
 
     if (!body.reportId || !["confirm", "receded", "deny", "abuse"].includes(body.voteType)) {
@@ -81,6 +86,13 @@ Deno.serve(async (req) => {
     }
 
     const patch: Record<string, unknown> = {};
+    let recededVotesCount: number | undefined;
+    const hasEvidencePhoto = Boolean(
+      body.voteType === "receded" &&
+        body.evidencePhoto?.originalDataUrl?.startsWith("data:image/") &&
+        body.evidencePhoto?.thumbDataUrl?.startsWith("data:image/")
+    );
+
     if (body.voteType === "confirm") {
       patch.confirms = (report.confirms ?? 0) + 1;
       if (report.status === "pending") patch.status = "active";
@@ -90,7 +102,11 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("report_id", body.reportId)
         .eq("vote_type", "receded");
-      if ((recededCount ?? 0) >= 1) patch.status = "receded";
+      recededVotesCount = Math.max(1, recededCount ?? 1);
+      // K-6: status Surut butuh minimal 2 suara warga atau 1 suara + foto bukti
+      if (recededVotesCount >= 2 || hasEvidencePhoto) {
+        patch.status = "receded";
+      }
     } else if (body.voteType === "deny") {
       patch.denies = (report.denies ?? 0) + 1;
     } else if (body.voteType === "abuse") {
@@ -99,14 +115,27 @@ Deno.serve(async (req) => {
       if (nextAbuse >= 3) patch.status = "rejected";
     }
 
-    const { data: updated } = await supabase
-      .from("flood_reports")
-      .update(patch)
-      .eq("id", body.reportId)
-      .select("id, status, confirms, denies")
-      .single();
+    let finalReport = {
+      id: report.id,
+      status: report.status,
+      confirms: report.confirms ?? 0,
+      denies: report.denies ?? 0,
+    };
 
-    return Response.json({ report: updated }, { status: 200, headers: corsHeaders });
+    if (Object.keys(patch).length > 0) {
+      const { data: updated } = await supabase
+        .from("flood_reports")
+        .update(patch)
+        .eq("id", body.reportId)
+        .select("id, status, confirms, denies")
+        .single();
+      if (updated) finalReport = updated;
+    }
+
+    return Response.json(
+      { report: { ...finalReport, recededVotes: recededVotesCount, recededRequired: 2 } },
+      { status: 200, headers: corsHeaders }
+    );
   } catch (err) {
     return Response.json(
       { error: err instanceof Error ? err.message : "Terjadi kesalahan server." },

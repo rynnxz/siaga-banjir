@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   __resetLocalReportsForTests,
   __seedTemplateReportsForPreview,
   createFloodReport,
   expireLocalReports,
   getReportsFeed,
+  verifyTurnstileToken,
   voteOnFloodReport,
 } from "@/lib/server/reportsStore";
 import type { SubmitReportPayload } from "@/lib/validators/report";
@@ -122,10 +123,52 @@ describe("Reports Store Security, Buffer, Votes & 24h Expire", () => {
     const vDup = await voteOnFloodReport(rep.id, { voteType: "confirm", clientDeviceId: "voter-device-001" });
     expect(vDup.status).toBe(409);
 
-    // Receded vote
-    const vRec = await voteOnFloodReport(rep.id, { voteType: "receded", clientDeviceId: "voter-device-002" });
-    expect(vRec.status).toBe(200);
-    expect((vRec.body.report as { status: string }).status).toBe("receded");
+    // Receded vote (K-6): 1st vote without proof photo must NOT immediately flip active -> receded
+    const vRec1 = await voteOnFloodReport(rep.id, { voteType: "receded", clientDeviceId: "voter-device-002" });
+    expect(vRec1.status).toBe(200);
+    expect((vRec1.body.report as { status: string; recededVotes: number }).status).toBe("active");
+    expect((vRec1.body.report as { recededVotes: number }).recededVotes).toBe(1);
+
+    // 2nd distinct voter flips status to receded
+    const vRec2 = await voteOnFloodReport(rep.id, { voteType: "receded", clientDeviceId: "voter-device-003" });
+    expect(vRec2.status).toBe(200);
+    expect((vRec2.body.report as { status: string; recededVotes: number }).status).toBe("receded");
+    expect((vRec2.body.report as { recededVotes: number }).recededVotes).toBe(2);
+
+    // Create another active report and verify 1 receded vote WITH clean evidence photo flips immediately
+    const withPhotoRes = await createFloodReport(
+      makePayload({
+        clientDeviceId: "photo-recede-owner-001",
+        photos: [{ originalDataUrl: CLEAN_WEBP, thumbDataUrl: CLEAN_WEBP, phash: "5555666677778888", photoGeoOk: null }],
+      })
+    );
+    expect(withPhotoRes.status).toBe(201);
+    const withPhotoRep = withPhotoRes.body.report as { id: string; status: string };
+
+    // Evidence photo containing EXIF must be rejected with 400
+    const badProof = await voteOnFloodReport(withPhotoRep.id, {
+      voteType: "receded",
+      clientDeviceId: "voter-photo-001",
+      evidencePhoto: {
+        originalDataUrl: EXIF_JPEG,
+        thumbDataUrl: CLEAN_WEBP,
+        phash: "1234567890abcdef",
+      },
+    });
+    expect(badProof.status).toBe(400);
+
+    // Clean evidence photo flips immediately on 1 vote
+    const goodProof = await voteOnFloodReport(withPhotoRep.id, {
+      voteType: "receded",
+      clientDeviceId: "voter-photo-001",
+      evidencePhoto: {
+        originalDataUrl: CLEAN_WEBP,
+        thumbDataUrl: CLEAN_WEBP,
+        phash: "1234567890abcdef",
+      },
+    });
+    expect(goodProof.status).toBe(200);
+    expect((goodProof.body.report as { status: string }).status).toBe("receded");
 
     // Create another active report and verify >24h auto-expire removes it from active feed
     const activeRes = await createFloodReport(
@@ -161,5 +204,22 @@ describe("Reports Store Security, Buffer, Votes & 24h Expire", () => {
     });
     expect(voted.status).toBe(200);
     expect((voted.body.report as { confirms: number }).confirms).toBe(first.confirms + 1);
+  });
+
+  it("fails closed when Turnstile secret is missing in production environment (A-04)", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    try {
+      expect(await verifyTurnstileToken("")).toBe(false);
+      const blocked = await createFloodReport(
+        makePayload({
+          photos: [{ originalDataUrl: CLEAN_WEBP, thumbDataUrl: CLEAN_WEBP, phash: "abcdef0123456789", photoGeoOk: true }],
+        })
+      );
+      expect(blocked.status).toBe(503);
+      expect(String(blocked.body.error)).toContain("Turnstile");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
