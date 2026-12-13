@@ -190,7 +190,7 @@ export function HistoryDashboard({
         };
 
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 md:pb-10 sm:px-6">
+    <main className="mx-auto min-h-dvh max-w-6xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-10">
       {/* Header halaman editorial ringkas + 2 sub-tab inti */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#16326E]/15 pb-4">
         <div>
@@ -523,7 +523,7 @@ export function HistoryDashboard({
           {/* 4 Kartu KPI */}
           <section
             aria-label="Ringkasan angka utama"
-            className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4"
+            className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
           >
             <div className="rounded-2xl bg-[#16326E] p-3.5 text-white shadow-xs">
               <p className="text-[10px] font-semibold text-blue-200 uppercase">

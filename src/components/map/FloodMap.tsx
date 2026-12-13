@@ -80,6 +80,7 @@ export function FloodMap() {
 
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [layerMenuOpen, setLayerMenuOpen] = useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState<MapOverlayPanel>(null);
   const [locating, setLocating] = useState(false);
@@ -742,6 +743,8 @@ export function FloodMap() {
         }
 
         setLayerMenuOpen(false);
+        setMobileFilterOpen(false);
+        setTimelineOpen(false);
         setWhatIfOpen(false);
         setAiOpen(false);
         setSelectedH3Cell({
@@ -1057,6 +1060,7 @@ export function FloodMap() {
 
   const activeTimelineSlot = timelineSlots[timelineIdx] ?? null;
   const hasRightPanel = Boolean(selectedH3Cell) || whatIfOpen || aiOpen;
+  const hasMobileSheetOpen = hasRightPanel || layerMenuOpen;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#BBD6F0]">
@@ -1070,7 +1074,7 @@ export function FloodMap() {
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-4"
+          className="pointer-events-none fixed inset-x-0 top-[156px] z-30 flex justify-center px-4 sm:top-[160px] md:left-[84px] md:top-4 lg:left-[216px]"
         >
           <div className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E3A8A] shadow-md ring-1 ring-[#1E3A8A]/15">
             Memuat peta risiko 3D &amp; grid H3 Sumatera Utara...
@@ -1106,16 +1110,29 @@ export function FloodMap() {
       ) : null}
 
       {/* Kontrol atas: Pencarian wilayah + Switcher Wilayah/Kategori + Nowcast (kiri) & Kapsul 2D/3D/Layer (kanan) */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 md:left-[84px] lg:left-[216px]">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 md:left-[84px] lg:left-[216px]">
         <MapControls
           regionScope={regionScope}
           floodCategory={floodCategory}
           loadingScope={loadingScope}
+          mobileFilterOpen={mobileFilterOpen}
+          hideAlertOnMobile={hasMobileSheetOpen}
+          onMobileFilterOpenChange={(nextOpen) => {
+            setMobileFilterOpen(nextOpen);
+            if (nextOpen) {
+              setLayerMenuOpen(false);
+              setTimelineOpen(false);
+              setSelectedH3Cell(null);
+              setWhatIfOpen(false);
+              setAiOpen(false);
+            }
+          }}
           onChangeRegionScope={(sc) => handleChangeRegionScope(sc)}
           onChangeFloodCategory={handleChangeFloodCategory}
           onJumpKelurahan={handleJumpKelurahan}
           onOpenWeather={() => {
             setLayerMenuOpen(false);
+            setMobileFilterOpen(false);
             setActiveOverlay("cuaca");
           }}
           alertBanner={nowcastBanner}
@@ -1137,6 +1154,8 @@ export function FloodMap() {
           onOpenChange={(nextOpen) => {
             setLayerMenuOpen(nextOpen);
             if (nextOpen) {
+              setMobileFilterOpen(false);
+              setTimelineOpen(false);
               setSelectedH3Cell(null);
               setWhatIfOpen(false);
               setAiOpen(false);
@@ -1146,8 +1165,8 @@ export function FloodMap() {
       </div>
 
       {toast ? (
-        <div className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4 md:left-[84px] lg:left-[216px]">
-          <div className="rounded-full bg-[#16326E] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-lg">
+        <div className="pointer-events-none fixed inset-x-0 top-[156px] z-50 flex justify-center px-4 sm:top-[160px] md:left-[84px] md:top-4 lg:left-[216px]">
+          <div className="max-w-[90vw] rounded-full bg-[#16326E] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-lg">
             {toast}
           </div>
         </div>
@@ -1155,34 +1174,34 @@ export function FloodMap() {
 
       {/* Dock bawah: Onboarding 1x · Timeline Cuaca · Dock 3 Aksi (Cuaca 3 Hari · Simulator What-If · Tanya AI) */}
       <div
-        className={`pointer-events-none fixed inset-x-0 bottom-[76px] z-20 flex flex-col items-center gap-2 px-3 md:bottom-4 md:left-[84px] lg:left-[216px] ${
-          hasRightPanel ? "hidden md:flex md:pr-[420px]" : "flex"
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(82px+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2 px-3 md:bottom-4 md:left-[84px] lg:left-[216px] ${
+          hasMobileSheetOpen ? "hidden md:flex md:pr-[436px]" : "flex"
         }`}
       >
-        {showOnboarding && !timelineOpen ? (
+        {showOnboarding && !timelineOpen && !mobileFilterOpen && !hasMobileSheetOpen ? (
           <div
             role="region"
             aria-label="Panduan singkat Peta Banjir Medan"
-            className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#FFFDF8] px-3 py-1.5 text-[11px] font-bold text-[#16326E] shadow-[0_8px_20px_rgba(14,34,80,0.22)] ring-1 ring-[#F0A818]/75"
+            className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl bg-[#FFFDF8] px-3 py-1.5 text-[10.5px] font-bold text-[#16326E] shadow-[0_8px_20px_rgba(14,34,80,0.22)] ring-1 ring-[#F0A818]/75 sm:text-[11px]"
           >
             <span className="inline-flex items-center gap-1">
               <Hexagon className="h-3.5 w-3.5 text-[#1B67D1]" aria-hidden="true" />
-              Ketuk Sel H3
+              Ketuk H3
             </span>
             <span aria-hidden="true" className="text-slate-400">·</span>
             <span className="inline-flex items-center gap-1">
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#0E4A2E]" aria-hidden="true" />
-              Uji What-If 3D
+              What-If 3D
             </span>
             <span aria-hidden="true" className="text-slate-400">·</span>
             <span className="inline-flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
-              Tanya AI Analis
+              Tanya AI
             </span>
             <button
               type="button"
               onClick={dismissOnboarding}
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-3 text-[11px] font-extrabold text-white hover:bg-[#0E2250]"
+              className="inline-flex min-h-9 items-center rounded-xl bg-[#16326E] px-2.5 text-[10.5px] font-extrabold text-white hover:bg-[#0E2250] sm:min-h-10 sm:px-3"
             >
               Paham
             </button>
@@ -1215,11 +1234,25 @@ export function FloodMap() {
           whatIfImpactedCount={whatIfResult?.impactedCells ?? null}
           aiOpen={aiOpen}
           geminiConfigured={aiStatus?.geminiConfigured ?? null}
-          onToggleTimeline={() => setTimelineOpen((v) => !v)}
+          onToggleTimeline={() => {
+            setTimelineOpen((prev) => {
+              const next = !prev;
+              if (next) {
+                setMobileFilterOpen(false);
+                setLayerMenuOpen(false);
+                setSelectedH3Cell(null);
+                setWhatIfOpen(false);
+                setAiOpen(false);
+              }
+              return next;
+            });
+          }}
           onToggleWhatIf={() => {
             setWhatIfOpen((prev) => {
               const next = !prev;
               if (next) {
+                setMobileFilterOpen(false);
+                setTimelineOpen(false);
                 setSelectedH3Cell(null);
                 setAiOpen(false);
                 setLayerMenuOpen(false);
@@ -1232,6 +1265,8 @@ export function FloodMap() {
             setAiOpen((prev) => {
               const next = !prev;
               if (next) {
+                setMobileFilterOpen(false);
+                setTimelineOpen(false);
                 setWhatIfOpen(false);
                 setLayerMenuOpen(false);
               }

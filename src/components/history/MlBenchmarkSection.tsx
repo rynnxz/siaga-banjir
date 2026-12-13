@@ -44,9 +44,12 @@ function MlChartPanel({
     instanceRef.current = chart;
     chart.setOption(option);
 
+    const ro = new ResizeObserver(() => chart.resize());
+    ro.observe(containerRef.current);
     const onResize = () => chart.resize();
     window.addEventListener("resize", onResize);
     return () => {
+      ro.disconnect();
       window.removeEventListener("resize", onResize);
       chart.dispose();
       instanceRef.current = null;
@@ -103,7 +106,13 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
 
   const modelComparisonOption = useMemo<echarts.EChartsCoreOption>(() => {
     const models = bench?.models ?? [];
-    const names = models.map((m) => m.name);
+    const names = models.map((m) =>
+      m.id === "hypothesis_baseline"
+        ? "Hipotesis\nFisik"
+        : m.id === "logistic_regression"
+          ? "Logistic\nRegression"
+          : "Random\nForest"
+    );
 
     return {
       tooltip: {
@@ -112,13 +121,14 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
       },
       legend: {
         top: 0,
+        type: "scroll",
         textStyle: { color: "#1E293B", fontSize: 10 },
       },
-      grid: { left: 42, right: 16, top: 44, bottom: 32 },
+      grid: { left: 8, right: 12, top: 42, bottom: 14, containLabel: true },
       xAxis: {
         type: "category",
         data: names,
-        axisLabel: { color: "#16326E", fontSize: 11, fontWeight: "bold" },
+        axisLabel: { color: "#16326E", fontSize: 10.5, fontWeight: "bold", interval: 0 },
       },
       yAxis: {
         type: "value",
@@ -192,9 +202,10 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
       },
       legend: {
         top: 0,
+        type: "scroll",
         textStyle: { color: "#1E293B", fontSize: 10 },
       },
-      grid: { left: 146, right: 20, top: 40, bottom: 26 },
+      grid: { left: 8, right: 16, top: 40, bottom: 20, containLabel: true },
       xAxis: {
         type: "value",
         name: "%",
@@ -205,7 +216,13 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
       yAxis: {
         type: "category",
         data: shortLabels,
-        axisLabel: { color: "#0F172A", fontSize: 10.5, fontWeight: "bold" },
+        axisLabel: {
+          color: "#0F172A",
+          fontSize: 10,
+          fontWeight: "bold",
+          width: 118,
+          overflow: "truncate",
+        },
       },
       series: [
         {
@@ -277,8 +294,65 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
         />
       </div>
 
-      {/* Tabel Audit Metrik Lengkap */}
-      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+      {/* Kartu Audit Metrik Mobile (<768px) agar bebas geser tabel sempit */}
+      <div className="mt-4 space-y-2.5 md:hidden">
+        {bench.models.map((m) => {
+          const isBestCv = m.id === bench.best_cv_model_id;
+          return (
+            <article
+              key={m.id}
+              className={`rounded-xl p-3 text-xs tabular-nums ring-1 ${
+                isBestCv
+                  ? "bg-[#EEF6F0]/75 ring-[#0E4A2E]/25"
+                  : "bg-[#FAF8F3]/75 ring-slate-200"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-extrabold text-[#16326E]">
+                    {m.name}
+                    {isBestCv ? (
+                      <span className="ml-1.5 rounded-full bg-[#0E4A2E] px-2 py-0.5 text-[9px] font-bold text-white">
+                        Terbaik CV
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-[10px] text-slate-600">{m.family}</p>
+                </div>
+                <span className="rounded-lg bg-white px-2 py-1 text-xs font-black text-[#16326E] ring-1 ring-[#16326E]/12">
+                  AUC {m.cv_roc_auc_mean.toFixed(3)}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[10.5px]">
+                <div className="rounded-lg bg-white px-1.5 py-1 ring-1 ring-slate-200/80">
+                  <span className="block text-[9px] text-slate-500">PR-AUC</span>
+                  <strong className="text-slate-900">{m.cv_pr_auc_mean.toFixed(3)}</strong>
+                </div>
+                <div className="rounded-lg bg-white px-1.5 py-1 ring-1 ring-slate-200/80">
+                  <span className="block text-[9px] text-slate-500">Brier / F1</span>
+                  <strong className="text-slate-900">
+                    {m.cv_brier_mean.toFixed(2)} / {m.cv_f1_mean.toFixed(2)}
+                  </strong>
+                </div>
+                <div className="rounded-lg bg-white px-1.5 py-1 ring-1 ring-slate-200/80">
+                  <span className="block text-[9px] text-slate-500">GroupKF</span>
+                  <strong className="text-[#0E4A2E]">{m.spatial_group_roc_auc_mean.toFixed(3)}</strong>
+                </div>
+              </div>
+              <p className="mt-1.5 text-[10.5px] font-semibold text-slate-700">
+                Temporal 2025-26: Fisik{" "}
+                <strong className="text-[#1B67D1]">{m.temporal_phys_roc_auc.toFixed(3)}</strong> · Hybrid{" "}
+                <strong className="text-[#0E4A2E]">
+                  {m.temporal_hybrid_roc_auc !== null ? m.temporal_hybrid_roc_auc.toFixed(3) : "N/A"}
+                </strong>
+              </p>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Tabel Audit Metrik Lengkap (>=768px) */}
+      <div className="mt-4 hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
         <table className="w-full border-collapse text-left text-xs tabular-nums">
           <thead>
             <tr className="border-b border-slate-200 bg-[#FAF8F3] text-[10.5px] font-extrabold uppercase text-[#16326E]">

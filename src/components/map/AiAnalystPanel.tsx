@@ -253,7 +253,7 @@ export function AiAnalystPanel({
       <aside
         role="dialog"
         aria-label="Panel Tanya AI Analis Risiko Banjir"
-        className="pointer-events-auto fixed inset-x-3 bottom-[80px] z-30 flex max-h-[75dvh] flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_14px_38px_rgba(14,34,80,0.36)] ring-1 ring-[#16326E]/20 sm:inset-x-auto sm:right-4 sm:w-[416px] md:bottom-4 md:max-h-[85dvh]"
+        className="pointer-events-auto fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 flex max-h-[calc(100dvh-244px)] flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_14px_38px_rgba(14,34,80,0.36)] ring-1 ring-[#16326E]/20 sm:inset-x-auto sm:right-4 sm:w-[416px] sm:max-h-[calc(100dvh-248px)] md:bottom-4 md:max-h-[calc(100dvh-168px)]"
       >
         {/* Header Navy dengan Pembeda Status API Key Gemini */}
         <div
@@ -331,12 +331,12 @@ export function AiAnalystPanel({
             </span>
           </span>
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             {geminiConfigured ? (
               <button
                 type="button"
                 onClick={() => setForceLocalMode((v) => !v)}
-                className="rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
+                className="min-h-9 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
               >
                 {forceLocalMode ? "Aktifkan Gemini Live" : "Bandingkan Lokal"}
               </button>
@@ -344,7 +344,7 @@ export function AiAnalystPanel({
             <button
               type="button"
               onClick={() => setShowKeyPopup(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
+              className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
             >
               <Info className="h-3 w-3" aria-hidden="true" />
               <span>Beda Mode</span>
@@ -521,9 +521,9 @@ export function AiAnalystPanel({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="gemini-key-popup-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E2250]/55 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E2250]/55 p-3 sm:p-4"
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#FAF8F3] p-5 shadow-2xl ring-1 ring-[#16326E]/20">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#FAF8F3] p-4 shadow-2xl ring-1 ring-[#16326E]/20 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span

@@ -79,7 +79,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
       className={
         embedded
           ? "mt-4"
-          : "mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12"
+          : "mx-auto min-h-dvh max-w-6xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-12"
       }
     >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/12 pb-3.5">
@@ -117,7 +117,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
       </header>
 
       {/* 4 KPI Eksekutif Ringkas */}
-      <section aria-label="KPI ringkasan instansi" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="KPI ringkasan instansi" className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
             Kejadian Unik

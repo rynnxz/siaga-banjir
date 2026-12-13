@@ -167,7 +167,7 @@ export function ScoreExplanationSheet({
     <aside
       role="dialog"
       aria-label="Penjelasan Flood Score sel H3"
-      className="pointer-events-auto fixed inset-x-3 bottom-[84px] z-30 max-h-[68dvh] overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/15 sm:inset-x-auto sm:right-4 sm:w-[368px] md:bottom-4 md:max-h-[82dvh]"
+      className="pointer-events-auto fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 max-h-[calc(100dvh-244px)] overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/15 sm:inset-x-auto sm:right-4 sm:w-[372px] sm:max-h-[calc(100dvh-248px)] md:bottom-4 md:max-h-[calc(100dvh-168px)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

@@ -3,6 +3,7 @@ import { Anton, Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
+import { ActionConfirmGuard } from "@/components/ui/ActionConfirmGuard";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -57,10 +58,11 @@ export default function RootLayout({
       lang="id"
       className={`${inter.variable} ${fraunces.variable} ${anton.variable}`}
     >
-      <body className="min-h-dvh bg-[#FAF8F3] text-slate-900 antialiased">
+      <body className="min-h-dvh overflow-x-hidden bg-[#FAF8F3] text-slate-900 antialiased">
         <PwaRegistrar />
+        <ActionConfirmGuard />
         <BottomNav />
-        <div className="md:pl-[84px] lg:pl-[216px]">{children}</div>
+        <div className="min-w-0 md:pl-[84px] lg:pl-[216px]">{children}</div>
       </body>
     </html>
   );

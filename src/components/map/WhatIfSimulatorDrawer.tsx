@@ -73,7 +73,7 @@ export function WhatIfSimulatorDrawer({
     <aside
       role="dialog"
       aria-label="Simulator What-If Risiko Banjir Sumatera Utara"
-      className="pointer-events-auto fixed inset-x-3 bottom-[80px] z-30 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:inset-x-auto sm:right-4 sm:w-[404px] md:bottom-4 md:max-h-[84dvh]"
+      className="pointer-events-auto fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 max-h-[calc(100dvh-244px)] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3.5 shadow-[0_14px_38px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:inset-x-auto sm:right-4 sm:w-[404px] sm:max-h-[calc(100dvh-248px)] md:bottom-4 md:max-h-[calc(100dvh-168px)]"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -110,7 +110,7 @@ export function WhatIfSimulatorDrawer({
                   key={sc}
                   type="button"
                   onClick={() => onChangeRegionScope(sc)}
-                  className={`min-h-9 rounded-lg px-1.5 py-1 text-[10px] font-extrabold transition ${
+                  className={`min-h-11 rounded-lg px-1.5 py-1 text-[10px] font-extrabold transition ${
                     active
                       ? "bg-[#16326E] text-white"
                       : "bg-[#EEF4FB] text-[#16326E] hover:bg-[#dce9f8]"
@@ -135,7 +135,7 @@ export function WhatIfSimulatorDrawer({
                   key={cat}
                   type="button"
                   onClick={() => onChangeFloodCategory(cat)}
-                  className={`min-h-9 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                  className={`min-h-11 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
                     active
                       ? "bg-[#0E4A2E] text-white"
                       : "bg-[#FAF8F3] text-slate-700 ring-1 ring-slate-200 hover:bg-[#EEF6F0]"

@@ -45,7 +45,7 @@ function RainChartCard({
         textStyle: { color: "#FFFFFF", fontSize: 12 },
         valueFormatter: (val: unknown) => `${val} mm/jam`,
       },
-      grid: { left: 42, right: 16, top: 20, bottom: 52 },
+      grid: { left: 8, right: 12, top: 20, bottom: 20, containLabel: true },
       xAxis: {
         type: "category",
         data: points.map((p) => p.label),
@@ -237,8 +237,8 @@ export function WeatherDashboard({
     <Wrapper
       className={
         embedded
-          ? "mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6"
-          : "mx-auto min-h-dvh max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12"
+          ? "mx-auto max-w-5xl px-3.5 pb-8 pt-4 sm:px-6"
+          : "mx-auto min-h-dvh max-w-6xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-12"
       }
     >
       {/* Header */}
@@ -523,6 +523,9 @@ export function WeatherDashboard({
           </p>
           <p className="mt-1 text-xs text-slate-600 tabular-nums">
             Puncak: {data.rainSummary.maxHourlyMm} mm/jam ({data.rainSummary.peakTimeLabel})
+            {typeof data.rainSummary.soilSaturationPct === "number"
+              ? ` · Tanah ${data.rainSummary.soilSaturationPct}% (${data.rainSummary.soilStatusLabel ?? "Normal"})`
+              : ""}
           </p>
         </div>
       </section>

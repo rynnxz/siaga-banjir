@@ -106,11 +106,11 @@ interface HistoryChartsProps {
 export function HistoryCharts({ data }: HistoryChartsProps) {
   const monthlyOption: echarts.EChartsCoreOption = {
     tooltip: { trigger: "axis" },
-    grid: { left: 36, right: 16, top: 18, bottom: 28 },
+    grid: { left: 8, right: 12, top: 16, bottom: 14, containLabel: true },
     xAxis: {
       type: "category",
       data: data.monthlySeries.map((m) => m.label),
-      axisLabel: { color: "#334155", fontSize: 11 },
+      axisLabel: { color: "#334155", fontSize: 10, interval: 0, rotate: 35 },
     },
     yAxis: {
       type: "value",
@@ -137,11 +137,11 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
 
   const yearlyOption: echarts.EChartsCoreOption = {
     tooltip: { trigger: "axis" },
-    grid: { left: 36, right: 20, top: 20, bottom: 28 },
+    grid: { left: 8, right: 16, top: 18, bottom: 16, containLabel: true },
     xAxis: {
       type: "category",
       data: data.yearlySeries.map((y) => String(y.year)),
-      axisLabel: { color: "#334155", fontSize: 11 },
+      axisLabel: { color: "#334155", fontSize: 10.5 },
     },
     yAxis: {
       type: "value",
@@ -170,11 +170,11 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
 
   const rankOption: echarts.EChartsCoreOption = {
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    grid: { left: 132, right: 28, top: 12, bottom: 24 },
+    grid: { left: 8, right: 28, top: 10, bottom: 18, containLabel: true },
     xAxis: {
       type: "value",
       minInterval: 1,
-      axisLabel: { color: "#334155", fontSize: 11 },
+      axisLabel: { color: "#334155", fontSize: 10.5 },
       splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
@@ -184,7 +184,13 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
           ? k.name.replace(/^Medan\s+/i, "")
           : k.name.replace(/^Kabupaten\s+/i, "Kab. ")
       ),
-      axisLabel: { color: "#0F172A", fontSize: 11, fontWeight: 600 },
+      axisLabel: {
+        color: "#0F172A",
+        fontSize: 10.5,
+        fontWeight: 600,
+        width: 104,
+        overflow: "truncate",
+      },
     },
     series: [
       {
@@ -206,18 +212,23 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
         return `${data.heatmapMatrix.kecamatanNames[kIdx]} · ${data.heatmapMatrix.monthLabels[mIdx]}: <strong>${val} kejadian</strong>`;
       },
     },
-    grid: { left: 98, right: 16, top: 10, bottom: 76 },
+    grid: { left: 8, right: 10, top: 10, bottom: 56, containLabel: true },
     xAxis: {
       type: "category",
       data: data.heatmapMatrix.monthLabels,
       splitArea: { show: true },
-      axisLabel: { color: "#334155", fontSize: 10 },
+      axisLabel: { color: "#334155", fontSize: 9.5, interval: 0, rotate: 40 },
     },
     yAxis: {
       type: "category",
       data: data.heatmapMatrix.kecamatanNames,
       splitArea: { show: true },
-      axisLabel: { color: "#0F172A", fontSize: 10 },
+      axisLabel: {
+        color: "#0F172A",
+        fontSize: 9.5,
+        width: 82,
+        overflow: "truncate",
+      },
     },
     visualMap: {
       min: 0,
@@ -225,8 +236,8 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
       calculable: false,
       orient: "horizontal",
       left: "center",
-      bottom: 6,
-      itemHeight: 140,
+      bottom: 4,
+      itemHeight: 110,
       inRange: {
         color: ["#EEF4FB", "#A6E3FA", "#49ACEF", "#1B67D1", "#0D2C87"],
       },

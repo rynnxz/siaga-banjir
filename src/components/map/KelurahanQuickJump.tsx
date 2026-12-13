@@ -192,7 +192,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   }, [allAreas, query]);
 
   return (
-    <div ref={wrapperRef} className="pointer-events-auto relative w-[calc(100vw-84px)] max-w-[324px] sm:w-[356px] sm:max-w-[356px]">
+    <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[360px]">
       <h1 className="sr-only">Peta Banjir Sumatera Utara &amp; Kota Medan: Analitik Spasial 3D/2D &amp; AI</h1>
       <div className="flex h-12 items-center gap-2 rounded-2xl bg-[#FAF8F3] px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/15">
         <span className="md:hidden">
@@ -241,7 +241,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
         <div
           role="listbox"
           aria-label="Daftar wilayah Sumatera Utara, Deli Serdang, dan Kota Medan"
-          className="mt-2 w-full rounded-2xl bg-[#FAF8F3] p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15"
+          className="absolute inset-x-0 top-full z-50 mt-1.5 w-full rounded-2xl bg-[#FAF8F3] p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15"
         >
           <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             {query.trim()
@@ -249,7 +249,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
               : "Titik Rawan Sumut, Depan Unimed & Medan"}
           </p>
 
-          <ul className="max-h-[240px] space-y-0.5 overflow-y-auto">
+          <ul className="max-h-[min(240px,42dvh)] space-y-0.5 overflow-y-auto">
             {matches.length === 0 ? (
               <li className="rounded-xl px-2.5 py-2 text-xs text-slate-600">
                 Wilayah tidak ditemukan di Sumatera Utara.

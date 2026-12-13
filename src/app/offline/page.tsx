@@ -6,7 +6,7 @@ import { MascotLogo } from "@/components/brand/MascotLogo";
 
 export default function OfflinePage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center px-4 pb-24 pt-10 text-center">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-10 text-center md:pb-10">
       <div className="w-full rounded-3xl bg-white p-6 shadow-md ring-1 ring-[#16326E]/12">
         <div className="mx-auto flex w-fit items-center gap-2.5">
           <MascotLogo size="md" />

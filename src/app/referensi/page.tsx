@@ -34,7 +34,7 @@ export default async function ReferensiPage() {
   const totalTaggedRecords = sources.reduce((acc, s) => acc + s.recordCount, 0);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-4 pb-28 pt-5 md:pb-10 sm:px-6">
+    <main className="mx-auto min-h-dvh max-w-5xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-10">
       <header className="border-b border-[#16326E]/15 pb-4">
         <span className="inline-block rounded-full bg-[#EEF4FB] px-2.5 py-0.5 text-[10px] font-bold text-[#16326E]">
           Peta Banjir Medan · Pratinjau Sumut (beta)

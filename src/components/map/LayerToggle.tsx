@@ -123,7 +123,7 @@ export function LayerToggle({
         <div
           role="region"
           aria-label="Pengaturan layer dan kategori peta"
-          className="fixed inset-x-3 bottom-[84px] z-40 max-h-[72dvh] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[76dvh] sm:w-[276px]"
+          className="fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-40 max-h-[calc(100dvh-244px)] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3 shadow-[0_14px_34px_rgba(14,34,80,0.34)] ring-1 ring-[#16326E]/18 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-13 sm:top-0 sm:max-h-[calc(100dvh-110px)] sm:w-[280px]"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
@@ -152,7 +152,7 @@ export function LayerToggle({
               </p>
               <div className="space-y-1.5">
                 <label
-                  title="Ketuk sel H3 untuk melihat 5 faktor skor & perbandingan 3 model ML"
+                  title="Ketuk sel H3 untuk melihat 7 faktor skor & perbandingan 3 model ML"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#16326E]/8"
                 >
                   <span className="font-bold text-slate-900">

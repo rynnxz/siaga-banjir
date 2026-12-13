@@ -560,7 +560,7 @@ export function HistoryInteractiveMap({
             <div
               role="radiogroup"
               aria-label="Tingkat wilayah koroplet"
-              className="inline-flex rounded-xl bg-[#FAF8F3] p-1 ring-1 ring-[#16326E]/12"
+              className="inline-flex flex-wrap gap-1 rounded-xl bg-[#FAF8F3] p-1 ring-1 ring-[#16326E]/12"
             >
               {(
                 [
@@ -575,7 +575,7 @@ export function HistoryInteractiveMap({
                   role="radio"
                   aria-checked={level === lvl.id}
                   onClick={() => handleLevelSwitch(lvl.id)}
-                  className={`min-h-9 rounded-lg px-2 text-[11px] font-bold transition ${
+                  className={`min-h-11 rounded-lg px-2.5 text-[11px] font-bold transition ${
                     level === lvl.id
                       ? "bg-[#0E4A2E] text-white"
                       : "text-[#0E4A2E] hover:bg-white"
@@ -594,7 +594,7 @@ export function HistoryInteractiveMap({
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition ${
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition ${
             playing
               ? "bg-[#F0A818] text-[#0E2250]"
               : "bg-[#16326E] text-white hover:bg-[#0e2250]"
@@ -619,7 +619,7 @@ export function HistoryInteractiveMap({
             setPlaying(false);
             onChangeYear("all");
           }}
-          className={`min-h-10 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
+          className={`min-h-11 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
             activeYear === "all"
               ? "bg-[#0E4A2E] text-white"
               : "bg-[#FAF8F3] text-slate-700 ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
@@ -638,7 +638,7 @@ export function HistoryInteractiveMap({
                 setPlaying(false);
                 onChangeYear(String(y));
               }}
-              className={`tabular-nums min-h-10 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
+              className={`tabular-nums min-h-11 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
                 isCur
                   ? "bg-[#0E4A2E] text-white shadow-xs"
                   : "bg-[#FAF8F3] text-slate-700 ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
@@ -654,7 +654,7 @@ export function HistoryInteractiveMap({
           onClick={handleResetView}
           title="Reset tampilan peta ke seluruh Kota Medan"
           aria-label="Reset tampilan peta ke seluruh Kota Medan"
-          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#FAF8F3] px-2.5 text-xs font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB] sm:ml-auto"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#FAF8F3] px-2.5 text-xs font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB] sm:ml-auto"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Reset Peta</span>
@@ -675,9 +675,9 @@ export function HistoryInteractiveMap({
 
         {/* Kartu detail wilayah koroplet saat diklik */}
         {selectedArea && !selectedEvent ? (
-          <div className="absolute left-3 top-3 z-10 max-w-[260px] rounded-xl bg-[#FAF8F3] p-3 text-xs shadow-lg ring-1 ring-[#16326E]/15">
+          <div className="absolute left-3 top-3 z-10 max-w-[calc(100%-24px)] rounded-xl bg-[#FAF8F3] p-3 text-xs shadow-lg ring-1 ring-[#16326E]/15 sm:max-w-[260px]">
             <div className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <p className="font-extrabold text-[#16326E]">
                   {selectedArea.level === "kelurahan"
                     ? `Kel. ${selectedArea.name}`
@@ -691,9 +691,9 @@ export function HistoryInteractiveMap({
                 type="button"
                 onClick={() => setSelectedArea(null)}
                 aria-label="Tutup info wilayah"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             {onSelectAreaFilter ? (
@@ -703,7 +703,7 @@ export function HistoryInteractiveMap({
                   onSelectAreaFilter(selectedArea.level, selectedArea.code);
                   setSelectedArea(null);
                 }}
-                className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#16326E] px-2.5 text-[11px] font-bold text-white hover:bg-[#0e2250]"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[#16326E] px-2.5 text-[11px] font-bold text-white hover:bg-[#0e2250]"
               >
                 <Filter className="h-3 w-3" aria-hidden="true" />
                 <span>Saring seluruh halaman ke sini</span>
@@ -813,8 +813,8 @@ export function HistoryInteractiveMap({
                 <span>Drainase</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" aria-hidden="true" />
-                <span>Warga Live</span>
+                <span className="h-2.5 w-2.5 rounded-full bg-[#B91C1C]" aria-hidden="true" />
+                <span>Bandang</span>
               </span>
             </>
           ) : (

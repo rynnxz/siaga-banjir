@@ -57,11 +57,11 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="insights-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-3 pb-24 backdrop-blur-[2px] md:items-center md:pb-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-5"
       onClick={onClose}
     >
       <div
-        className="max-h-[78dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-[#1E3A8A]/15"
+        className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-[#1E3A8A]/15 sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
