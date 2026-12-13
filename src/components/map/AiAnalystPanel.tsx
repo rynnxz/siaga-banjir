@@ -435,7 +435,11 @@ export function AiAnalystPanel({
                           ? "Guardrail Topik Banjir"
                           : turn.mode === "error"
                             ? "Pemberitahuan"
-                            : "Mode Lokal · Tanpa Gemini Key"}
+                            : geminiConfigured
+                              ? forceLocalMode
+                                ? "Mode Lokal · Perbandingan"
+                                : "Fallback Lokal · Gangguan API"
+                              : "Mode Lokal · Tanpa Gemini Key"}
                     </span>
                     {turn.fallbackReason && !isGeminiAnswer ? (
                       <span className="text-[9.5px] font-semibold text-slate-500">
@@ -568,7 +572,7 @@ export function AiAnalystPanel({
 
             <p className="mt-3 text-xs leading-relaxed text-slate-700">
               {geminiConfigured
-                ? `Server mendeteksi API Key Gemini aktif (model ${aiStatus?.configuredModel ?? "gemini-2.5-flash"}). Panel Tanya AI kini menjalankan penalaran generatif real-time yang tetap dikunci 100% pada data terbuka Sumut.`
+                ? `Server mendeteksi API Key Gemini aktif (model ${aiStatus?.configuredModel ?? "gemini-4-hydrogen"}). Panel Tanya AI kini menjalankan penalaran generatif real-time yang tetap dikunci 100% pada data terbuka Sumut.`
                 : "Saat ini variabel API Key Gemini di server belum terdeteksi. Fitur Tanya AI tetap dapat dipakai menggunakan Mode Analitik Lokal Deterministik berbasis data terverifikasi tanpa biaya."}
             </p>
 

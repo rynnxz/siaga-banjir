@@ -24,17 +24,26 @@ export interface AiAnalystStatus {
   envHint: string;
 }
 
+export function detectGeminiProvider(apiKey: string): "vertex-express" | "ai-studio" {
+  return apiKey.trim().startsWith("AQ.") ? "vertex-express" : "ai-studio";
+}
+
 export function getAiAnalystStatus(): AiAnalystStatus {
-  const hasKey = Boolean(process.env.GEMINI_API_KEY?.trim());
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
+  const hasKey = Boolean(apiKey);
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
+  const providerTag =
+    hasKey && detectGeminiProvider(apiKey) === "vertex-express"
+      ? `Vertex AI Express (${model})`
+      : `Gemini AI Live (${model})`;
   return {
     geminiConfigured: hasKey,
     configuredModel: model,
     activeProviderLabel: hasKey
-      ? `Gemini AI Live (${model})`
+      ? providerTag
       : "Mode Analitik Lokal (Tanpa API Key)",
     localFallbackLabel: "Mesin Data Terverifikasi (Lokal Deterministik)",
-    envHint: "Tambahkan GEMINI_API_KEY pada Vercel Environment Variables atau .env.local lalu muat ulang server.",
+    envHint: "Tambahkan GEMINI_API_KEY (AI Studio AIza... atau Vertex Express AQ....) dan GEMINI_MODEL=gemini-4-hydrogen di Vercel Environment Variables atau .env.local lalu muat ulang server.",
   };
 }
 
@@ -292,7 +301,12 @@ const DOMAIN_KEYWORDS = [
   "pasang",
   "pesisir",
   "hujan",
+  "gerimis",
+  "badai",
+  "mendung",
+  "cerah",
   "cuaca",
+  "prakiraan",
   "bmkg",
   "nowcast",
   "drainase",
@@ -620,6 +634,29 @@ export function generateDeterministicGroundedAnswer(
     };
   }
 
+  // 2b. Pertanyaan langsung tentang cuaca / apakah nanti hujan (BMKG + Open-Meteo Live)
+  if (
+    /\b(hujan|gerimis|mendung|cerah|cuaca|prakiraan|badai|nowcast|kelembapan|tanah)\b/i.test(q) &&
+    !/\b(ml|model|auc|random forest|logistic|simulasi|what-if|bpbd|rekomendasi|prioritas|oktober|unimed|deli serdang|banding)\b/i.test(q)
+  ) {
+    const rainOutlook =
+      ctx.liveWeather.forecast6hMm >= 10
+        ? "Berpotensi hujan sedang-lebat dalam 6 jam ke depan."
+        : ctx.liveWeather.forecast6hMm >= 1
+          ? "Berpotensi hujan ringan-sedang dalam 6 jam ke depan."
+          : "Prakiraan 6 jam ke depan cenderung rendah hujan (<1 mm), tetap pantau pembaruan BMKG.";
+    return {
+      answer: [
+        `Prakiraan Cuaca & Kejenuhan Tanah Live (${ctx.liveWeather.location}):`,
+        `- Status 6 jam ke depan: ${rainOutlook}`,
+        `- Curah hujan 3 jam terakhir: ${ctx.liveWeather.rain3hMm} mm · Prakiraan 6 jam ke depan: ${ctx.liveWeather.forecast6hMm} mm.`,
+        `- Kejenuhan tanah permukaan (Open-Meteo): ${ctx.liveWeather.soilSaturationPct}% (${ctx.liveWeather.soilStatusLabel}).`,
+        `- Nowcast BMKG Sumut: ${ctx.liveWeather.hasActiveAlert ? `AKTIF - ${ctx.liveWeather.alertHeadline}` : "Belum ada peringatan dini nowcast aktif"}.`,
+      ].join("\n"),
+      citations: [ctx.liveWeather.sourceLabel],
+    };
+  }
+
   // 3. Jika pengguna bertanya tentang Simulator What-If / skenario drainase
   if (ctx.whatIf && /\b(simulasi|what-if|intervensi|skenario|drainase)\b/i.test(q) && !/\b(bpbd|rekomendasi)\b/i.test(q)) {
     const w = ctx.whatIf;
@@ -740,14 +777,125 @@ function extractTextFromInteractionsResponse(data: unknown): string | null {
 function extractTextFromGenerateContentResponse(data: unknown): string | null {
   if (!data || typeof data !== "object") return null;
   const obj = data as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
   };
   const parts = obj.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return null;
-  const texts = parts
+  const nonThought = parts
+    .filter((p) => !p?.thought && typeof p?.text === "string")
+    .map((p) => (p.text as string).trim())
+    .filter(Boolean);
+  if (nonThought.length > 0) return nonThought.join("\n");
+  const allTexts = parts
     .map((p) => (typeof p?.text === "string" ? p.text.trim() : ""))
     .filter(Boolean);
-  return texts.length > 0 ? texts.join("\n") : null;
+  return allTexts.length > 0 ? allTexts.join("\n") : null;
+}
+
+async function callVertexExpressGenerateContent(
+  apiKey: string,
+  modelName: string,
+  systemInstruction: string,
+  promptInput: string,
+  apiVersion: "v1" | "v1beta1" = "v1",
+): Promise<{ text: string; model: string } | { error: string; status?: number }> {
+  try {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 18000);
+    const url = `https://aiplatform.googleapis.com/${apiVersion}/publishers/google/models/${encodeURIComponent(modelName)}:generateContent`;
+    const resp = await fetch(url, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts: [{ text: promptInput }] }],
+      }),
+    });
+    clearTimeout(t);
+    if (resp.ok) {
+      const text = extractTextFromGenerateContentResponse(await resp.json());
+      if (text) return { text, model: modelName };
+      return { error: `Output kosong (vertex:${modelName})` };
+    }
+    return { error: `HTTP ${resp.status} (vertex-${apiVersion}:${modelName})`, status: resp.status };
+  } catch {
+    return { error: `Timeout/jaringan (vertex-${apiVersion}:${modelName})` };
+  }
+}
+
+async function callAiStudioInteractions(
+  apiKey: string,
+  modelName: string,
+  systemInstruction: string,
+  promptInput: string,
+): Promise<{ text: string; model: string } | { error: string }> {
+  try {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 18000);
+    const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+        "Api-Revision": "2026-05-20",
+      },
+      body: JSON.stringify({
+        model: modelName,
+        system_instruction: systemInstruction,
+        input: promptInput,
+        store: false,
+        generation_config: { thinking_level: "low" },
+      }),
+    });
+    clearTimeout(t);
+    if (resp.ok) {
+      const text = extractTextFromInteractionsResponse(await resp.json());
+      if (text) return { text, model: modelName };
+      return { error: `Output kosong (interactions:${modelName})` };
+    }
+    return { error: `HTTP ${resp.status} (interactions:${modelName})` };
+  } catch {
+    return { error: `Timeout/jaringan (interactions:${modelName})` };
+  }
+}
+
+async function callAiStudioGenerateContent(
+  apiKey: string,
+  modelName: string,
+  systemInstruction: string,
+  promptInput: string,
+): Promise<{ text: string; model: string } | { error: string }> {
+  try {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 18000);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+    const resp = await fetch(url, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts: [{ text: promptInput }] }],
+      }),
+    });
+    clearTimeout(t);
+    if (resp.ok) {
+      const text = extractTextFromGenerateContentResponse(await resp.json());
+      if (text) return { text, model: modelName };
+      return { error: `Output kosong (${modelName})` };
+    }
+    return { error: `HTTP ${resp.status} (${modelName})` };
+  } catch {
+    return { error: `Timeout/jaringan (${modelName})` };
+  }
 }
 
 async function callGeminiWithFallback(
@@ -756,81 +904,43 @@ async function callGeminiWithFallback(
   systemInstruction: string,
   promptInput: string,
 ): Promise<{ text: string; model: string } | { errorReason: string }> {
-  let lastStatus = "";
+  const provider = detectGeminiProvider(apiKey);
+  const errors: string[] = [];
 
-  // 1. Coba endpoint Interactions API bila model yang dikonfigurasi adalah keluarga gemini-4 atau eksplisit
-  if (configuredModel.startsWith("gemini-4")) {
-    try {
-      const controller = new AbortController();
-      const t = setTimeout(() => controller.abort(), 9000);
-      const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-          "Api-Revision": "2026-05-20",
-        },
-        body: JSON.stringify({
-          model: configuredModel,
-          system_instruction: systemInstruction,
-          input: promptInput,
-          store: false,
-          generation_config: { max_output_tokens: 520 },
-        }),
-      });
-      clearTimeout(t);
-      if (resp.ok) {
-        const text = extractTextFromInteractionsResponse(await resp.json());
-        if (text) return { text, model: configuredModel };
-      } else {
-        lastStatus = `HTTP ${resp.status} (${configuredModel})`;
+  // 1. Kunci Vertex AI Express Mode (awalan AQ.*) -> endpoint global aiplatform.googleapis.com (v1 lalu v1beta1 bila 404)
+  if (provider === "vertex-express") {
+    const vertexModels = Array.from(
+      new Set([configuredModel, "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3-flash-preview"]),
+    );
+    for (const modelName of vertexModels) {
+      const res = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1");
+      if ("text" in res) return res;
+      errors.push(res.error);
+      if (res.status === 404) {
+        const betaRes = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1beta1");
+        if ("text" in betaRes) return betaRes;
+        errors.push(betaRes.error);
       }
-    } catch {
-      lastStatus = `Timeout/jaringan (${configuredModel})`;
     }
+    return { errorReason: errors[0] || "Vertex AI Express tidak merespons" };
   }
 
-  // 2. Fallback otomatis ke Google AI Studio generateContent (mendukung API Key Gemini publik/free-tier)
-  const fallbackModels = Array.from(
-    new Set([
-      ...(configuredModel.startsWith("gemini-4") ? [] : [configuredModel]),
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-    ]),
+  // 2. Kunci Google AI Studio (AIza...) -> Interactions API v1 (gemini-4-hydrogen & gemini-3.5-flash-lite)
+  const interactionModels = Array.from(
+    new Set([configuredModel, "gemini-4-hydrogen", "gemini-3.5-flash-lite"]),
   );
-
-  for (const modelName of fallbackModels) {
-    try {
-      const controller = new AbortController();
-      const t = setTimeout(() => controller.abort(), 9000);
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
-      const resp = await fetch(url, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: promptInput }] }],
-          generationConfig: { maxOutputTokens: 520 },
-        }),
-      });
-      clearTimeout(t);
-      if (resp.ok) {
-        const text = extractTextFromGenerateContentResponse(await resp.json());
-        if (text) return { text, model: modelName };
-      } else {
-        lastStatus = `HTTP ${resp.status} (${modelName})`;
-      }
-    } catch {
-      lastStatus = `Timeout/jaringan (${modelName})`;
-    }
+  for (const modelName of interactionModels) {
+    const res = await callAiStudioInteractions(apiKey, modelName, systemInstruction, promptInput);
+    if ("text" in res) return res;
+    errors.push(res.error);
   }
 
-  return { errorReason: lastStatus || "Gemini API tidak merespons" };
+  // 3. Cadangan generateContent AI Studio untuk model non-deprecated yang dikonfigurasi
+  const gcRes = await callAiStudioGenerateContent(apiKey, configuredModel, systemInstruction, promptInput);
+  if ("text" in gcRes) return gcRes;
+  errors.push(gcRes.error);
+
+  return { errorReason: errors[0] || "Gemini API tidak merespons" };
 }
 
 export async function runGroundedAiAnalyst(params: {
@@ -870,7 +980,7 @@ export async function runGroundedAiAnalyst(params: {
     floodCategory: params.floodCategory,
   });
 
-  const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
   let fallbackReason: string | null = null;
 
   if (apiKeyConfigured && !params.forceLocalMode) {

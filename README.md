@@ -45,8 +45,8 @@ npm run dev                  # Buka http://localhost:3000
 ```
 
 Variabel lingkungan opsional di `.env.local` (gitignored — jangan pernah commit kunci rahasia):
-- `GEMINI_API_KEY` *(server-only)* — kunci Gemini API untuk `GET`/`POST /api/ai-analyst` (default `gemini-2.5-flash` dengan fallback otomatis ke `gemini-2.5-flash-lite`). Bila kosong, UI menampilkan **pop-up & badge amber Mode Lokal** (mesin deterministik grounded); bila terpasang, UI beralih ke **badge hijau Gemini AI Live** dengan tombol perbandingan mode.
-- `GEMINI_MODEL` *(opsional)* — default `gemini-2.5-flash`.
+- `GEMINI_API_KEY` *(server-only)* — kunci Gemini API untuk `GET`/`POST /api/ai-analyst` (mendukung **Google AI Studio `AIza...`** lewat Interactions API v1 maupun **Vertex AI Express Mode `AQ....`** lewat `aiplatform.googleapis.com`; default `gemini-4-hydrogen` dengan cadangan `gemini-3.5-flash-lite`). Bila kosong, UI menampilkan **pop-up & badge amber Mode Lokal**; bila terpasang, UI beralih ke **badge hijau Gemini AI Live**.
+- `GEMINI_MODEL` *(opsional)* — default `gemini-4-hydrogen`.
 - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` *(opsional)* — koneksi PostGIS bila digunakan.
 
 ### B. Verifikasi Kualitas & Build Produksi

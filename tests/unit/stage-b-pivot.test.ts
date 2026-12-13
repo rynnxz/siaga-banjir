@@ -8,6 +8,7 @@ import {
 import {
   __resetAiRateLimiterForTests,
   AI_ANALYST_DISCLAIMER,
+  detectGeminiProvider,
   isFloodDomainQuestion,
   QUICK_ANALYST_PROMPTS,
 } from "@/lib/server/aiAnalyst";
@@ -254,5 +255,15 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
     const unimedJson = (await unimedRes.json()) as { answer: string; apiKeyConfigured: boolean };
     expect(unimedJson.answer).toMatch(/Unimed/i);
     expect(unimedJson.answer).toMatch(/Deli Serdang/i);
+
+    // Auto-deteksi Vertex AI Express Mode (AQ.*) vs Google AI Studio (AIza*) & nol model 2.5 deprecated
+    expect(detectGeminiProvider("AQ.demo")).toBe("vertex-express");
+    expect(detectGeminiProvider("AIzaDemo")).toBe("ai-studio");
+    const aiAnalystCode = readRepo("src/lib/server/aiAnalyst.ts");
+    expect(aiAnalystCode).toContain("gemini-4-hydrogen");
+    expect(aiAnalystCode).toContain("aiplatform.googleapis.com/");
+    expect(aiAnalystCode).toContain("/publishers/google/models/");
+    expect(aiAnalystCode).not.toContain("gemini-2.5-flash");
+    expect(isFloodDomainQuestion("nanti hujan ga ya?")).toBe(true);
   });
 });
