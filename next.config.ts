@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
     "/api/weather": [
       "./data/admin_areas.geojson",
       "./data/sumut_kabkota.geojson",
+      "./data/fixtures/bmkg_forecast_sample.json",
+      "./data/fixtures/bmkg_nowcast_rss.xml",
     ],
     "/api/ai-analyst": [
       "./data/calibration_metrics.json",

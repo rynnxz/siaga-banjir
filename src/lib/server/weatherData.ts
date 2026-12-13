@@ -435,10 +435,10 @@ async function fetchBmkgForecastCached(adm4: string): Promise<MemCacheEntry<Pars
       }
     }
   } catch {
-    // Jatuh ke cache sampel lokal terverifikasi di data/raw/bmkg_forecast_sample.json
+    // Jatuh ke cache sampel lokal terverifikasi di data/fixtures/bmkg_forecast_sample.json
   }
 
-  const samplePath = path.join(process.cwd(), "data", "raw", "bmkg_forecast_sample.json");
+  const samplePath = path.join(process.cwd(), "data", "fixtures", "bmkg_forecast_sample.json");
   const rawFallback = fs.existsSync(samplePath)
     ? JSON.parse(fs.readFileSync(samplePath, "utf8"))
     : {};
@@ -522,10 +522,10 @@ export async function getNowcastSummary(): Promise<NowcastSummary> {
       return summary;
     }
   } catch {
-    // Jatuh ke cache XML terverifikasi di data/raw/bmkg_nowcast_rss.xml
+    // Jatuh ke cache XML terverifikasi di data/fixtures/bmkg_nowcast_rss.xml
   }
 
-  const samplePath = path.join(process.cwd(), "data", "raw", "bmkg_nowcast_rss.xml");
+  const samplePath = path.join(process.cwd(), "data", "fixtures", "bmkg_nowcast_rss.xml");
   const xmlFallback = fs.existsSync(samplePath) ? fs.readFileSync(samplePath, "utf8") : "";
   const allAlerts = parseBmkgNowcastRss(xmlFallback);
   const sumutAlerts = allAlerts.filter((a) => a.isSumut);

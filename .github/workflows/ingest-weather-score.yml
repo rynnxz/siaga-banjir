@@ -4,7 +4,7 @@ on:
   schedule:
     # BMKG Nowcast RSS setiap 15 menit
     - cron: "*/15 * * * *"
-    # Open-Meteo hujan per jam & auto-expire laporan >24 jam setiap jam
+    # Open-Meteo hujan & kelembapan tanah per jam
     - cron: "5 * * * *"
     # BMKG prakiraan 3 hari per kelurahan kunci setiap 6 jam
     - cron: "15 */6 * * *"
@@ -22,7 +22,6 @@ on:
           - nowcast
           - openmeteo
           - bmkg
-          - expire
           - scores
 
 permissions:
@@ -47,7 +46,7 @@ jobs:
           github.event.inputs.task == 'all'
         run: |
           python -m pip install --upgrade pip --quiet
-          pip install --quiet h3 shapely numpy pandas scikit-learn pyyaml requests rasterio
+          pip install --quiet h3 numpy pandas scikit-learn pyyaml requests
 
       - name: Ambil BMKG Nowcast RSS
         if: >-
@@ -59,18 +58,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/ingest_weather_live.py --task nowcast
 
-      - name: Ambil Open-Meteo & Auto-Expire Laporan >24 Jam
+      - name: Ambil Open-Meteo (Hujan & Kelembapan Tanah)
         if: >-
           github.event.schedule == '5 * * * *' ||
           github.event.inputs.task == 'openmeteo' ||
-          github.event.inputs.task == 'expire' ||
           github.event.inputs.task == 'all'
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          python scripts/ingest_weather_live.py --task openmeteo
-          python scripts/ingest_weather_live.py --task expire
+        run: python scripts/ingest_weather_live.py --task openmeteo
 
       - name: Ambil Prakiraan BMKG 3 Hari (Cache 3 Jam)
         if: >-
@@ -82,7 +78,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/ingest_weather_live.py --task bmkg
 
-      - name: Hitung Ulang & UPSERT Flood Score H3 Harian
+      - name: Hitung Ulang & UPSERT Flood Score H3 Harian (6 Fitur Fisik)
         if: >-
           github.event.schedule == '30 17 * * *' ||
           github.event.inputs.task == 'scores' ||
@@ -90,6 +86,4 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          python scripts/build_h3_features.py
-          python scripts/compute_scores.py --upsert-db
+        run: python scripts/compute_scores.py --upsert-db

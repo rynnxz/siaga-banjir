@@ -94,14 +94,14 @@ describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () 
     expect(isValidAdm4Code("31.71.01.1001")).toBe(false); // DKI Jakarta ditolak
     expect(isValidAdm4Code("invalid")).toBe(false);
 
-    const sampleJsonPath = path.join(process.cwd(), "data", "raw", "bmkg_forecast_sample.json");
+    const sampleJsonPath = path.join(process.cwd(), "data", "fixtures", "bmkg_forecast_sample.json");
     const rawJson = JSON.parse(fs.readFileSync(sampleJsonPath, "utf8"));
     const forecast = parseBmkgForecast(rawJson);
     expect(forecast.location.adm4).toBe("12.71.01.1001");
     expect(forecast.days.length).toBe(3);
     expect(forecast.days[0].slots.length).toBeGreaterThan(0);
 
-    const sampleRssPath = path.join(process.cwd(), "data", "raw", "bmkg_nowcast_rss.xml");
+    const sampleRssPath = path.join(process.cwd(), "data", "fixtures", "bmkg_nowcast_rss.xml");
     const rawXml = fs.readFileSync(sampleRssPath, "utf8");
     const alerts = parseBmkgNowcastRss(rawXml);
     expect(alerts.length).toBeGreaterThan(0);
