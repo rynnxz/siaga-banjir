@@ -9,7 +9,6 @@ import { CanvasRenderer } from "echarts/renderers";
 import { SourceChip } from "@/components/layout/SourceChip";
 import { AttributionFooter } from "@/components/layout/AttributionFooter";
 import { PushSubscribeButton } from "@/components/weather/PushSubscribeButton";
-import { recordBadgeActivity } from "@/lib/badges";
 import type { WeatherPayload } from "@/lib/server/weatherData";
 
 echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
@@ -170,10 +169,6 @@ export function WeatherDashboard({
   const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    recordBadgeActivity({ type: "weather_checked" });
-  }, []);
 
   const isMedan = selectedKab === "12.71";
 

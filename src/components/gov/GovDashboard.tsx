@@ -51,16 +51,16 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
       selectedArea?.meanFloodScore !== null && selectedArea?.meanFloodScore !== undefined
         ? `Rata-rata Flood Score H3 indikatif: ${selectedArea.meanFloodScore}/100 (bukan peringatan resmi).`
         : "",
-      `Status laporan warga aktif (24 jam terakhir): ${data.activeLiveReports} aktif, ${data.recededLiveReports} surut.`,
+      `Cakupan basis data terbuka: ${data.totalUniqueIncidents} kejadian terverifikasi lintas ${data.coveredKabKotaCount} Kab/Kota Sumatera Utara (2020-2026).`,
       ``,
-      `Catatan lapangan / usulan tindak lanjut:`,
-      fieldNote.trim() || "(Tambahkan keterangan situasi terkini di lapangan.)",
+      `Catatan teknis / usulan tindak lanjut:`,
+      fieldNote.trim() || "(Tambahkan keterangan prioritas mitigasi atau pengerukan drainase.)",
       ``,
-      `Sumber terbuka: Peta Banjir Medan (OSM ODbL, BMKG, Copernicus DEM GLO-30, rekap BPBD/BNPB Medan & Pratinjau Sumut).`,
+      `Sumber terbuka: Peta Banjir Sumatera Utara & Medan (OSM ODbL, BMKG, Open-Meteo, Copernicus DEM GLO-30, ESA WorldCover 10 m, rekap BPBD/BNPB).`,
     ];
 
     return lines.filter((l, idx) => l !== "" || (idx > 0 && lines[idx - 1] !== "")).join("\n");
-  }, [data.activeLiveReports, data.recededLiveReports, data.totalUniqueIncidents, fieldNote, priority, selectedArea]);
+  }, [data.coveredKabKotaCount, data.totalUniqueIncidents, fieldNote, priority, selectedArea]);
 
   const handleCopyDraft = async () => {
     try {
@@ -125,41 +125,45 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           <p className="mt-1 text-2xl font-black text-[#16326E] tabular-nums">
             {data.totalUniqueIncidents}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-600">2020-2026 Medan</p>
+          <p className="mt-0.5 text-[11px] text-slate-600">
+            2020-2026 ({data.coveredKabKotaCount} Kab/Kota Sumut)
+          </p>
         </div>
 
         <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
-            Top-10 Kelurahan
+            Top-10 Kelurahan Medan
           </p>
           <p className="mt-1 text-2xl font-black text-[#0E4A2E] tabular-nums">
             {data.top10SharePct}%
           </p>
           <p className="mt-1 text-xs text-slate-600">
-            Porsi kejadian yang terkonsentrasi di 10 kelurahan teratas.
+            Porsi kejadian Medan terkonsentrasi di 10 kelurahan teratas.
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            Laporan Warga 24 Jam
+            Random Forest CV AUC
           </p>
           <p className="mt-1 text-2xl font-black text-[#1B67D1] tabular-nums">
-            {data.activeLiveReports} aktif · {data.recededLiveReports} surut
+            {data.calibrationAucRfCv !== null ? data.calibrationAucRfCv.toFixed(3) : "N/A"}
           </p>
           <p className="mt-1 text-xs text-slate-600">
-            Laporan warga berfoto bebas EXIF yang masuk feed aktif.
+            Validasi 5-fold fisik (DEM 30 m + TWI + ESA WorldCover 10 m).
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            Rata-Rata Waktu Surut
+            Validasi Temporal 2025-26
           </p>
           <p className="mt-1 text-2xl font-black text-[#16326E] tabular-nums">
-            {data.avgRecedeHours !== null ? `${data.avgRecedeHours} jam` : "Belum cukup sampel"}
+            {data.calibrationAucTemporal !== null ? data.calibrationAucTemporal.toFixed(3) : "N/A"}
           </p>
-          <p className="mt-1 text-xs text-slate-600">{data.avgRecedeNote}</p>
+          <p className="mt-1 text-xs text-slate-600">
+            Uji out-of-fold 2020-2024 memprediksi banjir 2025-2026.
+          </p>
         </div>
       </section>
 

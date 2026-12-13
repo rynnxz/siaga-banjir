@@ -3,7 +3,37 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, Lightbulb, X } from "lucide-react";
-import { MEDAN_KEY_INSIGHTS, MEDAN_RECOMMENDATIONS } from "@/lib/mockReports";
+
+const KEY_INSIGHTS = [
+  {
+    title: "Puncak musiman Oktober hingga Desember (70%+ beban banjir)",
+    detail:
+      "Rekap terverifikasi 2020-2026 lintas 30 Kab/Kota Sumut (67 Medan + 67 Sumut & Deli Serdang) menunjukkan lonjakan kuat menjelang akhir tahun dengan puncak konsisten di bulan November.",
+  },
+  {
+    title: "Tiga rezim fisik: luapan DAS, rob pesisir, dan cekungan drainase urban",
+    detail:
+      "Medan Maimun-Johor-Sunggal didominasi luapan DAS padat; Medan Belawan-Marelan-Labuhan & Tanjungbalai dipicu rob elevasi <5 m dpl; sedangkan Depan Unimed (Jl. Willem Iskandar, Deli Serdang) dipicu cekungan mikro & permukaan kedap air.",
+  },
+  {
+    title: "Data satelit tinggi tanah (DEM 30 m) + tutupan lahan 10 m menaikkan akurasi ML",
+    detail:
+      "Penambahan indeks cekungan TWI (Copernicus DEM 30 m) dan permukaan kedap air ESA WorldCover 10 m memperkuat pembedaan sel rawan pada Random Forest dibanding bobot heuristik biasa.",
+  },
+];
+
+const KEY_RECOMMENDATIONS = [
+  {
+    title: "Pengerukan & pembersihan drainase pra-Oktober berbasis prioritas H3",
+    detail:
+      "Fokuskan pengerukan sedimen sungai dan rehabilitasi parit sebelum Oktober pada Top-10 kelurahan Medan, koridor Depan Unimed - Percut Sei Tuan, serta tanggul kritis Deli Serdang dan Langkat.",
+  },
+  {
+    title: "Pisahkan paket mitigasi sungai, rob pesisir, dan peresapan urban",
+    detail:
+      "Padukan tanggul rob & pintu klep di pesisir utara, kolam retensi/sumur resapan di kawasan kedap air >60%, serta pemantauan nowcast BMKG & kelembapan tanah live Open-Meteo.",
+  },
+];
 
 interface InsightsModalProps {
   open: boolean;
@@ -40,10 +70,10 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
               id="insights-modal-title"
               className="font-editorial text-xl font-bold text-[#1E3A8A]"
             >
-              Temuan Utama &amp; Rekomendasi Medan
+              Temuan Utama &amp; Rekomendasi Sumut
             </h2>
             <p className="mt-0.5 text-xs font-medium text-slate-600">
-              Ringkasan 67 kejadian tercatat Kota Medan (2020–2026).
+              Ringkasan 134 kejadian banjir terverifikasi lintas 30 Kab/Kota (2020-2026).
             </p>
           </div>
           <button
@@ -61,7 +91,7 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
             <Lightbulb className="h-4 w-4 text-[#F0A818]" aria-hidden="true" />
             <span>3 Insight Utama</span>
           </h3>
-          {MEDAN_KEY_INSIGHTS.map((ins, i) => (
+          {KEY_INSIGHTS.map((ins, i) => (
             <div
               key={ins.title}
               className="rounded-xl border border-slate-200 bg-[#F8FBFF] p-3"
@@ -81,7 +111,7 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
             <CheckCircle2 className="h-4 w-4 text-[#0E4A2E]" aria-hidden="true" />
             <span>2 Rekomendasi Berbasis Data</span>
           </h3>
-          {MEDAN_RECOMMENDATIONS.map((rec, i) => (
+          {KEY_RECOMMENDATIONS.map((rec, i) => (
             <div
               key={rec.title}
               className="rounded-xl border border-[#0E4A2E]/20 bg-[#F6EFE0]/70 p-3"
@@ -98,14 +128,14 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
           <span className="text-[11px] text-slate-600">
-            Skor &amp; analisis bersifat indikatif · sumber BPBD/BNPB/BMKG.
+            Skor &amp; analisis bersifat indikatif · sumber BPBD/BNPB/BMKG/Copernicus/ESA.
           </span>
           <Link
             href="/riwayat"
             onClick={onClose}
             className="inline-flex min-h-11 items-center rounded-xl bg-[#1E3A8A] px-4 py-2 text-xs font-bold text-white hover:bg-[#152c6c] focus-visible:outline-2 focus-visible:outline-[#F0A818]"
           >
-            Buka Dashboard Riwayat
+            Buka Analitik &amp; ML
           </Link>
         </div>
       </div>

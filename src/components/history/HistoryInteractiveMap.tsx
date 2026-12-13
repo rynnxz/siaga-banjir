@@ -723,11 +723,6 @@ export function HistoryInteractiveMap({
                 <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[10px] font-bold text-[#16326E] capitalize">
                   {selectedEvent.cause}
                 </span>
-                {selectedEvent.origin === "report" ? (
-                  <span className="rounded-md bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800">
-                    Laporan Warga Live
-                  </span>
-                ) : null}
               </div>
               <button
                 type="button"

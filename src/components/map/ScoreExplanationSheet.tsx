@@ -24,6 +24,8 @@ export interface SelectedH3CellScore {
   factors: {
     rendahRelatif: number;
     dekatSungai: number;
+    cekunganTwi: number;
+    kedapAir10m: number;
     padatBangunan: number;
     datar: number;
     kerapatanHistoris: number;
@@ -31,6 +33,8 @@ export interface SelectedH3CellScore {
   contributions: {
     rendahRelatif: number;
     dekatSungai: number;
+    cekunganTwi: number;
+    kedapAir10m: number;
     padatBangunan: number;
     datar: number;
     kerapatanHistoris: number;
@@ -40,6 +44,10 @@ export interface SelectedH3CellScore {
     handM: number;
     distRiverM: number;
     slopePct: number;
+    twiVal: number;
+    sinkDepthM: number;
+    builtupPct: number;
+    greenPct: number;
     kelEventsTotal: number;
   };
 }
@@ -49,6 +57,8 @@ interface ScoreExplanationSheetProps {
   metrics: CalibrationMetrics | null;
   liveRain3hMm: number;
   liveForecast6hMm: number;
+  liveSoilSaturationPct?: number;
+  liveSoilStatusLabel?: string;
   onAskAiAboutCell?: (cell: SelectedH3CellScore) => void;
   onClose: () => void;
 }
@@ -65,6 +75,8 @@ export function ScoreExplanationSheet({
   metrics,
   liveRain3hMm,
   liveForecast6hMm,
+  liveSoilSaturationPct = 0,
+  liveSoilStatusLabel = "Normal",
   onAskAiAboutCell,
   onClose,
 }: ScoreExplanationSheetProps) {
@@ -88,7 +100,7 @@ export function ScoreExplanationSheet({
       label: "Rendah relatif (HAND DEM)",
       norm: cell.factors.rendahRelatif,
       contrib: cell.contributions.rendahRelatif,
-      maxContrib: 25.7,
+      maxContrib: 18.9,
       meta: `Elevasi ${cell.phys.elevationM} m · +${cell.phys.handM} m dari saluran`,
       barColor: "bg-[#16326E]",
     },
@@ -97,16 +109,34 @@ export function ScoreExplanationSheet({
       label: "Kedekatan ke sungai/lembah aliran",
       norm: cell.factors.dekatSungai,
       contrib: cell.contributions.dekatSungai,
-      maxContrib: 17.1,
+      maxContrib: 13.7,
       meta: `Jarak ${cell.phys.distRiverM.toLocaleString("id-ID")} m`,
       barColor: "bg-[#1B67D1]",
     },
     {
+      key: "cekungan_twi",
+      label: "Cekungan mikro & TWI (DEM 30 m)",
+      norm: cell.factors.cekunganTwi,
+      contrib: cell.contributions.cekunganTwi,
+      maxContrib: 10.3,
+      meta: `TWI ${cell.phys.twiVal.toFixed(1)} · cekungan lokal ${cell.phys.sinkDepthM.toFixed(2)} m`,
+      barColor: "bg-[#0284C7]",
+    },
+    {
+      key: "kedap_air_10m",
+      label: "Permukaan kedap air (ESA 10 m)",
+      norm: cell.factors.kedapAir10m,
+      contrib: cell.contributions.kedapAir10m,
+      maxContrib: 8.6,
+      meta: `Beton/terbangun ${cell.phys.builtupPct.toFixed(1)}% · resapan hijau ${cell.phys.greenPct.toFixed(1)}%`,
+      barColor: "bg-[#6366F1]",
+    },
+    {
       key: "padat_bangunan",
-      label: "Kepadatan kawasan terbangun",
+      label: "Kepadatan kawasan terbangun (OSM)",
       norm: cell.factors.padatBangunan,
       contrib: cell.contributions.padatBangunan,
-      maxContrib: 8.6,
+      maxContrib: 4.3,
       meta: "Indeks permukiman GADM 4.1 & OSM",
       barColor: "bg-[#49ACEF]",
     },
@@ -115,7 +145,7 @@ export function ScoreExplanationSheet({
       label: "Kerataan permukaan (datar)",
       norm: cell.factors.datar,
       contrib: cell.contributions.datar,
-      maxContrib: 8.6,
+      maxContrib: 4.3,
       meta: `Kemiringan lokal ${cell.phys.slopePct}%`,
       barColor: "bg-[#0E4A2E]",
     },
@@ -193,7 +223,7 @@ export function ScoreExplanationSheet({
       {/* Perbandingan 3 Model ML untuk Sel Ini */}
       <div className="mt-3 rounded-xl bg-[#FAF8F3] p-2.5 ring-1 ring-[#16326E]/12">
         <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#16326E]">
-          Perbandingan 3 Model ML (Sel Ini · 4 Fitur Fisik)
+          Perbandingan 3 Model ML (Sel Ini · 6 Fitur Fisik)
         </p>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center tabular-nums">
           <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-slate-200">
@@ -224,10 +254,10 @@ export function ScoreExplanationSheet({
         </div>
       </div>
 
-      {/* Rincian Kontribusi 5 Faktor */}
+      {/* Rincian Kontribusi 7 Faktor */}
       <div className="mt-3.5 space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-bold text-[#16326E]">
-          <span>Kontribusi 5 Faktor (total dasar {contribSum.toFixed(1)} poin)</span>
+          <span>Kontribusi 7 Faktor (total dasar {contribSum.toFixed(1)} poin)</span>
           <span>Poin</span>
         </div>
 
@@ -256,10 +286,12 @@ export function ScoreExplanationSheet({
         })}
       </div>
 
-      {/* Faktor Live Cuaca */}
+      {/* Faktor Live Cuaca & Kejenuhan Tanah */}
       <div className="mt-3 rounded-xl bg-[#FAF8F3] p-2.5 text-[11px] text-slate-700 ring-1 ring-slate-200 tabular-nums">
-        <span className="font-bold text-[#16326E]">Pengali Live Cuaca ({cell.liveScore01.toFixed(2)}):</span>{" "}
-        Hujan 3 jam {liveRain3hMm} mm · Prakiraan 6 jam {liveForecast6hMm} mm (BMKG/Open-Meteo).
+        <span className="font-bold text-[#16326E]">
+          Pengali Live Cuaca &amp; Tanah ({cell.liveScore01.toFixed(2)}):
+        </span>{" "}
+        Hujan 3 jam {liveRain3hMm} mm · Prakiraan 6 jam {liveForecast6hMm} mm · Kejenuhan tanah {liveSoilSaturationPct}% ({liveSoilStatusLabel}) via BMKG/Open-Meteo.
       </div>
 
       {/* Metrik Benchmark 3 Model ML */}
@@ -312,31 +344,30 @@ export function ScoreExplanationSheet({
             <strong>
               {metrics.ml_benchmark?.models
                 .find((m) => m.id === "logistic_regression")
-                ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "0.759"}
+                ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "N/A"}
             </strong>{" "}
             (LogReg) · Audit spasial GroupKFold RF:{" "}
             <strong>
               {metrics.ml_benchmark?.models
                 .find((m) => m.id === "random_forest")
-                ?.spatial_group_roc_auc_mean.toFixed(3) ?? "0.594"}
+                ?.spatial_group_roc_auc_mean.toFixed(3) ?? "N/A"}
             </strong>
             .
           </p>
 
           <details className="mt-2 rounded-lg bg-white/70 px-2 py-1.5 text-[10px] leading-relaxed text-slate-800 ring-1 ring-[#0E4A2E]/15">
             <summary className="cursor-pointer font-bold text-[#16326E]">
-              Batasan DEM 30 m, centroid kelurahan &amp; audit spasial
+              Batasan DEM 30 m, tutupan 10 m, centroid kelurahan &amp; audit spasial
             </summary>
             <ul className="mt-1.5 list-disc space-y-1 pl-4">
               <li>
-                <strong>Batas DEM 30 m:</strong> Copernicus DEM GLO-30 belum menangkap saluran drainase mikro atau tanggul sempit perkotaan.
+                <strong>Batas DEM 30 m:</strong> Copernicus DEM GLO-30 (termasuk TWI &amp; cekungan) belum menangkap parit/gorong-gorong mikro perkotaan meski sudah diperkaya tutupan kedap air ESA WorldCover 10 m.
               </li>
               <li>
                 <strong>Label centroid kelurahan:</strong> kejadian historis 2020-2026 dicatat di tingkat kelurahan/kecamatan, bukan koordinat genangan persis.
               </li>
               <li>
-                <strong>Linear vs Non-linear:</strong> pada regresi logistik, 3/4 koefisien fisik bernilai negatif (jarak sungai{" "}
-                {Math.round((metrics.learned_static_weights.dekat_sungai ?? 0) * 100)}%); Random Forest menangkap interaksi non-linear rob pesisir vs DAS padat.
+                <strong>Linear vs Non-linear:</strong> Random Forest menangkap interaksi non-linear antara topografi cekungan, tutupan beton 10 m, rob pesisir, dan koridor DAS padat dibanding model linear.
               </li>
             </ul>
           </details>

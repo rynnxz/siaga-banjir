@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   ExternalLink,
-  FlaskConical,
   Layers,
   Lightbulb,
   LocateFixed,
@@ -26,7 +25,6 @@ interface LayerToggleProps {
   onLocateUser: () => void;
   onFitAll: () => void;
   onOpenInsights: () => void;
-  onOpenTools?: () => void;
   locating: boolean;
   historicalCount: number;
   h3CellCount: number;
@@ -43,7 +41,6 @@ export function LayerToggle({
   onLocateUser,
   onFitAll,
   onOpenInsights,
-  onOpenTools,
   locating,
   historicalCount,
   h3CellCount,
@@ -247,20 +244,6 @@ export function LayerToggle({
                   <span>3 Insight</span>
                 </button>
               </div>
-
-              {onOpenTools ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onOpenTools();
-                  }}
-                  className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFF8E6] px-2.5 text-[11px] font-bold text-[#7C2D12] ring-1 ring-[#F0A818]/60 transition hover:bg-[#fef0c7]"
-                >
-                  <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Rute Aman Hindari Banjir (Valhalla)</span>
-                </button>
-              ) : null}
 
               {/* Akses cepat darurat 112 (resmi nasional) & tautan resmi BPBD Medan */}
               <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-2">

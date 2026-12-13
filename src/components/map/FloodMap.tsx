@@ -54,10 +54,15 @@ import {
   type MapOverlayPanel,
 } from "@/components/map/MapOverlayModals";
 
-function calcLiveWeatherScoreClient(rain3hMm: number, forecast6hMm: number): number {
+function calcLiveWeatherScoreClient(
+  rain3hMm: number,
+  forecast6hMm: number,
+  soilSaturation01 = 0
+): number {
   const r3 = Math.max(0, Math.min(1, rain3hMm / 30));
   const f6 = Math.max(0, Math.min(1, forecast6hMm / 40));
-  return Math.round((0.55 * r3 + 0.45 * f6) * 1000) / 1000;
+  const soil = Math.max(0, Math.min(1, soilSaturation01));
+  return Math.round((0.45 * r3 + 0.35 * f6 + 0.2 * soil) * 1000) / 1000;
 }
 
 const EMPTY_FC: GeoJSON.FeatureCollection = {
@@ -173,8 +178,8 @@ export function FloodMap() {
       window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1";
     queueMicrotask(() => {
       if (!dismissedOnboarding) setShowOnboarding(true);
-      if (panel === "cuaca" || panel === "alat") {
-        setActiveOverlay(panel);
+      if (panel === "cuaca") {
+        setActiveOverlay("cuaca");
       } else if (panel === "whatif") {
         setWhatIfOpen(true);
         setLayers((prev) => ({ ...prev, whatIf3d: true }));
@@ -725,7 +730,8 @@ export function FloodMap() {
         const ctx = scoreContextRef.current;
         const liveScore01 = calcLiveWeatherScoreClient(
           ctx?.liveRain3hMm ?? 0,
-          ctx?.liveForecast6hMm ?? 0
+          ctx?.liveForecast6hMm ?? 0,
+          (ctx?.liveSoilSaturationPct ?? 0) / 100
         );
         const baseScore100 = Number(props.score ?? 0);
         const finalScore100 =
@@ -759,6 +765,8 @@ export function FloodMap() {
           factors: {
             rendahRelatif: Number(props.f_low ?? 0),
             dekatSungai: Number(props.f_riv ?? 0),
+            cekunganTwi: Number(props.f_twi ?? 0),
+            kedapAir10m: Number(props.f_imp ?? 0),
             padatBangunan: Number(props.f_urb ?? 0),
             datar: Number(props.f_flt ?? 0),
             kerapatanHistoris: Number(props.f_hst ?? 0),
@@ -766,6 +774,8 @@ export function FloodMap() {
           contributions: {
             rendahRelatif: Number(props.c_low ?? 0),
             dekatSungai: Number(props.c_riv ?? 0),
+            cekunganTwi: Number(props.c_twi ?? 0),
+            kedapAir10m: Number(props.c_imp ?? 0),
             padatBangunan: Number(props.c_urb ?? 0),
             datar: Number(props.c_flt ?? 0),
             kerapatanHistoris: Number(props.c_hst ?? 0),
@@ -775,6 +785,10 @@ export function FloodMap() {
             handM: Number(props.hand_m ?? 0),
             distRiverM: Number(props.dist_m ?? 0),
             slopePct: Number(props.slope ?? 0),
+            twiVal: Number(props.twi ?? 7.5),
+            sinkDepthM: Number(props.sink_m ?? 0),
+            builtupPct: Number(props.built_pct ?? 0),
+            greenPct: Number(props.green_pct ?? 0),
             kelEventsTotal: Number(props.ev_cnt ?? 0),
           },
         });
@@ -1115,10 +1129,6 @@ export function FloodMap() {
           onLocateUser={handleLocateUser}
           onFitAll={handleFitAll}
           onOpenInsights={() => setInsightsOpen(true)}
-          onOpenTools={() => {
-            setLayerMenuOpen(false);
-            setActiveOverlay("alat");
-          }}
           locating={locating}
           historicalCount={heatmapPoints.features.length || 134}
           h3CellCount={filteredH3GeoJson?.features.length ?? h3ScoresGeoJson?.features.length ?? 3398}
@@ -1231,13 +1241,15 @@ export function FloodMap() {
         />
       </div>
 
-      {/* Panel Kenapa Skor Ini? (5 Faktor + Perbandingan 3 Model ML) */}
+      {/* Panel Kenapa Skor Ini? (7 Faktor + Perbandingan 3 Model ML) */}
       {selectedH3Cell && !aiOpen && !whatIfOpen ? (
         <ScoreExplanationSheet
           cell={selectedH3Cell}
           metrics={scoreContext?.metrics ?? null}
           liveRain3hMm={scoreContext?.liveRain3hMm ?? 0}
           liveForecast6hMm={scoreContext?.liveForecast6hMm ?? 0}
+          liveSoilSaturationPct={scoreContext?.liveSoilSaturationPct ?? 0}
+          liveSoilStatusLabel={scoreContext?.liveSoilStatusLabel ?? "Normal"}
           onAskAiAboutCell={(cell) => {
             setSelectedH3Cell(cell);
             setAiOpen(true);

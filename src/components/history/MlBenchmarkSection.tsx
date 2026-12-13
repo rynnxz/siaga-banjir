@@ -166,15 +166,24 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
     const rows = [...(bench?.feature_importance_summary ?? [])].sort(
       (a, b) => a.rf_gini_importance - b.rf_gini_importance
     );
-    const shortLabels = rows.map((r) =>
-      r.feature === "padat_bangunan"
-        ? "Padat Bangunan (OSM)"
-        : r.feature === "dekat_sungai"
-          ? "Dekat Sungai (OSM)"
-          : r.feature === "rendah_relatif"
-            ? "HAND DEM 30 m"
-            : "Lereng Datar (DEM)"
-    );
+    const shortLabels = rows.map((r) => {
+      switch (r.feature) {
+        case "padat_bangunan":
+          return "Padat Bangunan (OSM)";
+        case "dekat_sungai":
+          return "Dekat Sungai (OSM)";
+        case "rendah_relatif":
+          return "HAND DEM 30 m";
+        case "datar":
+          return "Lereng Datar (DEM)";
+        case "cekungan_twi":
+          return "Cekungan & TWI (DEM)";
+        case "kedap_air_10m":
+          return "Kedap Air (ESA 10 m)";
+        default:
+          return r.label;
+      }
+    });
 
     return {
       tooltip: {
@@ -185,7 +194,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
         top: 0,
         textStyle: { color: "#1E293B", fontSize: 10 },
       },
-      grid: { left: 132, right: 20, top: 40, bottom: 26 },
+      grid: { left: 146, right: 20, top: 40, bottom: 26 },
       xAxis: {
         type: "value",
         name: "%",
@@ -241,7 +250,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
             Dievaluasi pada{" "}
             <strong>{calibration.total_cells.toLocaleString("id-ID")} sel H3 res-9 Kota Medan</strong>{" "}
             ({calibration.positive_cells} positif / {calibration.negative_cells} negatif, prevalensi{" "}
-            {(bench.prevalence_all * 100).toFixed(1)}%) dengan 4 fitur fisik murni pada 5-fold CV, audit spasial per kelurahan, dan holdout temporal 2020-2024 ke 2025-2026.
+            {(bench.prevalence_all * 100).toFixed(1)}%) dengan {bench.features.length} fitur fisik murni (DEM 30 m HAND/TWI/cekungan + ESA WorldCover 10 m + OSM) pada 5-fold CV, audit spasial per kelurahan, dan holdout temporal 2020-2024 ke 2025-2026.
           </p>
         </div>
 
@@ -257,12 +266,14 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           subtitle="ROC-AUC CV, PR-AUC, F1, GroupKFold lintas kelurahan & Temporal fisik 2025-2026"
           filename="perbandingan-3-model-ml-medan.png"
           option={modelComparisonOption}
+          heightClass="h-[300px]"
         />
         <MlChartPanel
-          title="Feature Importance 4 Faktor Fisik"
+          title={`Feature Importance ${bench.features.length} Faktor Fisik`}
           subtitle="Kontribusi Random Forest (Gini & Permutation Drop) dibanding Bobot Hipotesis"
           filename="feature-importance-banjir-medan.png"
           option={featureImportanceOption}
+          heightClass="h-[300px]"
         />
       </div>
 
@@ -271,7 +282,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
         <table className="w-full border-collapse text-left text-xs tabular-nums">
           <thead>
             <tr className="border-b border-slate-200 bg-[#FAF8F3] text-[10.5px] font-extrabold uppercase text-[#16326E]">
-              <th className="px-3 py-2">Model (4 Fitur Fisik)</th>
+              <th className="px-3 py-2">Model ({bench.features.length} Fitur Fisik)</th>
               <th className="px-2.5 py-2 text-right">ROC-AUC CV</th>
               <th className="px-2.5 py-2 text-right">PR-AUC</th>
               <th className="px-2.5 py-2 text-right">Brier ↓</th>

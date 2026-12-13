@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { CloudRain, FlaskConical, X } from "lucide-react";
+import { CloudRain, X } from "lucide-react";
 import type { WeatherPayload } from "@/lib/server/weatherData";
 
 const WeatherDashboard = dynamic(
@@ -11,25 +11,13 @@ const WeatherDashboard = dynamic(
     ssr: false,
     loading: () => (
       <div className="p-6 text-center text-xs font-semibold text-slate-600">
-        Memuat prakiraan cuaca BMKG...
+        Memuat prakiraan cuaca BMKG &amp; kelembapan tanah...
       </div>
     ),
   }
 );
 
-const LabsDashboard = dynamic(
-  () => import("@/components/labs/LabsDashboard").then((m) => m.LabsDashboard),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="p-6 text-center text-xs font-semibold text-slate-600">
-        Memuat alat Rute Aman &amp; Simulasi DEM...
-      </div>
-    ),
-  }
-);
-
-export type MapOverlayPanel = "cuaca" | "alat" | null;
+export type MapOverlayPanel = "cuaca" | null;
 
 interface MapOverlayModalsProps {
   activePanel: MapOverlayPanel;
@@ -87,18 +75,11 @@ export function MapOverlayModals({
 
   if (!activePanel) return null;
 
-  const meta =
-    activePanel === "cuaca"
-      ? { title: "Cuaca 3 Hari & Nowcast BMKG", icon: CloudRain }
-      : { title: "Alat Peta: Rute Aman & Simulasi DEM", icon: FlaskConical };
-
-  const Icon = meta.icon;
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={meta.title}
+      aria-label="Cuaca 3 Hari & Nowcast BMKG"
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#0E2250]/55 p-0 md:items-center md:p-5 md:pl-[100px] lg:pl-[236px]"
       onClick={onClose}
     >
@@ -109,17 +90,17 @@ export function MapOverlayModals({
         <div className="flex items-center justify-between gap-3 bg-[#16326E] px-4 py-3 text-white sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0A818] text-[#0E2250]">
-              <Icon className="h-4 w-4" aria-hidden="true" />
+              <CloudRain className="h-4 w-4" aria-hidden="true" />
             </span>
             <h2 className="font-editorial truncate text-base font-bold text-white sm:text-lg">
-              {meta.title}
+              Cuaca 3 Hari, Nowcast BMKG &amp; Kelembapan Tanah
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label={`Tutup ${meta.title}`}
+            aria-label="Tutup panel Cuaca 3 Hari"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-[#F0A818]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -127,21 +108,17 @@ export function MapOverlayModals({
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {activePanel === "cuaca" ? (
-            weatherLoading && !weatherData ? (
-              <div className="p-8 text-center text-xs font-semibold text-slate-600">
-                Memuat prakiraan 3 hari BMKG &amp; curah hujan 72 jam...
-              </div>
-            ) : weatherErr && !weatherData ? (
-              <div className="p-8 text-center text-xs font-semibold text-red-700">
-                {weatherErr}
-              </div>
-            ) : weatherData ? (
-              <WeatherDashboard initialData={weatherData} embedded />
-            ) : null
-          ) : (
-            <LabsDashboard embedded />
-          )}
+          {weatherLoading && !weatherData ? (
+            <div className="p-8 text-center text-xs font-semibold text-slate-600">
+              Memuat prakiraan 3 hari BMKG &amp; curah hujan/kelembapan tanah 72 jam...
+            </div>
+          ) : weatherErr && !weatherData ? (
+            <div className="p-8 text-center text-xs font-semibold text-red-700">
+              {weatherErr}
+            </div>
+          ) : weatherData ? (
+            <WeatherDashboard initialData={weatherData} embedded />
+          ) : null}
         </div>
       </div>
     </div>

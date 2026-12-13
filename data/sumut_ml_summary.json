@@ -12,8 +12,8 @@
       "n_cells": 3398,
       "n_pos": 458,
       "n_neg": 2940,
-      "lr_roc_auc": 0.8498,
-      "rf_roc_auc": 0.8937
+      "lr_roc_auc": 0.8834,
+      "rf_roc_auc": 0.9206
     }
   },
   "sumut_res6": {
@@ -27,8 +27,16 @@
       "n_cells": 1690,
       "n_pos": 438,
       "n_neg": 1252,
-      "lr_roc_auc": 0.7358,
-      "rf_roc_auc": 0.7807
+      "lr_roc_auc": 0.7352,
+      "rf_roc_auc": 0.7681
     }
-  }
+  },
+  "hydrology_features": [
+    "rendah_relatif",
+    "dekat_sungai",
+    "padat_bangunan",
+    "datar",
+    "cekungan_twi",
+    "kedap_air_10m"
+  ]
 }

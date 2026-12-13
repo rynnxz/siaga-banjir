@@ -94,13 +94,10 @@ export interface LiveScoreContext {
   metrics: CalibrationMetrics | null;
   liveRain3hMm: number;
   liveForecast6hMm: number;
-  liveWeatherComponent: number; // 0..0.8 (45% rain3h + 35% forecast6h)
-  activeReports: {
-    id: string;
-    lon: number;
-    lat: number;
-    depthClass: number;
-  }[];
+  liveSoilMoistureM3: number | null;
+  liveSoilSaturationPct: number | null;
+  liveSoilStatusLabel: string;
+  liveWeatherComponent: number; // 0..1 (45% rain3h + 35% forecast6h + 20% soil saturation)
   geojsonUrl: string;
   fetchedAt: string;
 }
@@ -108,13 +105,13 @@ export interface LiveScoreContext {
 export function computeLiveScoreMultiplier(
   rain3hMm: number,
   forecast6hMm: number,
-  nearbyActiveReports500m: number,
+  soilSaturation01: number,
 ): number {
-  // Normalisasi 0..1: 30 mm/3j dianggap hujan sangat lebat, 40 mm/6j prakiraan ekstrem, >=3 laporan sekitar = 1
+  // Normalisasi 0..1: 30 mm/3j hujan sangat lebat, 40 mm/6j prakiraan ekstrem, kejenuhan tanah Open-Meteo 0..1
   const r3 = Math.max(0, Math.min(1, rain3hMm / 30));
   const f6 = Math.max(0, Math.min(1, forecast6hMm / 40));
-  const rep = Math.max(0, Math.min(1, nearbyActiveReports500m / 3));
-  return Math.round((0.45 * r3 + 0.35 * f6 + 0.2 * rep) * 1000) / 1000;
+  const soil = Math.max(0, Math.min(1, soilSaturation01));
+  return Math.round((0.45 * r3 + 0.35 * f6 + 0.2 * soil) * 1000) / 1000;
 }
 
 export function applyLiveToBaseScore(baseScore01: number, live01: number): number {
@@ -142,14 +139,18 @@ export async function getLiveScoreContext(): Promise<LiveScoreContext> {
   const forecast6hMm =
     Math.round(hourly.slice(3, 9).reduce((sum, p) => sum + p.precipitationMm, 0) * 10) / 10;
 
-  const liveWeatherComponent = computeLiveScoreMultiplier(rain3hMm, forecast6hMm, 0);
+  const soilSatPct = weather?.rainSummary.soilSaturationPct ?? null;
+  const soilSat01 = soilSatPct !== null ? soilSatPct / 100 : 0;
+  const liveWeatherComponent = computeLiveScoreMultiplier(rain3hMm, forecast6hMm, soilSat01);
 
   return {
     metrics,
     liveRain3hMm: rain3hMm,
     liveForecast6hMm: forecast6hMm,
+    liveSoilMoistureM3: weather?.rainSummary.soilMoistureM3 ?? null,
+    liveSoilSaturationPct: soilSatPct,
+    liveSoilStatusLabel: weather?.rainSummary.soilStatusLabel ?? "Tidak tersedia",
     liveWeatherComponent,
-    activeReports: [],
     geojsonUrl: "/data/h3_scores_medan.geojson",
     fetchedAt: new Date().toISOString(),
   };

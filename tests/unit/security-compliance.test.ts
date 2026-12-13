@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { submitReportSchema } from "@/lib/validators/report";
-import { hasExifMetadataBytes } from "@/lib/photo";
 import { createMedanPastelStyle } from "@/lib/map/style";
 
 function walkFiles(dir: string, exts: string[]): string[] {
@@ -33,7 +31,7 @@ describe("Kepatuhan Keamanan, Privasi, Lisensi & PWA (End-to-End Invariants)", (
     }
   });
 
-  it("never exposes SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY in client components", () => {
+  it("never exposes SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SECRET_KEY, or GEMINI_API_KEY in client components", () => {
     const srcFiles = walkFiles(path.join(process.cwd(), "src"), [".ts", ".tsx"]);
     for (const file of srcFiles) {
       const txt = fs.readFileSync(file, "utf8");
@@ -51,26 +49,12 @@ describe("Kepatuhan Keamanan, Privasi, Lisensi & PWA (End-to-End Invariants)", (
     }
   });
 
-  it("rejects raw EXIF JPEG buffers and enforces honeypot/photo/Sumut boundaries", () => {
-    // JPEG dengan segmen APP1 Exif (FF D8 FF E1 ... "Exif\0\0")
-    const fakeJpegWithExif = Buffer.from([
-      0xff, 0xd8, 0xff, 0xe1, 0x00, 0x10, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
-    ]);
-    expect(hasExifMetadataBytes(fakeJpegWithExif)).toBe(true);
-
-    const cleanWebpHeader = Buffer.from("RIFF\x24\x00\x00\x00WEBPVP8 ", "binary");
-    expect(hasExifMetadataBytes(cleanWebpHeader)).toBe(false);
-
-    // Tolak jika foto kosong
-    const noPhoto = submitReportSchema.safeParse({
-      kind: "point",
-      geometry: { type: "Point", coordinates: [98.68, 3.58] },
-      depthClass: 2,
-      locationLabel: "Jl. Katamso",
-      photos: [],
-      clientDeviceId: "dev-compliance-test",
-    });
-    expect(noPhoto.success).toBe(false);
+  it("completely removes citizen report endpoints and safe-route Valhalla labs", () => {
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "api", "reports"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "api", "safe-route"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "labs"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "components", "labs"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "components", "report"))).toBe(false);
   });
 
   it("ships valid installable PWA manifest.json, icons, and service worker sw.js", () => {

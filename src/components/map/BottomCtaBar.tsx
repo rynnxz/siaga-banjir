@@ -116,7 +116,7 @@ export function BottomCtaBar({
           <span aria-hidden="true">·</span>
           <span>
             © OSM (ODbL) · BMKG · Open-Meteo
-            {hexGridActive ? " · Copernicus DEM (ESA/Airbus)" : ""}
+            {hexGridActive ? " · Copernicus DEM (ESA/Airbus) · ESA WorldCover 10 m" : ""}
           </span>
         </span>
       </Link>

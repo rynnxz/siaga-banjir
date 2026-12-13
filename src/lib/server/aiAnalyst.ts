@@ -173,6 +173,8 @@ export interface GroundedFloodContext {
     alertHeadline: string | null;
     rain3hMm: number;
     forecast6hMm: number;
+    soilSaturationPct: number;
+    soilStatusLabel: string;
     sourceLabel: string;
   };
   selectedCell: SelectedCellInput | null;
@@ -342,6 +344,13 @@ const DOMAIN_KEYWORDS = [
   "dibi",
   "open-meteo",
   "copernicus",
+  "worldcover",
+  "twi",
+  "cekungan",
+  "kedap",
+  "tanah",
+  "kelembapan",
+  "tutupan lahan",
 ];
 
 const EXPLICIT_OFFTOPIC_PATTERNS = [
@@ -533,7 +542,9 @@ export async function buildGroundedFloodContext(opts?: {
       alertHeadline: weather?.nowcast.alertHeadline ?? null,
       rain3hMm,
       forecast6hMm,
-      sourceLabel: "BMKG adm4/Nowcast & Open-Meteo",
+      soilSaturationPct: weather?.rainSummary.soilSaturationPct ?? 0,
+      soilStatusLabel: weather?.rainSummary.soilStatusLabel ?? "Normal",
+      sourceLabel: "BMKG adm4/Nowcast & Open-Meteo (Hujan + Kelembapan Tanah)",
     },
   };
 
@@ -569,7 +580,7 @@ export function generateDeterministicGroundedAnswer(
 
   const citations = [
     `Riwayat Sumut ${ctx.datasetScope.period} (${ctx.datasetScope.sumutTotalIncidents} kejadian di ${ctx.datasetScope.coveredKabKotaCount} Kab/Kota)`,
-    `Grid H3 Sumut/Mebidang/Medan (Copernicus DEM 30 m + GADM 4.1 + OSM)`,
+    `Grid H3 Sumut/Mebidang/Medan (Copernicus DEM 30 m HAND/TWI + ESA WorldCover 10 m + GADM 4.1 + OSM)`,
     ctx.liveWeather.sourceLabel,
   ];
 
@@ -586,7 +597,7 @@ export function generateDeterministicGroundedAnswer(
         `Analisis Sel Terpilih: ${regionLabel} (${c.h3})`,
         `- ${mlCompare}`,
         `- Faktor fisik DEM 30 m: elevasi ${c.elevationM} m dpl, HAND +${c.handM} m dari saluran/sungai, jarak sungai ${c.distRiverM.toLocaleString("id-ID")} m, serta ${c.kelEventsTotal} kejadian banjir tercatat di sekitar lokasi.`,
-        `- Kondisi cuaca live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm${ctx.liveWeather.hasActiveAlert ? `, peringatan dini aktif: ${ctx.liveWeather.alertHeadline}` : ", belum ada peringatan nowcast aktif"}.`,
+        `- Kondisi cuaca & tanah live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm, kejenuhan tanah ${ctx.liveWeather.soilSaturationPct}% (${ctx.liveWeather.soilStatusLabel})${ctx.liveWeather.hasActiveAlert ? `, peringatan dini aktif: ${ctx.liveWeather.alertHeadline}` : ", belum ada peringatan nowcast aktif"}.`,
       ].join("\n"),
       citations: [...citations, `Sel H3 ${c.h3}`],
     };
@@ -658,9 +669,10 @@ export function generateDeterministicGroundedAnswer(
     const mLr = ctx.mlBenchmark.models.find((m) => m.id === "logistic_regression");
     const mRf = ctx.mlBenchmark.models.find((m) => m.id === "random_forest");
     const topFeat = [...ctx.mlBenchmark.featureImportance].sort((a, b) => b.rfGini - a.rfGini);
+    const featCount = ctx.mlBenchmark.featureImportance.length;
     return {
       answer: [
-        `Benchmark 3 Model ML pada ${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} Sel H3 Medan (4 fitur fisik murni, nol data leakage):`,
+        `Benchmark 3 Model ML pada ${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} Sel H3 Medan (${featCount} fitur fisik murni: DEM 30 m HAND/TWI/cekungan + ESA WorldCover 10 m + OSM, nol data leakage):`,
         `- 1. Bobot Hipotesis Fisik: ROC-AUC CV ${mHyp?.cvRocAuc.toFixed(3)} · PR-AUC ${mHyp?.cvPrAuc.toFixed(3)} · Brier ${mHyp?.cvBrier.toFixed(3)} · F1 ${mHyp?.cvF1.toFixed(3)} · Temporal hybrid ${mHyp?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
         `- 2. Logistic Regression (balanced): ROC-AUC CV ${mLr?.cvRocAuc.toFixed(3)} (+/-${mLr?.cvRocStd.toFixed(3)}) · PR-AUC ${mLr?.cvPrAuc.toFixed(3)} · Brier ${mLr?.cvBrier.toFixed(3)} · Temporal hybrid tertinggi ${mLr?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
         `- 3. Random Forest (depth=8, balanced): ROC-AUC CV tertinggi ${mRf?.cvRocAuc.toFixed(3)} (+/-${mRf?.cvRocStd.toFixed(3)}) · PR-AUC ${mRf?.cvPrAuc.toFixed(3)} · Brier ${mRf?.cvBrier.toFixed(3)} · F1 ${mRf?.cvF1.toFixed(3)} · GroupKFold lintas kelurahan ${mRf?.spatialGroupRocAuc.toFixed(3)} · Temporal fisik ${mRf?.temporalPhysRocAuc.toFixed(3)}.`,
@@ -696,7 +708,7 @@ export function generateDeterministicGroundedAnswer(
       `- Pola musiman: ${ctx.seasonalPattern.octDecSharePct}% (${ctx.seasonalPattern.octDecCount} kejadian) terjadi pada Oktober-Desember dengan puncak ${ctx.seasonalPattern.peakMonth} (${ctx.seasonalPattern.peakMonthCount} kejadian).`,
       `- Konsentrasi Kota Medan (${ctx.top10SharePct}% pada 10 kelurahan teratas) + Kab. Deli Serdang (${ctx.datasetScope.deliSerdangIncidents} kejadian, termasuk ${ctx.datasetScope.unimedCorridorIncidents} kejadian Depan Unimed / Percut Sei Tuan):`,
       top5Text,
-      `- Cuaca live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm (${ctx.liveWeather.hasActiveAlert ? `Nowcast aktif: ${ctx.liveWeather.alertHeadline}` : "belum ada peringatan nowcast Sumut"}).`,
+      `- Cuaca & kelembapan tanah live (${ctx.liveWeather.location}): hujan 3 jam ${ctx.liveWeather.rain3hMm} mm, prakiraan 6 jam ${ctx.liveWeather.forecast6hMm} mm, tanah ${ctx.liveWeather.soilSaturationPct}% (${ctx.liveWeather.soilStatusLabel}) (${ctx.liveWeather.hasActiveAlert ? `Nowcast aktif: ${ctx.liveWeather.alertHeadline}` : "belum ada peringatan nowcast Sumut"}).`,
     ].join("\n"),
     citations,
   };

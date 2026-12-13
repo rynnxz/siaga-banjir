@@ -34,10 +34,6 @@ const nextConfig: NextConfig = {
       "./data/sumut_kabkota.geojson",
       "./data/calibration_metrics.json",
     ],
-    "/api/reports": [
-      "./data/flood_events_geocoded.csv",
-      "./data/sumut_flood_events.csv",
-    ],
     "/api/scores": [
       "./data/calibration_metrics.json",
       "./data/sumut_ml_summary.json",
@@ -47,10 +43,6 @@ const nextConfig: NextConfig = {
     "/api/weather": [
       "./data/admin_areas.geojson",
       "./data/sumut_kabkota.geojson",
-    ],
-    "/api/safe-route": [
-      "./data/flood_events_geocoded.csv",
-      "./data/sumut_flood_events.csv",
     ],
     "/api/ai-analyst": [
       "./data/calibration_metrics.json",

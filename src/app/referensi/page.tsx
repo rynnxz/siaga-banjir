@@ -126,7 +126,7 @@ export default async function ReferensiPage() {
             Dataset &amp; Cakupan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
-            <strong>67 kejadian unik Kota Medan</strong> (21 kec / 151 kel) + 32 kejadian Pratinjau Sumut (beta), <strong>2.269 sel H3 res-9</strong> (Copernicus DEM 30 m + OSM), BMKG &amp; Open-Meteo.
+            <strong>134 kejadian unik lintas 30/33 Kab/Kota Sumut</strong> (67 Kota Medan + 67 Sumut &amp; Deli Serdang incl. Depan Unimed), <strong>3 grid H3 multi-resolusi</strong> (Medan 2.269 res-9, Mebidang 3.398 res-8, Sumut 1.690 res-6) dengan Copernicus DEM 30 m (HAND, lereng, D8 TWI &amp; cekungan), ESA WorldCover 10 m, OSM, serta BMKG &amp; Open-Meteo (hujan + kelembapan tanah live).
           </p>
         </div>
       </section>
@@ -164,10 +164,10 @@ export default async function ReferensiPage() {
               <ArrowRight className="hidden h-4 w-4 text-[#16326E]/50 md:block" aria-hidden="true" />
             </div>
             <p className="mt-2 text-xs font-bold text-slate-900">
-              {sources.length} Sumber · 2.269 Sel H3 Res-9
+              {sources.length} Sumber · Grid H3 Multi-Resolusi Sumut
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
-              Copernicus DEM GLO-30 (30 m), 280 segmen sungai &amp; 1.857 arteri OSM, 67 kejadian unik Medan + 32 Pratinjau Sumut (beta), serta API BMKG &amp; Open-Meteo.
+              Copernicus DEM GLO-30 (30 m: elevasi, HAND, D8 TWI &amp; cekungan), ESA WorldCover 10 m (kedap air vs hijau), jaringan sungai/jalan OSM, 134 kejadian terverifikasi Sumut, serta BMKG &amp; Open-Meteo (hujan + kelembapan tanah).
             </p>
           </div>
 
@@ -231,7 +231,7 @@ export default async function ReferensiPage() {
               <dt className="font-extrabold text-[#0E4A2E]">3. Benchmark 3 Model ML &amp; Batasan Jujur</dt>
               <dd className="mt-0.5 space-y-2">
                 <p>
-                  Per sel H3 res-9 (~0,1 km²): 60% fisik (HAND DEM 30, sungai OSM 20, padat 10, datar 10) + 40% riwayat decay 5 thn, dikali pengali cuaca live.
+                  Per sel H3 (Medan res-9, Mebidang res-8, Sumut res-6): 60% 6 fitur fisik murni (HAND DEM 30 m, sungai OSM, cekungan &amp; D8 TWI DEM 30 m, kedap air ESA WorldCover 10 m, padat OSM, lereng datar) + 40% riwayat decay 5 thn, dikali pengali cuaca &amp; kejenuhan tanah live.
                 </p>
                 {calibration ? (
                   <div className="space-y-1.5 rounded-xl bg-[#EEF6F0] px-3 py-2 text-[11px] text-[#0E4A2E] tabular-nums">
@@ -273,16 +273,24 @@ export default async function ReferensiPage() {
                           <strong>{calibration.roc_auc_temporal_2025_2026.toFixed(3)}</strong> (hipotesis) hingga{" "}
                           <strong>
                             {calibration.ml_benchmark?.models
-                              .find((m) => m.id === "logistic_regression")
-                              ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "0.759"}
+                              .find((m) => m.id === "random_forest")
+                              ?.temporal_hybrid_roc_auc?.toFixed(3) ?? "N/A"}
                           </strong>{" "}
-                          (LogReg).
+                          (Random Forest).
                         </>
                       ) : null}
                     </p>
                     <p className="text-slate-800">
                       <strong>Keterbatasan DEM 30 m &amp; centroid kelurahan:</strong>{" "}
-                      Copernicus DEM GLO-30 (30 m) belum menangkap saluran drainase mikro dan label 67 kejadian historis masih di level centroid kelurahan. Penurunan ROC-AUC pada audit spasial StratifiedGroupKFold (0,716 ke 0,594) mencatat secara jujur pengaruh autokorelasi spasial antar-sel bertetangga.
+                      Copernicus DEM GLO-30 (30 m, diperkaya TWI &amp; cekungan) serta ESA WorldCover 10 m belum menangkap dimensi parit/gorong-gorong mikro dan label 67 kejadian historis masih di level centroid kelurahan. Penurunan ROC-AUC pada audit spasial StratifiedGroupKFold (
+                      {calibration.ml_benchmark?.models
+                        .find((m) => m.id === "random_forest")
+                        ?.cv_roc_auc_mean.toFixed(3) ?? "N/A"}{" "}
+                      ke{" "}
+                      {calibration.ml_benchmark?.models
+                        .find((m) => m.id === "random_forest")
+                        ?.spatial_group_roc_auc_mean.toFixed(3) ?? "N/A"}
+                      ) mencatat secara jujur pengaruh autokorelasi spasial antar-sel bertetangga.
                     </p>
                   </div>
                 ) : null}

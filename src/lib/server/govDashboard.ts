@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getHistoryAnalytics } from "@/lib/server/historyData";
-import { getReportsFeed } from "@/lib/server/reportsStore";
 import { loadCalibrationMetrics } from "@/lib/server/scoresData";
 
 export interface TopRecurringKelurahan {
@@ -16,13 +15,6 @@ export interface TopRecurringKelurahan {
   meanFloodScore: number | null;
 }
 
-export interface LiveReportByKelurahan {
-  locationLabel: string;
-  activeCount: number;
-  recededCount: number;
-  totalConfirms: number;
-}
-
 export interface VerifiedOfficialChannel {
   name: string;
   scope: string;
@@ -33,15 +25,12 @@ export interface VerifiedOfficialChannel {
 export interface GovDashboardData {
   generatedAt: string;
   totalUniqueIncidents: number;
+  coveredKabKotaCount: number;
   top10SharePct: number;
-  activeLiveReports: number;
-  recededLiveReports: number;
-  avgRecedeHours: number | null;
-  avgRecedeNote: string;
   calibrationAucTemporal: number | null;
   calibrationAucPhysicalCv: number | null;
+  calibrationAucRfCv: number | null;
   top10Kelurahan: TopRecurringKelurahan[];
-  liveByLocation: LiveReportByKelurahan[];
   officialChannels: VerifiedOfficialChannel[];
 }
 
@@ -99,11 +88,14 @@ function loadMeanScoreByKelurahan(): Record<string, number> {
 }
 
 export async function getGovDashboardData(): Promise<GovDashboardData> {
-  const [history, feed] = await Promise.all([getHistoryAnalytics({}), getReportsFeed()]);
+  const [medanHist, allHist] = await Promise.all([
+    getHistoryAnalytics({ kabkota: "12.71" }),
+    getHistoryAnalytics({ kabkota: "all" }),
+  ]);
   const metrics = loadCalibrationMetrics();
   const meanScoreByKel = loadMeanScoreByKelurahan();
 
-  // Agregasi kejadian unik (kelurahan, tanggal) per kelurahan
+  // Agregasi kejadian unik (kelurahan, tanggal) khusus level kelurahan Medan yang teridentifikasi
   const byKel = new Map<
     string,
     {
@@ -117,8 +109,7 @@ export async function getGovDashboardData(): Promise<GovDashboardData> {
     }
   >();
 
-  // Agregasi kejadian unik (kelurahan, tanggal) khusus level kelurahan Medan yang teridentifikasi
-  for (const ev of history.timeline) {
+  for (const ev of medanHist.timeline) {
     const cleanKelCode = (ev.kelurahanCode ?? "").trim();
     const cleanKelName = (ev.kelurahanName ?? "").trim();
     if (!cleanKelCode && !cleanKelName) continue;
@@ -159,58 +150,19 @@ export async function getGovDashboardData(): Promise<GovDashboardData> {
     });
 
   const top10Total = top10Kelurahan.reduce((s, x) => s + x.incidentCount, 0);
-  const totalUnique = Math.max(1, history.kpis.totalIncidents);
-  const top10SharePct = Math.round((top10Total / totalUnique) * 100);
-
-  // Agregasi laporan warga live (aktif & surut)
-  const activeReports = feed.reports.filter((r) => r.status === "active");
-  const recededReports = feed.reports.filter((r) => r.status === "receded");
-
-  const locMap = new Map<string, LiveReportByKelurahan>();
-  for (const r of feed.reports) {
-    const label = r.locationLabel || "Lokasi warga Medan";
-    const cur = locMap.get(label) ?? {
-      locationLabel: label,
-      activeCount: 0,
-      recededCount: 0,
-      totalConfirms: 0,
-    };
-    if (r.status === "active") cur.activeCount += 1;
-    if (r.status === "receded") cur.recededCount += 1;
-    cur.totalConfirms += r.confirms;
-    locMap.set(label, cur);
-  }
-
-  // Hitung estimasi waktu surut secara jujur hanya jika ada sampel laporan surut yang cukup
-  let avgRecedeHours: number | null = null;
-  let avgRecedeNote =
-    "Menunggu minimal 3 laporan warga berstatus 'surut' untuk rata-rata waktu surut aktual.";
-  if (recededReports.length >= 3) {
-    const nowMs = Date.now();
-    const durationsH = recededReports
-      .map((r) => Math.max(0.5, (nowMs - Date.parse(r.createdAt)) / 3_600_000))
-      .filter((h) => Number.isFinite(h) && h <= 24);
-    if (durationsH.length >= 3) {
-      avgRecedeHours =
-        Math.round((durationsH.reduce((s, h) => s + h, 0) / durationsH.length) * 10) / 10;
-      avgRecedeNote = `Dihitung dari ${durationsH.length} laporan warga berstatus surut (jendela 24 jam).`;
-    }
-  }
+  const totalUniqueMedan = Math.max(1, medanHist.kpis.totalIncidents);
+  const top10SharePct = Math.round((top10Total / totalUniqueMedan) * 100);
+  const rfModel = metrics?.ml_benchmark?.models.find((m) => m.id === "random_forest");
 
   return {
     generatedAt: new Date().toISOString(),
-    totalUniqueIncidents: history.kpis.totalIncidents,
+    totalUniqueIncidents: allHist.kpis.totalIncidents,
+    coveredKabKotaCount: allHist.kpis.coveredKabKotaCount,
     top10SharePct,
-    activeLiveReports: activeReports.length,
-    recededLiveReports: recededReports.length,
-    avgRecedeHours,
-    avgRecedeNote,
     calibrationAucTemporal: metrics?.roc_auc_temporal_2025_2026 ?? null,
     calibrationAucPhysicalCv: metrics?.roc_auc_static_cv_mean ?? null,
+    calibrationAucRfCv: rfModel?.cv_roc_auc_mean ?? null,
     top10Kelurahan,
-    liveByLocation: Array.from(locMap.values()).sort(
-      (a, b) => b.activeCount + b.recededCount - (a.activeCount + a.recededCount),
-    ),
     officialChannels: VERIFIED_OFFICIAL_CHANNELS,
   };
 }

@@ -11,7 +11,7 @@ describe("Stage C: /riwayat ML Benchmark ECharts & /referensi Data -> ML -> AI A
   it("mounts ECharts 3-model ML comparison & feature importance in /riwayat using real calibration_metrics.json", () => {
     const metrics = loadCalibrationMetrics();
     expect(metrics?.ml_benchmark?.models).toHaveLength(3);
-    expect(metrics?.ml_benchmark?.feature_importance_summary).toHaveLength(4);
+    expect(metrics?.ml_benchmark?.feature_importance_summary).toHaveLength(6);
 
     const riwayatPage = readRepo("src/app/riwayat/page.tsx");
     expect(riwayatPage).toContain("loadCalibrationMetrics");

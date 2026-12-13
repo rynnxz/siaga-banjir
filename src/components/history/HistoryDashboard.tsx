@@ -747,11 +747,6 @@ export function HistoryDashboard({
                             <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[11px] font-bold text-[#16326E] capitalize">
                               {ev.cause}
                             </span>
-                            {ev.origin === "report" ? (
-                              <span className="rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
-                                Laporan Warga
-                              </span>
-                            ) : null}
                             {ev.housesAffected ? (
                               <span className="tabular-nums text-[11px] font-bold text-[#0E4A2E]">
                                 {ev.housesAffected.toLocaleString("id-ID")} rumah

@@ -104,7 +104,7 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
       };
       expect(mlJson.mode).toBe("deterministic-grounded");
       expect(mlJson.answer).toContain("Random Forest");
-      expect(mlJson.answer).toContain("0.716");
+      expect(mlJson.answer).toContain("0.751");
       expect(mlJson.answer).toMatch(/DEM 30 m/i);
       expect(mlJson.answer).toMatch(/centroid kelurahan/i);
       expect(mlJson.citations.length).toBeGreaterThanOrEqual(3);
@@ -169,6 +169,9 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
     expect(floodMap).not.toContain("ReportWizard");
     expect(floodMap).not.toContain("PassportCard");
     expect(floodMap).not.toContain("ReportDetailSheet");
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "labs"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "api", "safe-route"))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), "src", "app", "api", "reports"))).toBe(false);
 
     const dock = readRepo("src/components/map/BottomCtaBar.tsx");
     expect(dock).toContain("Simulator What-If");

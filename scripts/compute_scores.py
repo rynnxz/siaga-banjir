@@ -60,12 +60,21 @@ CONFIG_PATH = ROOT / "config" / "score_weights.yaml"
 METRICS_OUT = ROOT / "data" / "calibration_metrics.json"
 GEOJSON_OUT = ROOT / "public" / "data" / "h3_scores_medan.geojson"
 
-STATIC_FEATURES = ["rendah_relatif", "dekat_sungai", "padat_bangunan", "datar"]
+STATIC_FEATURES = [
+    "rendah_relatif",
+    "dekat_sungai",
+    "padat_bangunan",
+    "datar",
+    "cekungan_twi",
+    "kedap_air_10m",
+]
 FEATURE_LABELS = {
     "rendah_relatif": "Elevasi Relatif (HAND DEM 30 m)",
     "dekat_sungai": "Kedekatan Sungai/Kanal (OSM)",
-    "padat_bangunan": "Kepadatan Kawasan Terbangun (OSM)",
+    "padat_bangunan": "Kepadatan Jalan/Permukiman (OSM)",
     "datar": "Kerataan Lereng Permukaan (DEM 30 m)",
+    "cekungan_twi": "Indeks Cekungan & TWI (DEM 30 m)",
+    "kedap_air_10m": "Permukaan Kedap Air (ESA WorldCover 10 m)",
 }
 
 
@@ -336,7 +345,7 @@ def main() -> None:
         "id": "hypothesis_baseline",
         "name": "Bobot Hipotesis Fisik",
         "family": "Baseline Heuristik Domain",
-        "hyperparameters": "static = (0.30*rendah + 0.20*sungai + 0.10*padat + 0.10*datar) / 0.70",
+        "hyperparameters": "static = (0.22*rendah + 0.16*sungai + 0.12*TWI_cekungan + 0.10*kedap10m + 0.05*padat + 0.05*datar) / 0.70",
         "cv_roc_auc_mean": round(float(np.mean(hyp_cv_roc)), 4),
         "cv_roc_auc_std": round(float(np.std(hyp_cv_roc)), 4),
         "oof_roc_auc": round(hypothesis_phys_auc, 4),
@@ -364,7 +373,7 @@ def main() -> None:
         model_name="Logistic Regression",
         family="Linear Terkalibrasi (class_weight=balanced)",
         hyperparameters="StandardScaler + LogisticRegression(class_weight='balanced', max_iter=500, random_state=42)",
-        notes="Meningkatkan ROC-AUC CV fisik (+0,068) dan unggul pada uji temporal hybrid 2025-2026, namun keterbatasan linear membuat 3/4 koefisien fisik bernilai negatif.",
+        notes="Meningkatkan ROC-AUC CV fisik dibanding hipotesis dengan kedap air ESA 10 m dan jarak sungai sebagai prediktor linear utama, namun model linear belum menangkap interaksi non-linear antar-rezim banjir.",
         factory=lambda: make_pipeline(
             StandardScaler(),
             LogisticRegression(class_weight="balanced", max_iter=500, random_state=42),
@@ -479,8 +488,8 @@ def main() -> None:
             "features": STATIC_FEATURES,
             "feature_labels": FEATURE_LABELS,
             "cv_strategy": (
-                "5-fold StratifiedKFold (shuffle=True, random_state=42) pada 4 fitur fisik murni "
-                "tanpa kerapatan_kejadian_historis (nol data leakage)."
+                "5-fold StratifiedKFold (shuffle=True, random_state=42) pada 6 fitur fisik murni "
+                "(DEM 30 m HAND/slope/TWI-cekungan + OSM + ESA WorldCover 10 m kedap air) tanpa riwayat (nol data leakage)."
             ),
             "spatial_audit_strategy": (
                 "5-fold StratifiedGroupKFold dikelompokkan per kelurahan_code untuk menguji "
@@ -515,8 +524,10 @@ def main() -> None:
                     f"Random Forest mencapai ROC-AUC {model_rf['temporal_phys_roc_auc']:.3f} "
                     f"vs Logistic Regression {model_logreg['temporal_phys_roc_auc']:.3f} dan Hipotesis "
                     f"{model_hypothesis['temporal_phys_roc_auc']:.3f}; saat digabung riwayat pra-2025 "
-                    f"(hybrid 60/40), ketiganya meningkat ke {model_hypothesis['temporal_hybrid_roc_auc']:.3f}–"
-                    f"{model_logreg['temporal_hybrid_roc_auc']:.3f}."
+                    f"(hybrid 60/40), ketiganya meningkat ke "
+                    f"{min(m['temporal_hybrid_roc_auc'] for m in benchmark_models if m['temporal_hybrid_roc_auc'] is not None):.3f}-"
+                    f"{max(m['temporal_hybrid_roc_auc'] for m in benchmark_models if m['temporal_hybrid_roc_auc'] is not None):.3f} "
+                    f"(tertinggi {best_temp_hyb_model['name']})."
                 ),
                 (
                     f"Audit spasial StratifiedGroupKFold per kelurahan menurunkan ROC-AUC Random Forest "
@@ -526,11 +537,11 @@ def main() -> None:
                 ),
             ],
             "limitations": [
-                "Resolusi DEM 30 m (Copernicus DEM GLO-30): belum menangkap saluran drainase mikro, gorong-gorong, atau tanggul sempit perkotaan.",
-                "Label centroid kelurahan: 67 kejadian historis BPBD/BNPB (2020-2026) tercatat di level kelurahan sehingga seluruh sel H3 dalam kelurahan terdampak ikut berlabel positif.",
+                "Resolusi DEM 30 m (Copernicus DEM GLO-30): sudah diperkaya TWI & kedalaman cekungan mikro serta permukaan kedap air ESA WorldCover 10 m, namun belum menangkap dimensi fisik gorong-gorong/parit tertutup.",
+                "Label centroid kelurahan: 67 kejadian historis BPBD/BNPB Medan (2020-2026) tercatat di level kelurahan sehingga seluruh sel H3 dalam kelurahan terdampak ikut berlabel positif.",
                 "Autokorelasi spasial antar-sel bertetangga: skor StratifiedKFold lebih tinggi daripada StratifiedGroupKFold lintas-kelurahan karena sel dalam kelurahan yang sama berbagi karakteristik fisik & label.",
                 "Probabilitas class_weight='balanced': menaikkan deteksi kelas banjir (ROC-AUC/F1) tetapi menggeser probabilitas mentah mendekati 0,5 sehingga Brier score tidak mencerminkan probabilitas absolut terkalibrasi.",
-                "Cakupan ML spasial: pelatihan H3 res-9 (2.269 sel) hanya mencakup Kota Medan; 32 kejadian Pratinjau Sumut (beta) di luar Medan belum masuk grid H3.",
+                "Cakupan multi-resolusi: Medan memakai H3 res-9 (2.269 sel), Mebidang (incl. Deli Serdang/Depan Unimed) memakai H3 res-8 (3.398 sel), dan seluruh 33 Kab/Kota Sumut memakai H3 res-6 (1.690 sel).",
             ],
         },
         "score_summary": {
@@ -591,19 +602,37 @@ def main() -> None:
         c_sungai = round(w_base_static * w_norm["dekat_sungai"] * float(row["dekat_sungai"]) * 100.0, 1)
         c_padat = round(w_base_static * w_norm["padat_bangunan"] * float(row["padat_bangunan"]) * 100.0, 1)
         c_datar = round(w_base_static * w_norm["datar"] * float(row["datar"]) * 100.0, 1)
+        c_twi = round(w_base_static * w_norm["cekungan_twi"] * float(row["cekungan_twi"]) * 100.0, 1)
+        c_imp = round(w_base_static * w_norm["kedap_air_10m"] * float(row["kedap_air_10m"]) * 100.0, 1)
         c_hist = round(w_base_hist * float(row["history_score"]) * 100.0, 1)
+
+        kec_name = str(row["kecamatan_name"])
+        is_coastal = kec_name in {"Medan Belawan", "Medan Marelan", "Medan Labuhan"}
+        built_pct = float(row.get("builtup_pct", 0.0))
+        if is_coastal and float(row["elevation_m"]) <= 5.5:
+            cat = "rob"
+        elif built_pct >= 55.0 and float(row["dekat_sungai"]) < 0.65:
+            cat = "urban"
+        elif float(row["dekat_sungai"]) >= 0.48:
+            cat = "sungai"
+        else:
+            cat = "urban"
 
         factors = {
             "rendah_relatif": float(row["rendah_relatif"]),
             "dekat_sungai": float(row["dekat_sungai"]),
             "padat_bangunan": float(row["padat_bangunan"]),
             "datar": float(row["datar"]),
+            "cekungan_twi": float(row["cekungan_twi"]),
+            "kedap_air_10m": float(row["kedap_air_10m"]),
             "kerapatan_kejadian_historis": float(row["history_score"]),
             "contrib": {
                 "rendah_relatif": c_rendah,
                 "dekat_sungai": c_sungai,
                 "padat_bangunan": c_padat,
                 "datar": c_datar,
+                "cekungan_twi": c_twi,
+                "kedap_air_10m": c_imp,
                 "kerapatan_kejadian_historis": c_hist,
             },
             "phys": {
@@ -611,6 +640,10 @@ def main() -> None:
                 "hand_m": float(row["hand_m"]),
                 "dist_river_m": int(row["dist_river_m"]),
                 "slope_pct": float(row["slope_pct"]),
+                "twi_val": float(row.get("twi_val", 8.0)),
+                "sink_depth_m": float(row.get("sink_depth_m", 0.0)),
+                "builtup_pct": built_pct,
+                "green_pct": float(row.get("green_pct", 0.0)),
                 "kel_events_total": int(row["kel_events_total"]),
             },
         }
@@ -620,9 +653,13 @@ def main() -> None:
                 "type": "Feature",
                 "properties": {
                     "h3": cid,
+                    "res": 9,
+                    "kab_code": "12.71",
+                    "kab": "Kota Medan",
                     "kel_code": row["kelurahan_code"],
                     "kel": row["kelurahan_name"],
-                    "kec": row["kecamatan_name"],
+                    "kec": kec_name,
+                    "cat": cat,
                     "score": float(row["score"]),
                     "static": float(row["static_score"]),
                     "history": float(row["history_score"]),
@@ -630,16 +667,24 @@ def main() -> None:
                     "f_riv": float(row["dekat_sungai"]),
                     "f_urb": float(row["padat_bangunan"]),
                     "f_flt": float(row["datar"]),
+                    "f_twi": round(float(row["cekungan_twi"]), 3),
+                    "f_imp": round(float(row["kedap_air_10m"]), 3),
                     "f_hst": float(row["history_score"]),
                     "c_low": c_rendah,
                     "c_riv": c_sungai,
                     "c_urb": c_padat,
                     "c_flt": c_datar,
+                    "c_twi": c_twi,
+                    "c_imp": c_imp,
                     "c_hst": c_hist,
                     "elev_m": float(row["elevation_m"]),
                     "hand_m": float(row["hand_m"]),
                     "dist_m": int(row["dist_river_m"]),
                     "slope": float(row["slope_pct"]),
+                    "twi": float(row.get("twi_val", 8.0)),
+                    "sink_m": float(row.get("sink_depth_m", 0.0)),
+                    "built_pct": built_pct,
+                    "green_pct": float(row.get("green_pct", 0.0)),
                     "ev_cnt": int(row["kel_events_total"]),
                     "s_lr": float(row["ml_lr_score"]),
                     "s_rf": float(row["ml_rf_score"]),

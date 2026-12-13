@@ -77,6 +77,7 @@ export interface HourlyRainPoint {
   time: string;
   label: string;
   precipitationMm: number;
+  soilMoistureM3?: number | null;
 }
 
 export interface WeatherPayload {
@@ -90,6 +91,9 @@ export interface WeatherPayload {
     total72hMm: number;
     maxHourlyMm: number;
     peakTimeLabel: string;
+    soilMoistureM3?: number | null;
+    soilSaturationPct?: number | null;
+    soilStatusLabel?: string;
   };
   fetchedAt: string;
   cacheTtlHours: number;
@@ -315,12 +319,24 @@ export function parseOpenMeteoForecast(raw: unknown): HourlyRainPoint[] {
   const hourly = (root.hourly ?? {}) as Record<string, unknown>;
   const times = Array.isArray(hourly.time) ? (hourly.time as string[]) : [];
   const precip = Array.isArray(hourly.precipitation) ? (hourly.precipitation as number[]) : [];
+  const smTop = Array.isArray(hourly.soil_moisture_0_to_1cm)
+    ? (hourly.soil_moisture_0_to_1cm as number[])
+    : [];
+  const smSub = Array.isArray(hourly.soil_moisture_3_to_9cm)
+    ? (hourly.soil_moisture_3_to_9cm as number[])
+    : [];
 
   const points: HourlyRainPoint[] = [];
   const len = Math.min(times.length, precip.length, 72);
   for (let i = 0; i < len; i++) {
     const t = String(times[i] ?? "");
     const val = Number.isFinite(Number(precip[i])) ? Number(precip[i]) : 0;
+    const s1 = Number.isFinite(Number(smTop[i])) ? Number(smTop[i]) : null;
+    const s2 = Number.isFinite(Number(smSub[i])) ? Number(smSub[i]) : null;
+    const soilM3 =
+      s1 !== null && s2 !== null
+        ? Math.round(((s1 + s2) / 2) * 1000) / 1000
+        : s2 ?? s1;
     // Format "2026-12-12T15:00" -> "12/12 15:00"
     const mmdd = t.length >= 10 ? `${t.slice(8, 10)}/${t.slice(5, 7)}` : "";
     const hhmm = t.length >= 16 ? t.slice(11, 16) : "";
@@ -328,6 +344,7 @@ export function parseOpenMeteoForecast(raw: unknown): HourlyRainPoint[] {
       time: t,
       label: mmdd && hhmm ? `${mmdd} ${hhmm}` : t,
       precipitationMm: Math.round(val * 10) / 10,
+      soilMoistureM3: soilM3,
     });
   }
   return points;
@@ -534,7 +551,7 @@ async function fetchOpenMeteoHourlyCached(lat: number, lon: number): Promise<Hou
   try {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-      `&hourly=precipitation&forecast_days=3&timezone=Asia%2FBangkok`;
+      `&hourly=precipitation,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm&forecast_days=3&timezone=Asia%2FBangkok`;
     const res = await fetch(url, {
       headers: { "User-Agent": "PetaBanjirMedan/1.0" },
       signal: AbortSignal.timeout(7000),
@@ -585,6 +602,21 @@ export async function getWeatherPayload(rawAdm4?: string): Promise<WeatherPayloa
     }
   }
 
+  const firstSoil = hourlyRain.find((p) => typeof p.soilMoistureM3 === "number" && Number.isFinite(p.soilMoistureM3))?.soilMoistureM3 ?? null;
+  // Normalisasi kejenuhan tanah tropis (0.45 m3/m3 ~ kapasitas jenuh tanah liat/aluvial)
+  const soilSaturationPct =
+    firstSoil !== null ? Math.min(100, Math.max(0, Math.round((firstSoil / 0.45) * 100))) : null;
+  const soilStatusLabel =
+    soilSaturationPct === null
+      ? "Tidak tersedia"
+      : soilSaturationPct >= 80
+        ? "Jenuh Air (Runoff Tinggi)"
+        : soilSaturationPct >= 60
+          ? "Basah / Lembap Tinggi"
+          : soilSaturationPct >= 35
+            ? "Lembap Normal"
+            : "Relatif Kering";
+
   return {
     adm4,
     location,
@@ -596,6 +628,9 @@ export async function getWeatherPayload(rawAdm4?: string): Promise<WeatherPayloa
       total72hMm,
       maxHourlyMm: peakPoint?.precipitationMm ?? 0,
       peakTimeLabel: peakPoint && peakPoint.precipitationMm > 0 ? peakPoint.label : "Nihil",
+      soilMoistureM3: firstSoil,
+      soilSaturationPct,
+      soilStatusLabel,
     },
     fetchedAt: forecastEntry.fetchedAt,
     cacheTtlHours: 3,

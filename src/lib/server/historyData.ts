@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getReportsFeed } from "@/lib/server/reportsStore";
 
 export interface SourceCatalogItem {
   slug: string;
@@ -323,17 +322,16 @@ function loadHistoricalEvents(): FloodEventRecord[] {
 export async function getSourcesCatalog(): Promise<SourceCatalogItem[]> {
   const base = loadSourcesBase();
   const events = loadHistoricalEvents();
-  const liveFeed = await getReportsFeed();
-  const nonTemplateReports = liveFeed.reports.filter((r) => !r.isTemplate);
 
   const countsBySlug = new Map<string, number>();
   for (const ev of events) {
     countsBySlug.set(ev.sourceSlug, (countsBySlug.get(ev.sourceSlug) ?? 0) + 1);
   }
-  countsBySlug.set("laporan-warga", nonTemplateReports.length);
   countsBySlug.set("cahyadsn-wilayah", 205); // 33 Kab/Kota Sumut + 21 kec & 151 kel Medan
   countsBySlug.set("gadm-boundaries", 205);
-  countsBySlug.set("open-meteo", 4362); // hari hujan harian 2015-2026 yang diunduh
+  countsBySlug.set("open-meteo", 4362); // hari hujan harian 2015-2026 & kelembapan tanah live
+  countsBySlug.set("copernicus-dem", 7357); // 2.269 Medan + 3.398 Mebidang + 1.690 Sumut sel H3
+  countsBySlug.set("esa-worldcover", 7357); // tutupan lahan 10 m per sel H3 Sumut/Mebidang/Medan
 
   return base.map((s) => ({
     ...s,
@@ -354,9 +352,7 @@ export async function getHistoryAnalytics(
   };
 
   const kabList = loadSumutKabKota();
-  const kabMap = new Map(kabList.map((k) => [k.code, k]));
   const admin = loadAdminAreas();
-  const adminMap = new Map(admin.map((a) => [a.code, a]));
   const kecList = admin
     .filter((a) => a.level === "kecamatan")
     .sort((a, b) => a.name.localeCompare(b.name, "id"));
@@ -365,48 +361,7 @@ export async function getHistoryAnalytics(
     .sort((a, b) => a.name.localeCompare(b.name, "id"));
 
   const history = loadHistoricalEvents();
-  const liveFeed = await getReportsFeed();
-  // Hanya laporan warga nyata (bukan sampel template) yang masuk agregat riwayat resmi.
-  const liveAsEvents: FloodEventRecord[] = liveFeed.reports
-    .filter((r) => !r.isTemplate)
-    .map((r) => {
-      const dt = new Date(r.createdAt);
-      const wib = new Date(dt.getTime() + 7 * 3600_000);
-      const eventDate = wib.toISOString().slice(0, 10);
-      const kelObj = r.kelurahanCode ? adminMap.get(r.kelurahanCode) : undefined;
-      const kecCode = kelObj?.parentCode || "";
-      const kecObj = kecCode ? adminMap.get(kecCode) : undefined;
-      const kabCode = r.kelurahanCode ? r.kelurahanCode.slice(0, 5) : "12.71";
-      const kabObj = kabMap.get(kabCode);
-      return {
-        id: r.id,
-        eventDate,
-        year: wib.getUTCFullYear(),
-        month: wib.getUTCMonth() + 1,
-        kabkotaCode: kabCode,
-        kabkotaName: kabObj?.shortName || "Kota Medan",
-        kecamatanCode: kecCode,
-        kecamatanName: kecObj?.name || kabObj?.shortName || "Sumatera Utara",
-        kelurahanCode: r.kelurahanCode || "",
-        kelurahanName: kelObj?.name || "",
-        locationLabel: r.locationLabel,
-        cause: "hujan lebat",
-        housesAffected: null,
-        kkAffected: null,
-        peopleAffected: null,
-        deaths: null,
-        confidence: r.confirms >= 1 || r.photoGeoOk ? 2 : 1,
-        sourceSlug: "laporan-warga",
-        sourceName: "Laporan Warga",
-        sourceUrl: "",
-        notes: r.note || "Laporan langsung warga berfoto.",
-        origin: "report",
-        lon: r.centroid[0],
-        lat: r.centroid[1],
-      };
-    });
-
-  const allRecords = [...liveAsEvents, ...history];
+  const allRecords = [...history];
 
   const years = Array.from(new Set(allRecords.map((r) => r.year))).sort((a, b) => b - a);
   const causes = Array.from(new Set(allRecords.map((r) => r.cause))).sort();
@@ -546,9 +501,9 @@ export async function getHistoryAnalytics(
   const timeline = [...filtered].sort((a, b) => b.eventDate.localeCompare(a.eventDate));
 
   return {
-    storageMode: liveFeed.storageMode,
-    liveReportCount: liveAsEvents.length,
-    lastSyncedAt: liveFeed.lastSyncedAt,
+    storageMode: "local-preview",
+    liveReportCount: 0,
+    lastSyncedAt: new Date().toISOString(),
     filtersApplied: filters,
     kpis: {
       totalIncidents: incidents.length,

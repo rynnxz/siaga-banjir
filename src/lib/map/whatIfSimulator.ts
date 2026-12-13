@@ -173,6 +173,10 @@ interface H3FeatureProps {
   dist_m?: number;
   f_hst?: number;
   f_urb?: number;
+  f_twi?: number;
+  f_imp?: number;
+  sink_m?: number;
+  built_pct?: number;
 }
 
 function cellAreaForScope(scope: RiskRegionScope, res?: number): number {
@@ -260,6 +264,9 @@ function evaluateSinglePass(
     const distRiver = Number(p.dist_m ?? 2000);
     const hist = Number(p.f_hst ?? 0);
     const urban = Number(p.f_urb ?? 0.5);
+    const twi = Number(p.f_twi ?? 0.35);
+    const imp = Number(p.f_imp ?? urban);
+    const sinkM = Number(p.sink_m ?? 0);
 
     // 1. Luapan sungai berdasarkan jarak sungai/lembah & HAND Copernicus DEM 30 m
     const riverProx = Math.exp(-distRiver / riverDecayScaleM);
@@ -269,10 +276,11 @@ function evaluateSinglePass(
         ? (effectiveRise - hand) / handThresholdScale
         : 0;
 
-    // 2. Genangan drainase lokal perkotaan pada cekungan datar padat terbangun (mis. Depan Unimed)
+    // 2. Genangan drainase urban berbasis cekungan DEM (TWI/sink) & permukaan kedap air ESA WorldCover 10 m
+    const runoffPotential = 0.45 * imp + 0.35 * twi + 0.2 * hist;
     const drainageDepth =
-      effectiveRainEventMm >= 55 && hand <= 4.5 && (hist >= 0.25 || urban >= 0.6)
-        ? ((effectiveRainEventMm - 50) / 130) * (0.55 * hist + 0.4 * urban)
+      effectiveRainEventMm >= 45 && (runoffPotential >= 0.48 || (sinkM >= 0.5 && imp >= 0.35))
+        ? ((effectiveRainEventMm - 40) / 115) * runoffPotential + Math.min(0.35, sinkM * 0.14) * imp
         : 0;
 
     // 3. Banjir rob pasang pesisir (elevasi rendah pesisir Selat Malaka / Nias)
