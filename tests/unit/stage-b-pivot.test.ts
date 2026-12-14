@@ -180,9 +180,9 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
     expect(dock).not.toContain("Lapor Banjir");
 
     const nav = readRepo("src/components/layout/BottomNav.tsx");
-    expect(nav).toContain("Peta & AI");
-    expect(nav).toContain("Analitik & ML");
-    expect(nav).toContain("Data & Metode");
+    expect(nav).toContain("Cek wilayah");
+    expect(nav).toContain("Riwayat banjir");
+    expect(nav).toContain("Data & metode");
 
     const aiPanel = readRepo("src/components/map/AiAnalystPanel.tsx");
     expect(aiPanel).toContain(AI_ANALYST_DISCLAIMER);

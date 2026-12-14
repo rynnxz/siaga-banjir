@@ -22,11 +22,11 @@ export function SourceChip({
         : "Laporan tunggal / awal";
 
   const content = (
-    <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[#16326E]/20 bg-[#F6EFE0] px-2.5 py-1 text-[11px] font-medium text-slate-800">
+    <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[#0F2E35]/20 bg-[#EEF2F0] px-2.5 py-1 text-[11px] font-medium text-slate-800">
       <span>
-        Sumber: <strong className="font-semibold text-[#16326E]">{sourceName}</strong>
+        Sumber: <strong className="font-semibold text-[#0F2E35]">{sourceName}</strong>
       </span>
-      {sourceUrl ? <ExternalLink className="h-3 w-3 text-[#16326E]" aria-hidden="true" /> : null}
+      {sourceUrl ? <ExternalLink className="h-3 w-3 text-[#0F2E35]" aria-hidden="true" /> : null}
       {dateLabel ? (
         <>
           <span aria-hidden="true" className="text-slate-400">·</span>
@@ -34,7 +34,7 @@ export function SourceChip({
         </>
       ) : null}
       <span aria-hidden="true" className="text-slate-400">·</span>
-      <span title={confidenceText} className="tracking-tight text-[#0E4A2E]">
+      <span title={confidenceText} className="tracking-tight text-[#0F5257]">
         kepercayaan {dots}
       </span>
     </span>

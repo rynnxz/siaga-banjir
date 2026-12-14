@@ -20,7 +20,7 @@ export function MascotLogo({ size = "md", className = "" }: MascotLogoProps) {
 
   return (
     <span
-      className={`inline-flex ${dims} shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 ring-2 ring-[#1E3A8A]/25 ${className}`}
+      className={`inline-flex ${dims} shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 ring-2 ring-[#123F47]/25 ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

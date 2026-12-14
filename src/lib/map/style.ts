@@ -236,7 +236,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
         "source-layer": "boundary",
         filter: ["<=", "admin_level", 8],
         paint: {
-          "line-color": "#1E3A8A",
+          "line-color": "#123F47",
           "line-width": 1,
           "line-dasharray": [4, 3],
           "line-opacity": 0.25,
@@ -314,7 +314,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
           "text-max-width": 8,
         },
         paint: {
-          "text-color": "#0E4A2E",
+          "text-color": "#0F5257",
           "text-halo-color": "#FFFFFF",
           "text-halo-width": 2,
         },
@@ -334,7 +334,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
           "symbol-spacing": 260,
         },
         paint: {
-          "text-color": "#1E3A8A",
+          "text-color": "#123F47",
           "text-halo-color": "#FFFFFF",
           "text-halo-width": 2.2,
         },
@@ -352,7 +352,7 @@ export function createMedanPastelStyle(initialMode: "3d" | "2d" = "3d"): StyleSp
           "text-max-width": 9,
         },
         paint: {
-          "text-color": "#1E3A8A",
+          "text-color": "#123F47",
           "text-halo-color": "#EAF3FB",
           "text-halo-width": 2,
         },

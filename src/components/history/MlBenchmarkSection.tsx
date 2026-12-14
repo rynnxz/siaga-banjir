@@ -71,16 +71,16 @@ function MlChartPanel({
   }
 
   return (
-    <div className="rounded-xl border border-[#16326E]/12 bg-[#FAF8F3]/60 p-3.5">
+    <div className="rounded-xl border border-[#0F2E35]/12 bg-[#F3F6F5]/60 p-3.5">
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-extrabold text-[#16326E]">{title}</h3>
+          <h3 className="text-sm font-extrabold text-[#0F2E35]">{title}</h3>
           <p className="mt-0.5 text-[11px] text-slate-600">{subtitle}</p>
         </div>
         <button
           type="button"
           onClick={handleExportPng}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[11px] font-bold text-[#16326E] ring-1 ring-[#16326E]/15 transition hover:bg-[#EEF4FB]"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[11px] font-bold text-[#0F2E35] ring-1 ring-[#0F2E35]/15 transition hover:bg-[#E7EFEE]"
           title="Unduh grafik PNG"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
       xAxis: {
         type: "category",
         data: names,
-        axisLabel: { color: "#16326E", fontSize: 10.5, fontWeight: "bold", interval: 0 },
+        axisLabel: { color: "#0F2E35", fontSize: 10.5, fontWeight: "bold", interval: 0 },
       },
       yAxis: {
         type: "value",
@@ -142,7 +142,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           name: "ROC-AUC CV",
           type: "bar",
           data: models.map((m) => m.cv_roc_auc_mean),
-          itemStyle: { color: "#16326E", borderRadius: [5, 5, 0, 0] },
+          itemStyle: { color: "#0F2E35", borderRadius: [5, 5, 0, 0] },
         },
         {
           name: "PR-AUC CV",
@@ -160,13 +160,13 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           name: "GroupKFold Spasial",
           type: "bar",
           data: models.map((m) => m.spatial_group_roc_auc_mean),
-          itemStyle: { color: "#0E4A2E", borderRadius: [5, 5, 0, 0] },
+          itemStyle: { color: "#0F5257", borderRadius: [5, 5, 0, 0] },
         },
         {
           name: "Temporal Fisik 25-26",
           type: "bar",
           data: models.map((m) => m.temporal_phys_roc_auc),
-          itemStyle: { color: "#F0A818", borderRadius: [5, 5, 0, 0] },
+          itemStyle: { color: "#F26B1D", borderRadius: [5, 5, 0, 0] },
         },
       ],
     };
@@ -229,7 +229,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           name: "RF Gini (%)",
           type: "bar",
           data: rows.map((r) => Math.round(r.rf_gini_importance * 1000) / 10),
-          itemStyle: { color: "#0E4A2E", borderRadius: [0, 5, 5, 0] },
+          itemStyle: { color: "#0F5257", borderRadius: [0, 5, 5, 0] },
         },
         {
           name: "Bobot Hipotesis (%)",
@@ -241,7 +241,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           name: "RF Perm Drop (x100)",
           type: "bar",
           data: rows.map((r) => Math.round(Math.max(0, r.rf_perm_auc) * 1000) / 10),
-          itemStyle: { color: "#F0A818", borderRadius: [0, 5, 5, 0] },
+          itemStyle: { color: "#F26B1D", borderRadius: [0, 5, 5, 0] },
         },
       ],
     };
@@ -252,15 +252,15 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
   return (
     <section
       aria-label="Perbandingan 3 Model ML dan Feature Importance"
-      className="mt-4 rounded-2xl border border-[#16326E]/15 bg-white p-4 shadow-xs sm:p-5"
+      className="mt-4 rounded-2xl border border-[#0F2E35]/15 bg-white p-4 shadow-xs sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+          <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0F5257]">
             <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Benchmark ML Nyata (scikit-learn) · Nol Data Leakage</span>
           </p>
-          <h2 className="font-editorial mt-0.5 text-lg font-bold text-[#16326E] sm:text-xl">
+          <h2 className="font-editorial mt-0.5 text-lg font-bold text-[#0F2E35] sm:text-xl">
             Perbandingan 3 Model ML &amp; Feature Importance
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
@@ -271,7 +271,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           </p>
         </div>
 
-        <span className="rounded-full bg-[#EEF6F0] px-3 py-1 text-[11px] font-extrabold text-[#0E4A2E] ring-1 ring-[#0E4A2E]/20">
+        <span className="rounded-full bg-[#E4F1EE] px-3 py-1 text-[11px] font-extrabold text-[#0F5257] ring-1 ring-[#0F5257]/20">
           Sumber: data/calibration_metrics.json
         </span>
       </div>
@@ -303,23 +303,23 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
               key={m.id}
               className={`rounded-xl p-3 text-xs tabular-nums ring-1 ${
                 isBestCv
-                  ? "bg-[#EEF6F0]/75 ring-[#0E4A2E]/25"
-                  : "bg-[#FAF8F3]/75 ring-slate-200"
+                  ? "bg-[#E4F1EE]/75 ring-[#0F5257]/25"
+                  : "bg-[#F3F6F5]/75 ring-slate-200"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-extrabold text-[#16326E]">
+                  <p className="font-extrabold text-[#0F2E35]">
                     {m.name}
                     {isBestCv ? (
-                      <span className="ml-1.5 rounded-full bg-[#0E4A2E] px-2 py-0.5 text-[9px] font-bold text-white">
+                      <span className="ml-1.5 rounded-full bg-[#0F5257] px-2 py-0.5 text-[9px] font-bold text-white">
                         Terbaik CV
                       </span>
                     ) : null}
                   </p>
                   <p className="text-[10px] text-slate-600">{m.family}</p>
                 </div>
-                <span className="rounded-lg bg-white px-2 py-1 text-xs font-black text-[#16326E] ring-1 ring-[#16326E]/12">
+                <span className="rounded-lg bg-white px-2 py-1 text-xs font-black text-[#0F2E35] ring-1 ring-[#0F2E35]/12">
                   AUC {m.cv_roc_auc_mean.toFixed(3)}
                 </span>
               </div>
@@ -336,13 +336,13 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
                 </div>
                 <div className="rounded-lg bg-white px-1.5 py-1 ring-1 ring-slate-200/80">
                   <span className="block text-[9px] text-slate-500">GroupKF</span>
-                  <strong className="text-[#0E4A2E]">{m.spatial_group_roc_auc_mean.toFixed(3)}</strong>
+                  <strong className="text-[#0F5257]">{m.spatial_group_roc_auc_mean.toFixed(3)}</strong>
                 </div>
               </div>
               <p className="mt-1.5 text-[10.5px] font-semibold text-slate-700">
                 Temporal 2025-26: Fisik{" "}
                 <strong className="text-[#1B67D1]">{m.temporal_phys_roc_auc.toFixed(3)}</strong> · Hybrid{" "}
-                <strong className="text-[#0E4A2E]">
+                <strong className="text-[#0F5257]">
                   {m.temporal_hybrid_roc_auc !== null ? m.temporal_hybrid_roc_auc.toFixed(3) : "N/A"}
                 </strong>
               </p>
@@ -355,7 +355,7 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
       <div className="mt-4 hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
         <table className="w-full border-collapse text-left text-xs tabular-nums">
           <thead>
-            <tr className="border-b border-slate-200 bg-[#FAF8F3] text-[10.5px] font-extrabold uppercase text-[#16326E]">
+            <tr className="border-b border-slate-200 bg-[#F3F6F5] text-[10.5px] font-extrabold uppercase text-[#0F2E35]">
               <th className="px-3 py-2">Model ({bench.features.length} Fitur Fisik)</th>
               <th className="px-2.5 py-2 text-right">ROC-AUC CV</th>
               <th className="px-2.5 py-2 text-right">PR-AUC</th>
@@ -372,20 +372,20 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
               return (
                 <tr
                   key={m.id}
-                  className={isBestCv ? "bg-[#EEF6F0]/60" : "bg-white"}
+                  className={isBestCv ? "bg-[#E4F1EE]/60" : "bg-white"}
                 >
                   <td className="px-3 py-2.5">
-                    <span className="block font-extrabold text-[#16326E]">
+                    <span className="block font-extrabold text-[#0F2E35]">
                       {m.name}
                       {isBestCv ? (
-                        <span className="ml-1.5 rounded-full bg-[#0E4A2E] px-2 py-0.5 text-[9px] font-bold text-white">
+                        <span className="ml-1.5 rounded-full bg-[#0F5257] px-2 py-0.5 text-[9px] font-bold text-white">
                           Terbaik CV
                         </span>
                       ) : null}
                     </span>
                     <span className="text-[10px] text-slate-600">{m.family}</span>
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-extrabold text-[#16326E]">
+                  <td className="px-2.5 py-2.5 text-right font-extrabold text-[#0F2E35]">
                     {m.cv_roc_auc_mean.toFixed(3)}{" "}
                     <span className="text-[10px] font-normal text-slate-500">
                       ±{m.cv_roc_auc_std.toFixed(3)}
@@ -400,13 +400,13 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
                   <td className="px-2.5 py-2.5 text-right font-bold text-slate-800">
                     {m.cv_f1_mean.toFixed(3)}
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-bold text-[#0E4A2E]">
+                  <td className="px-2.5 py-2.5 text-right font-bold text-[#0F5257]">
                     {m.spatial_group_roc_auc_mean.toFixed(3)}
                   </td>
                   <td className="px-2.5 py-2.5 text-right font-bold text-[#1B67D1]">
                     {m.temporal_phys_roc_auc.toFixed(3)}
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-extrabold text-[#0E4A2E]">
+                  <td className="px-2.5 py-2.5 text-right font-extrabold text-[#0F5257]">
                     {m.temporal_hybrid_roc_auc !== null
                       ? m.temporal_hybrid_roc_auc.toFixed(3)
                       : "N/A"}
@@ -420,8 +420,8 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
 
       {/* Ringkasan Temuan & Batasan Jujur */}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <div className="rounded-xl bg-[#EEF4FB]/70 p-3 text-xs text-slate-800">
-          <p className="font-extrabold text-[#16326E]">Temuan Kunci Evaluasi Model</p>
+        <div className="rounded-xl bg-[#E7EFEE]/70 p-3 text-xs text-slate-800">
+          <p className="font-extrabold text-[#0F2E35]">Temuan Kunci Evaluasi Model</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed">
             {bench.key_findings.map((finding) => (
               <li key={finding}>{finding}</li>
@@ -429,9 +429,9 @@ export function MlBenchmarkSection({ calibration }: MlBenchmarkSectionProps) {
           </ul>
         </div>
 
-        <div className="rounded-xl bg-[#FFF8E6] p-3 text-xs text-slate-800 ring-1 ring-[#F0A818]/45">
-          <p className="flex items-center gap-1.5 font-extrabold text-[#7C2D12]">
-            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
+        <div className="rounded-xl bg-[#FFF0E6] p-3 text-xs text-slate-800 ring-1 ring-[#F26B1D]/45">
+          <p className="flex items-center gap-1.5 font-extrabold text-[#7A2A0C]">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#B8460E]" aria-hidden="true" />
             <span>Keterbatasan Model Jujur (DEM 30 m &amp; Centroid Kelurahan)</span>
           </p>
           <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed">

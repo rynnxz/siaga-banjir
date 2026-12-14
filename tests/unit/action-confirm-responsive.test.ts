@@ -39,11 +39,11 @@ describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmati
       "http://localhost:3000/riwayat",
       "http://localhost:3000",
       "/",
-      "Analitik & ML",
+      "Riwayat banjir",
     );
     expect(switchPage?.kind).toBe("internal");
     expect(switchPage?.internalPath).toBe("/riwayat");
-    expect(switchPage?.destinationLabel).toContain("Analitik & ML");
+    expect(switchPage?.destinationLabel).toContain("Riwayat banjir");
 
     // Tidak muncul pop-up redundan bila klik tab halaman aktif yang sama atau hash in-page
     const samePage = buildPendingActionFromHref(
@@ -51,7 +51,7 @@ describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmati
       "http://localhost:3000/",
       "http://localhost:3000",
       "/",
-      "Peta & AI",
+      "Cek wilayah",
     );
     expect(samePage).toBeNull();
 

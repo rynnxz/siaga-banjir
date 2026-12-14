@@ -18,7 +18,7 @@ export const REGION_SCOPE_META: Record<RiskRegionScope, RegionScopeMeta> = {
   sumut: {
     id: "sumut",
     label: "Seluruh Sumatera Utara (33 Kab/Kota)",
-    shortLabel: "Sumut (33 Kab/Kota)",
+    shortLabel: "Sumatera Utara",
     geojsonUrl: "/data/h3_scores_sumut.geojson",
     h3Res: 6,
     avgCellAreaKm2: 36.129,
@@ -30,7 +30,7 @@ export const REGION_SCOPE_META: Record<RiskRegionScope, RegionScopeMeta> = {
   mebidang: {
     id: "mebidang",
     label: "Mebidang (Medan · Deli Serdang · Binjai)",
-    shortLabel: "Mebidang (+Deli Serdang)",
+    shortLabel: "Medan & sekitarnya",
     geojsonUrl: "/data/h3_scores_mebidang.geojson",
     h3Res: 8,
     avgCellAreaKm2: 0.7373,
@@ -42,7 +42,7 @@ export const REGION_SCOPE_META: Record<RiskRegionScope, RegionScopeMeta> = {
   medan: {
     id: "medan",
     label: "Detail Kota Medan (151 Kelurahan)",
-    shortLabel: "Medan (Res-9)",
+    shortLabel: "Detail Kota Medan",
     geojsonUrl: "/data/h3_scores_medan.geojson",
     h3Res: 9,
     avgCellAreaKm2: 0.1053,

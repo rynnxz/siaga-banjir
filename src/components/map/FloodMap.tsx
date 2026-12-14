@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Hexagon, SlidersHorizontal, Sparkles } from "lucide-react";
 import {
   type GeoJSONSource,
   LngLatBounds,
@@ -32,16 +31,14 @@ import {
 } from "@/lib/map/whatIfSimulator";
 import { MapControls } from "@/components/map/MapControls";
 import type { KelurahanJumpTarget } from "@/components/map/KelurahanQuickJump";
+import { traceSurfaceFlow } from "@/lib/map/surfaceFlow";
 import { BottomCtaBar } from "@/components/map/BottomCtaBar";
 import { InsightsModal } from "@/components/map/InsightsModal";
 import {
   LayerToggle,
   type MapLayerVisibility,
 } from "@/components/map/LayerToggle";
-import {
-  WeatherTimelineBar,
-  type TimelineForecastSlot,
-} from "@/components/map/WeatherTimelineBar";
+import { WeatherTimelineBar } from "@/components/map/WeatherTimelineBar";
 import {
   ScoreExplanationSheet,
   type SelectedH3CellScore,
@@ -70,7 +67,6 @@ const EMPTY_FC: GeoJSON.FeatureCollection = {
   features: [],
 };
 
-const ONBOARDING_STORAGE_KEY = "peta_banjir_medan_onboarding_v1";
 const ADM4_CODE_RE = /^12\.\d{2}\.\d{2}\.\d{4}$/;
 
 export function FloodMap() {
@@ -102,7 +98,7 @@ export function FloodMap() {
   });
 
   // Cakupan Wilayah (bebas region-lock Medan) & Kategori Risiko Banjir
-  const [regionScope, setRegionScope] = useState<RiskRegionScope>("mebidang");
+  const [regionScope, setRegionScope] = useState<RiskRegionScope>("medan");
   const [floodCategory, setFloodCategory] = useState<FloodRiskCategory>("all");
   const [loadingScope, setLoadingScope] = useState(false);
   const h3CacheRef = useRef<Partial<Record<RiskRegionScope, GeoJSON.FeatureCollection>>>({});
@@ -128,14 +124,9 @@ export function FloodMap() {
   const [aiStatus, setAiStatus] = useState<AiKeyStatusPayload | null>(null);
   const [pendingAiQuestion, setPendingAiQuestion] = useState<string | null>(null);
 
-  // Timeline Cuaca 3 Hari BMKG
-  const [timelineOpen, setTimelineOpen] = useState(false);
-  const [timelineLoading, setTimelineLoading] = useState(false);
-  const [timelineSlots, setTimelineSlots] = useState<TimelineForecastSlot[]>([]);
+  const [flow,setFlow] = useState<ReturnType<typeof traceSurfaceFlow>>(null);
+  const timelineOpen = !!flow;
   const [selectedAdm4, setSelectedAdm4] = useState("12.71.15.1001");
-  const [timelineLocation, setTimelineLocation] = useState("Kel. Aur, Medan Maimun");
-  const [timelineIdx, setTimelineIdx] = useState(0);
-  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const scoreContextRef = useRef<LiveScoreContext | null>(null);
   const layersRef = useRef<MapLayerVisibility>(layers);
@@ -171,14 +162,11 @@ export function FloodMap() {
     }, 4000);
   }, []);
 
-  // Tangani onboarding 1x dan deep-link ?panel=cuaca|alat|whatif|ai
+  // Tangani deep-link ?panel=cuaca|alat|whatif|ai
   useEffect(() => {
     if (typeof window === "undefined") return;
     const panel = new URLSearchParams(window.location.search).get("panel");
-    const dismissedOnboarding =
-      window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1";
     queueMicrotask(() => {
-      if (!dismissedOnboarding) setShowOnboarding(true);
       if (panel === "cuaca") {
         setActiveOverlay("cuaca");
       } else if (panel === "whatif") {
@@ -268,75 +256,9 @@ export function FloodMap() {
     };
   }, []);
 
-  // Sinkronkan timeline cuaca BMKG secara dinamis mengikuti adm4 lokasi yang dicari pengguna
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) setTimelineLoading(true);
-    });
-    fetch(`/api/weather?adm4=${encodeURIComponent(selectedAdm4)}`)
-      .then((resp) => (resp.ok ? resp.json() : null))
-      .then(
-        (
-          payload: {
-            location?: { kelurahan?: string; kecamatan?: string };
-            days?: {
-              dateLabel?: string;
-              slots?: {
-                localDatetime: string;
-                timeLabel: string;
-                tempC: number;
-                humidityPct: number;
-                rainMm3h: number;
-                windKmh: number;
-                weatherDesc: string;
-                iconUrl: string;
-              }[];
-            }[];
-          } | null
-        ) => {
-          if (cancelled || !payload?.days) return;
-          const flat: TimelineForecastSlot[] = [];
-          payload.days.forEach((d, dayIdx) => {
-            const shortDay =
-              dayIdx === 0 ? "Hari ini" : dayIdx === 1 ? "Besok" : "Lusa";
-            for (const s of d.slots ?? []) {
-              flat.push({
-                localDatetime: s.localDatetime,
-                dayShort: shortDay,
-                timeLabel: s.timeLabel,
-                tempC: s.tempC,
-                humidityPct: s.humidityPct,
-                rainMm3h: s.rainMm3h,
-                windKmh: s.windKmh,
-                weatherDesc: s.weatherDesc,
-                iconUrl: s.iconUrl,
-              });
-            }
-          });
-          setTimelineSlots(flat.slice(0, 20));
-          setTimelineIdx(0);
-          if (payload.location?.kelurahan) {
-            setTimelineLocation(
-              `Kel. ${payload.location.kelurahan}, ${payload.location.kecamatan ?? "Medan"}`
-            );
-          }
-        }
-      )
-      .catch(() => {
-        // Abaikan bila endpoint cuaca tidak tersedia
-      })
-      .finally(() => {
-        if (!cancelled) setTimelineLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedAdm4]);
-
   // Muat grid H3 sesuai cakupan wilayah aktif (Sumut res-6 / Mebidang res-8 / Medan res-9) dengan cache memori
   useEffect(() => {
-    if (!layers.hexGrid && !whatIfActive) return;
+    // Elevation is also needed when users open the flow view with hexagons hidden.
     const cached = h3CacheRef.current[regionScope];
     if (cached) {
       queueMicrotask(() => {
@@ -370,7 +292,7 @@ export function FloodMap() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [layers.hexGrid, whatIfActive, regionScope]);
+  }, [regionScope]);
 
   // Lazy-fetch titik heatmap historis (Medan + Pratinjau Sumut) hanya saat toggle Heatmap aktif
   useEffect(() => {
@@ -510,7 +432,7 @@ export function FloodMap() {
           type: "line",
           source: "sumut-kabkota",
           paint: {
-            "line-color": "#0E4A2E",
+            "line-color": "#0F5257",
             "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.2, 11, 2.0, 14, 1.0],
             "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.8, 0.5, 12.5, 0.35, 14.5, 0.16],
           },
@@ -538,7 +460,7 @@ export function FloodMap() {
         source: "sumut-mask",
         filter: ["==", ["get", "role"], "province-outline"],
         paint: {
-          "line-color": "#16326E",
+          "line-color": "#0F2E35",
           "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 2.2, 11, 1.5],
           "line-opacity": 0.62,
         },
@@ -555,7 +477,7 @@ export function FloodMap() {
           source: "medan-admin",
           filter: ["==", ["get", "level"], "kecamatan"],
           paint: {
-            "line-color": "#16326E",
+            "line-color": "#0F2E35",
             "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 14, 1.8],
             "line-dasharray": [4, 3],
             "line-opacity": 0.38,
@@ -617,7 +539,7 @@ export function FloodMap() {
               ["linear"],
               ["coalesce", ["get", "score"], 20],
               0,
-              "#EEF4FB",
+              "#E7EFEE",
               30,
               "#A6E3FA",
               50,
@@ -639,7 +561,7 @@ export function FloodMap() {
           source: "flood-hex-src",
           layout: { visibility: "visible" },
           paint: {
-            "line-color": "#16326E",
+            "line-color": "#0F2E35",
             "line-width": 0.75,
             "line-opacity": 0.38,
           },
@@ -654,7 +576,7 @@ export function FloodMap() {
           layout: { visibility: "visible" },
           filter: ["==", ["get", "h3"], ""],
           paint: {
-            "line-color": "#F0A818",
+            "line-color": "#F26B1D",
             "line-width": 3,
             "line-opacity": 0.95,
           },
@@ -744,7 +666,7 @@ export function FloodMap() {
 
         setLayerMenuOpen(false);
         setMobileFilterOpen(false);
-        setTimelineOpen(false);
+        setFlow(null);
         setWhatIfOpen(false);
         setAiOpen(false);
         setSelectedH3Cell({
@@ -871,26 +793,6 @@ export function FloodMap() {
       ]);
     }
 
-    if (map.getLayer("flood-hex-fill")) {
-      const slotRain = timelineOpen ? (timelineSlots[timelineIdx]?.rainMm3h ?? 0) : 0;
-      const boost = 1 + 0.8 * Math.min(1, slotRain / 12);
-      map.setPaintProperty("flood-hex-fill", "fill-color", [
-        "interpolate",
-        ["linear"],
-        ["*", ["coalesce", ["get", "score"], 20], boost],
-        0,
-        "#EEF4FB",
-        30,
-        "#A6E3FA",
-        50,
-        "#49ACEF",
-        70,
-        "#1B67D1",
-        88,
-        "#0D2C87",
-      ]);
-    }
-
     syncLayerVisibility(map, mode, layers);
   }, [
     filteredH3GeoJson,
@@ -900,9 +802,6 @@ export function FloodMap() {
     mode,
     regionScope,
     syncLayerVisibility,
-    timelineIdx,
-    timelineOpen,
-    timelineSlots,
     whatIfResult,
   ]);
 
@@ -1049,16 +948,27 @@ export function FloodMap() {
     [regionScope, showToast]
   );
 
-  const dismissOnboarding = useCallback(() => {
-    setShowOnboarding(false);
-    try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
-    } catch {
-      // Abaikan pada mode privat browser
+  function openFlow() {
+    const map = mapRef.current;
+    if (!map || mapStatus !== "ready" || !h3ScoresGeoJson || h3CacheRef.current[regionScope] !== h3ScoresGeoJson || loadingScope) {
+      showToast("Tunggu hingga data ketinggian siap.");
+      return;
     }
-  }, []);
+    const route = traceSurfaceFlow(h3ScoresGeoJson,map.getCenter().toArray(),selectedH3Cell?.h3);
+    if(!route) {
+      showToast("Data ketinggian belum tersedia di wilayah ini.");
+      return;
+    }
+    if(ADM4_CODE_RE.test(route.focus.code)) setSelectedAdm4(route.focus.code);
+    setSelectedH3Cell(null);
+    setLayerMenuOpen(false);
+    setMobileFilterOpen(false);
+    setWhatIfOpen(false);
+    setAiOpen(false);
+    setLayers(previous=>({...previous,hexGrid:true,whatIf3d:false}));
+    setFlow(route);
+  }
 
-  const activeTimelineSlot = timelineSlots[timelineIdx] ?? null;
   const hasRightPanel = Boolean(selectedH3Cell) || whatIfOpen || aiOpen;
   const hasMobileSheetOpen = hasRightPanel || layerMenuOpen;
 
@@ -1076,7 +986,7 @@ export function FloodMap() {
           aria-live="polite"
           className="pointer-events-none fixed inset-x-0 top-[156px] z-30 flex justify-center px-4 sm:top-[160px] md:left-[84px] md:top-4 lg:left-[216px]"
         >
-          <div className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#1E3A8A] shadow-md ring-1 ring-[#1E3A8A]/15">
+          <div className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#123F47] shadow-md ring-1 ring-[#123F47]/15">
             Memuat peta risiko 3D &amp; grid H3 Sumatera Utara...
           </div>
         </div>
@@ -1087,8 +997,8 @@ export function FloodMap() {
           role="alert"
           className="fixed inset-0 z-30 flex items-center justify-center bg-[#BBD6F0]/90 p-4"
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl ring-1 ring-[#1E3A8A]/15">
-            <h2 className="font-editorial text-lg font-bold text-[#1E3A8A]">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl ring-1 ring-[#123F47]/15">
+            <h2 className="font-editorial text-lg font-bold text-[#123F47]">
               Peta belum dapat dimuat
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">
@@ -1101,7 +1011,7 @@ export function FloodMap() {
                 setMapErrorMsg(null);
                 setReloadNonce((n) => n + 1);
               }}
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#1E3A8A] px-4 py-2 text-xs font-bold text-white hover:bg-[#152c6c]"
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#123F47] px-4 py-2 text-xs font-bold text-white hover:bg-[#152c6c]"
             >
               Muat ulang peta
             </button>
@@ -1110,18 +1020,18 @@ export function FloodMap() {
       ) : null}
 
       {/* Kontrol atas: Pencarian wilayah + Switcher Wilayah/Kategori + Nowcast (kiri) & Kapsul 2D/3D/Layer (kanan) */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 md:left-[84px] lg:left-[216px]">
+      <div className={timelineOpen ? "hidden" : "pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 md:left-[84px] lg:left-[216px]"}>
         <MapControls
           regionScope={regionScope}
           floodCategory={floodCategory}
           loadingScope={loadingScope}
           mobileFilterOpen={mobileFilterOpen}
-          hideAlertOnMobile={hasMobileSheetOpen}
+          hideAlertOnMobile={hasMobileSheetOpen || timelineOpen}
           onMobileFilterOpenChange={(nextOpen) => {
             setMobileFilterOpen(nextOpen);
             if (nextOpen) {
               setLayerMenuOpen(false);
-              setTimelineOpen(false);
+              setFlow(null);
               setSelectedH3Cell(null);
               setWhatIfOpen(false);
               setAiOpen(false);
@@ -1155,7 +1065,7 @@ export function FloodMap() {
             setLayerMenuOpen(nextOpen);
             if (nextOpen) {
               setMobileFilterOpen(false);
-              setTimelineOpen(false);
+              setFlow(null);
               setSelectedH3Cell(null);
               setWhatIfOpen(false);
               setAiOpen(false);
@@ -1166,7 +1076,7 @@ export function FloodMap() {
 
       {toast ? (
         <div className="pointer-events-none fixed inset-x-0 top-[156px] z-50 flex justify-center px-4 sm:top-[160px] md:left-[84px] md:top-4 lg:left-[216px]">
-          <div className="max-w-[90vw] rounded-full bg-[#16326E] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-lg">
+          <div className="max-w-[90vw] rounded-full bg-[#0F2E35] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-lg">
             {toast}
           </div>
         </div>
@@ -1178,81 +1088,49 @@ export function FloodMap() {
           hasMobileSheetOpen ? "hidden md:flex md:pr-[436px]" : "flex"
         }`}
       >
-        {showOnboarding && !timelineOpen && !mobileFilterOpen && !hasMobileSheetOpen ? (
+        {/* Legenda permanen: warna = skor kerawanan (sama dengan ramp flood-hex-fill) */}
+        {!timelineOpen && !mobileFilterOpen && !hasMobileSheetOpen ? (
           <div
-            role="region"
-            aria-label="Panduan singkat Peta Banjir Medan"
-            className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl bg-[#FFFDF8] px-3 py-1.5 text-[10.5px] font-bold text-[#16326E] shadow-[0_8px_20px_rgba(14,34,80,0.22)] ring-1 ring-[#F0A818]/75 sm:text-[11px]"
+            role="note"
+            aria-label="Arti warna peta"
+            className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-2xl bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-bold text-[#0F2E35] shadow-[0_8px_20px_rgba(11,35,40,0.22)] ring-1 ring-[#0F2E35]/15"
           >
-            <span className="inline-flex items-center gap-1">
-              <Hexagon className="h-3.5 w-3.5 text-[#1B67D1]" aria-hidden="true" />
-              Ketuk H3
+            <span>Rawan banjir:</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-slate-600">rendah</span>
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-24 rounded-full"
+                style={{ background: "linear-gradient(90deg,#E7EFEE,#A6E3FA,#49ACEF,#1B67D1,#0D2C87)" }}
+              />
+              <span>tinggi</span>
             </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
-            <span className="inline-flex items-center gap-1">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#0E4A2E]" aria-hidden="true" />
-              What-If 3D
-            </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
-              Tanya AI
-            </span>
-            <button
-              type="button"
-              onClick={dismissOnboarding}
-              className="inline-flex min-h-9 items-center rounded-xl bg-[#16326E] px-2.5 text-[10.5px] font-extrabold text-white hover:bg-[#0E2250] sm:min-h-10 sm:px-3"
-            >
-              Paham
-            </button>
+            <span className="font-semibold text-slate-600">Ketuk area atau putar aliran air di tengah peta</span>
           </div>
         ) : null}
 
-        <WeatherTimelineBar
-          open={timelineOpen}
-          slots={timelineSlots}
-          selectedIndex={timelineIdx}
-          locationName={timelineLocation}
-          loading={timelineLoading}
-          onSelectIndex={setTimelineIdx}
-          onOpenFullWeather={() => {
-            setTimelineOpen(false);
-            setActiveOverlay("cuaca");
-          }}
-          onClose={() => setTimelineOpen(false)}
-        />
-
+        {flow ? <WeatherTimelineBar
+          route={flow}
+          mapRef={mapRef}
+          onClose={()=>setFlow(null)}
+          onOpenFullWeather={()=>{setFlow(null);setActiveOverlay("cuaca")}}
+        /> :
         <BottomCtaBar
           mode={mode}
           hexGridActive={layers.hexGrid || layers.whatIf3d}
           extrusionScaleLabel={`3D ×${REGION_SCOPE_META[regionScope].extrusionScale} skala dilebihkan`}
           timelineOpen={timelineOpen}
-          timelineRainLabel={
-            activeTimelineSlot ? `${activeTimelineSlot.rainMm3h}mm` : undefined
-          }
           whatIfOpen={whatIfOpen}
           whatIfImpactedCount={whatIfResult?.impactedCells ?? null}
           aiOpen={aiOpen}
           geminiConfigured={aiStatus?.geminiConfigured ?? null}
-          onToggleTimeline={() => {
-            setTimelineOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                setMobileFilterOpen(false);
-                setLayerMenuOpen(false);
-                setSelectedH3Cell(null);
-                setWhatIfOpen(false);
-                setAiOpen(false);
-              }
-              return next;
-            });
-          }}
+          onToggleTimeline={openFlow}
           onToggleWhatIf={() => {
             setWhatIfOpen((prev) => {
               const next = !prev;
               if (next) {
                 setMobileFilterOpen(false);
-                setTimelineOpen(false);
+                setFlow(null);
                 setSelectedH3Cell(null);
                 setAiOpen(false);
                 setLayerMenuOpen(false);
@@ -1266,19 +1144,20 @@ export function FloodMap() {
               const next = !prev;
               if (next) {
                 setMobileFilterOpen(false);
-                setTimelineOpen(false);
+                setFlow(null);
                 setWhatIfOpen(false);
                 setLayerMenuOpen(false);
               }
               return next;
             });
           }}
-        />
+        />}
       </div>
 
       {/* Panel Kenapa Skor Ini? (7 Faktor + Perbandingan 3 Model ML) */}
       {selectedH3Cell && !aiOpen && !whatIfOpen ? (
         <ScoreExplanationSheet
+          onFlow={openFlow}
           cell={selectedH3Cell}
           metrics={scoreContext?.metrics ?? null}
           liveRain3hMm={scoreContext?.liveRain3hMm ?? 0}

@@ -25,7 +25,7 @@ describe("Stage 4: Quality, Performance (A-08/A-09), Demo Readiness (A-10) & Att
     expect(floodMap).toContain("hexGrid: true");
     expect(floodMap).toContain("prefers-reduced-motion: reduce");
     expect(floodMap).toContain("selectedAdm4");
-    expect(floodMap).toContain("peta_banjir_medan_onboarding_v1");
+    expect(floodMap).toContain("Rawan banjir:");
     expect(floodMap).not.toContain("LabsDashboard");
     expect(floodMap).not.toContain("ReportWizard");
   });

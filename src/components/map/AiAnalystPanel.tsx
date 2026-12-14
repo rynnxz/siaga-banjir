@@ -253,20 +253,20 @@ export function AiAnalystPanel({
       <aside
         role="dialog"
         aria-label="Panel Tanya AI Analis Risiko Banjir"
-        className="pointer-events-auto fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 flex max-h-[calc(100dvh-244px)] flex-col overflow-hidden rounded-2xl bg-[#FAF8F3] shadow-[0_14px_38px_rgba(14,34,80,0.36)] ring-1 ring-[#16326E]/20 sm:inset-x-auto sm:right-4 sm:w-[416px] sm:max-h-[calc(100dvh-248px)] md:bottom-4 md:max-h-[calc(100dvh-168px)]"
+        className="pointer-events-auto fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 flex max-h-[calc(100dvh-244px)] flex-col overflow-hidden rounded-2xl bg-[#F3F6F5] shadow-[0_14px_38px_rgba(11,35,40,0.36)] ring-1 ring-[#0F2E35]/20 sm:inset-x-auto sm:right-4 sm:w-[416px] sm:max-h-[calc(100dvh-248px)] md:bottom-4 md:max-h-[calc(100dvh-168px)]"
       >
         {/* Header Navy dengan Pembeda Status API Key Gemini */}
         <div
           className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-white ${
-            isLiveGeminiSelected ? "bg-[#0E4A2E]" : "bg-[#16326E]"
+            isLiveGeminiSelected ? "bg-[#0F5257]" : "bg-[#0F2E35]"
           }`}
         >
           <div className="flex min-w-0 items-center gap-2">
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                 isLiveGeminiSelected
-                  ? "bg-emerald-300 text-[#0E4A2E]"
-                  : "bg-[#F0A818] text-[#0E2250]"
+                  ? "bg-emerald-300 text-[#0F5257]"
+                  : "bg-[#F26B1D] text-[#0B2328]"
               }`}
             >
               {isLiveGeminiSelected ? (
@@ -283,8 +283,8 @@ export function AiAnalystPanel({
                 <span
                   className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
                     isLiveGeminiSelected
-                      ? "bg-emerald-300 text-[#0E4A2E]"
-                      : "bg-[#F0A818] text-[#0E2250]"
+                      ? "bg-emerald-300 text-[#0F5257]"
+                      : "bg-[#F26B1D] text-[#0B2328]"
                   }`}
                 >
                   {isLiveGeminiSelected ? "Gemini Live" : "Mode Lokal"}
@@ -312,15 +312,15 @@ export function AiAnalystPanel({
         <div
           className={`flex flex-wrap items-center justify-between gap-1.5 border-b px-3 py-2 text-[10.5px] font-bold ${
             isLiveGeminiSelected
-              ? "border-emerald-200 bg-[#EEF6F0] text-[#0E4A2E]"
-              : "border-[#F0A818]/45 bg-[#FFF8E6] text-[#7C2D12]"
+              ? "border-emerald-200 bg-[#E4F1EE] text-[#0F5257]"
+              : "border-[#F26B1D]/45 bg-[#FFF0E6] text-[#7A2A0C]"
           }`}
         >
           <span className="flex items-center gap-1.5">
             {isLiveGeminiSelected ? (
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
             ) : (
-              <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
+              <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#B8460E]" aria-hidden="true" />
             )}
             <span>
               {geminiConfigured
@@ -336,7 +336,7 @@ export function AiAnalystPanel({
               <button
                 type="button"
                 onClick={() => setForceLocalMode((v) => !v)}
-                className="min-h-9 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
+                className="min-h-9 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#0F2E35] ring-1 ring-[#0F2E35]/20 hover:bg-[#E7EFEE]"
               >
                 {forceLocalMode ? "Aktifkan Gemini Live" : "Bandingkan Lokal"}
               </button>
@@ -344,7 +344,7 @@ export function AiAnalystPanel({
             <button
               type="button"
               onClick={() => setShowKeyPopup(true)}
-              className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#16326E] ring-1 ring-[#16326E]/20 hover:bg-[#EEF4FB]"
+              className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#0F2E35] ring-1 ring-[#0F2E35]/20 hover:bg-[#E7EFEE]"
             >
               <Info className="h-3 w-3" aria-hidden="true" />
               <span>Beda Mode</span>
@@ -353,18 +353,18 @@ export function AiAnalystPanel({
         </div>
 
         {/* Konteks aktif yang di-grounding */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#16326E]/10 bg-[#EEF4FB] px-3 py-1.5 text-[10px] font-bold text-[#16326E]">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 ring-1 ring-[#16326E]/12">
-            <Database className="h-3 w-3 text-[#0E4A2E]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#0F2E35]/10 bg-[#E7EFEE] px-3 py-1.5 text-[10px] font-bold text-[#0F2E35]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 ring-1 ring-[#0F2E35]/12">
+            <Database className="h-3 w-3 text-[#0F5257]" aria-hidden="true" />
             {REGION_SCOPE_META[regionScope].shortLabel} · {FLOOD_CATEGORY_META[floodCategory].shortLabel}
           </span>
           {selectedCell ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[#7C2D12] ring-1 ring-[#F0A818]/60">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0E6] px-2 py-0.5 text-[#7A2A0C] ring-1 ring-[#F26B1D]/60">
               Sel: {selectedCell.kel} ({selectedCell.finalScore100.toFixed(1)})
             </span>
           ) : null}
           {whatIfActive && whatIfResult ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF6F0] px-2 py-0.5 text-[#0E4A2E] ring-1 ring-[#0E4A2E]/25">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#E4F1EE] px-2 py-0.5 text-[#0F5257] ring-1 ring-[#0F5257]/25">
               What-If: {whatIfResult.params.rainMmHour}mm/j · {whatIfResult.impactedCells} sel
             </span>
           ) : null}
@@ -373,8 +373,8 @@ export function AiAnalystPanel({
         {/* Area percakapan & 4 tombol 1-tap juri */}
         <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-3">
           {turns.length === 0 ? (
-            <div className="rounded-xl bg-white p-3 text-xs leading-relaxed text-slate-700 ring-1 ring-[#16326E]/10">
-              <p className="font-bold text-[#16326E]">
+            <div className="rounded-xl bg-white p-3 text-xs leading-relaxed text-slate-700 ring-1 ring-[#0F2E35]/10">
+              <p className="font-bold text-[#0F2E35]">
                 Pilih 1 pertanyaan cepat atau ketik pertanyaan analisis banjir Sumut &amp; Medan:
               </p>
               <p className="mt-1 text-[11px] text-slate-600">
@@ -391,10 +391,10 @@ export function AiAnalystPanel({
                 type="button"
                 disabled={loading}
                 onClick={() => submitQuestion(prompt)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-xs font-bold text-[#16326E] ring-1 ring-[#16326E]/15 transition hover:bg-[#EEF4FB] disabled:opacity-60"
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-xs font-bold text-[#0F2E35] ring-1 ring-[#0F2E35]/15 transition hover:bg-[#E7EFEE] disabled:opacity-60"
               >
                 <span>{prompt}</span>
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B8460E]" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -404,24 +404,24 @@ export function AiAnalystPanel({
             const isGeminiAnswer = turn.mode === "gemini";
             return (
               <div key={turn.id} className="space-y-2">
-                <div className="ml-6 rounded-2xl rounded-tr-sm bg-[#16326E] px-3 py-2 text-xs font-semibold text-white">
+                <div className="ml-6 rounded-2xl rounded-tr-sm bg-[#0F2E35] px-3 py-2 text-xs font-semibold text-white">
                   {turn.question}
                 </div>
                 <div
                   className={`rounded-2xl rounded-tl-sm p-3 text-xs leading-relaxed text-slate-800 shadow-xs ring-1 ${
                     isGeminiAnswer
                       ? "bg-[#F4FBF6] ring-emerald-400/60"
-                      : "bg-white ring-[#16326E]/15"
+                      : "bg-white ring-[#0F2E35]/15"
                   }`}
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                         isGeminiAnswer
-                          ? "bg-[#0E4A2E] text-white"
+                          ? "bg-[#0F5257] text-white"
                           : turn.mode === "refused-offtopic"
                             ? "bg-red-100 text-red-900"
-                            : "bg-[#FFF8E6] text-[#7C2D12] ring-1 ring-[#F0A818]/50"
+                            : "bg-[#FFF0E6] text-[#7A2A0C] ring-1 ring-[#F26B1D]/50"
                       }`}
                     >
                       {isGeminiAnswer ? (
@@ -455,7 +455,7 @@ export function AiAnalystPanel({
                       {turn.citations.map((cit) => (
                         <span
                           key={cit}
-                          className="rounded-full bg-[#EEF4FB] px-2 py-0.5 text-[9.5px] font-semibold text-[#16326E]"
+                          className="rounded-full bg-[#E7EFEE] px-2 py-0.5 text-[9.5px] font-semibold text-[#0F2E35]"
                         >
                           {cit}
                         </span>
@@ -471,7 +471,7 @@ export function AiAnalystPanel({
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-[#16326E] ring-1 ring-[#16326E]/12"
+              className="rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-[#0F2E35] ring-1 ring-[#0F2E35]/12"
             >
               {isLiveGeminiSelected
                 ? "Menghubungi Gemini AI Live dengan data banjir Sumut terverifikasi..."
@@ -481,7 +481,7 @@ export function AiAnalystPanel({
         </div>
 
         {/* Form Input + Label Disclaimer Wajib */}
-        <div className="border-t border-[#16326E]/12 bg-white p-2.5">
+        <div className="border-t border-[#0F2E35]/12 bg-white p-2.5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -496,7 +496,7 @@ export function AiAnalystPanel({
               maxLength={320}
               placeholder="Tanya soal Unimed, Deli Serdang, Medan, ML, rob..."
               aria-label="Pertanyaan untuk AI Analis Banjir Sumatera Utara"
-              className="min-h-11 flex-1 rounded-xl border border-[#16326E]/20 bg-[#FAF8F3] px-3 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#16326E] focus:bg-white focus:outline-none"
+              className="min-h-11 flex-1 rounded-xl border border-[#0F2E35]/20 bg-[#F3F6F5] px-3 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#0F2E35] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
@@ -504,16 +504,16 @@ export function AiAnalystPanel({
               aria-label="Kirim pertanyaan ke AI Analis"
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition disabled:opacity-50 ${
                 isLiveGeminiSelected
-                  ? "bg-[#0E4A2E] hover:bg-[#093520]"
-                  : "bg-[#16326E] hover:bg-[#0E2250]"
+                  ? "bg-[#0F5257] hover:bg-[#08393D]"
+                  : "bg-[#0F2E35] hover:bg-[#0B2328]"
               }`}
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
 
-          <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-[#7C2D12]">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
+          <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-[#7A2A0C]">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#B8460E]" aria-hidden="true" />
             <span>{MANDATORY_LABEL}</span>
           </p>
         </div>
@@ -525,16 +525,16 @@ export function AiAnalystPanel({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="gemini-key-popup-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E2250]/55 p-3 sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2328]/55 p-3 sm:p-4"
         >
-          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#FAF8F3] p-4 shadow-2xl ring-1 ring-[#16326E]/20 sm:p-5">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#F3F6F5] p-4 shadow-2xl ring-1 ring-[#0F2E35]/20 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                     geminiConfigured
-                      ? "bg-[#0E4A2E] text-emerald-200"
-                      : "bg-[#FFF8E6] text-[#B45309] ring-1 ring-[#F0A818]/60"
+                      ? "bg-[#0F5257] text-emerald-200"
+                      : "bg-[#FFF0E6] text-[#B8460E] ring-1 ring-[#F26B1D]/60"
                   }`}
                 >
                   {geminiConfigured ? (
@@ -549,7 +549,7 @@ export function AiAnalystPanel({
                   </p>
                   <h3
                     id="gemini-key-popup-title"
-                    className="font-editorial text-lg font-bold text-[#16326E]"
+                    className="font-editorial text-lg font-bold text-[#0F2E35]"
                   >
                     {geminiConfigured
                       ? "API Key Gemini Sudah Terpasang"
@@ -581,11 +581,11 @@ export function AiAnalystPanel({
               <div
                 className={`rounded-xl p-3 text-[11px] ring-1 ${
                   !geminiConfigured
-                    ? "bg-[#FFF8E6] ring-[#F0A818]"
+                    ? "bg-[#FFF0E6] ring-[#F26B1D]"
                     : "bg-white ring-slate-200"
                 }`}
               >
-                <p className="font-extrabold text-[#7C2D12]">
+                <p className="font-extrabold text-[#7A2A0C]">
                   Sebelum Pasang Key {!geminiConfigured ? "(Aktif)" : ""}
                 </p>
                 <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-700">
@@ -598,11 +598,11 @@ export function AiAnalystPanel({
               <div
                 className={`rounded-xl p-3 text-[11px] ring-1 ${
                   geminiConfigured
-                    ? "bg-[#EEF6F0] ring-[#0E4A2E]"
+                    ? "bg-[#E4F1EE] ring-[#0F5257]"
                     : "bg-white ring-slate-200"
                 }`}
               >
-                <p className="font-extrabold text-[#0E4A2E]">
+                <p className="font-extrabold text-[#0F5257]">
                   Setelah Pasang Key {geminiConfigured ? "(Aktif)" : ""}
                 </p>
                 <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-700">
@@ -614,8 +614,8 @@ export function AiAnalystPanel({
             </div>
 
             {!geminiConfigured ? (
-              <div className="mt-3 rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-[#16326E]/12">
-                <span className="font-bold text-[#16326E]">Cara mengaktifkan:</span>{" "}
+              <div className="mt-3 rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-[#0F2E35]/12">
+                <span className="font-bold text-[#0F2E35]">Cara mengaktifkan:</span>{" "}
                 {aiStatus?.envHint ??
                   "Tambahkan API Key Gemini di Vercel Environment Variables atau .env.local lalu muat ulang server."}
               </div>
@@ -630,8 +630,8 @@ export function AiAnalystPanel({
                 }}
                 className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-extrabold text-white ${
                   geminiConfigured
-                    ? "bg-[#0E4A2E] hover:bg-[#093520]"
-                    : "bg-[#16326E] hover:bg-[#0E2250]"
+                    ? "bg-[#0F5257] hover:bg-[#08393D]"
+                    : "bg-[#0F2E35] hover:bg-[#0B2328]"
                 }`}
               >
                 {geminiConfigured ? "Siap, Lanjut dengan Gemini Live" : "Mengerti, Lanjut Mode Lokal"}

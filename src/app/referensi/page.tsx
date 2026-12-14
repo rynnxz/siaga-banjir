@@ -12,19 +12,19 @@ const KIND_STYLES: Record<
 > = {
   pemerintah: {
     label: "Pemerintah",
-    badgeClass: "bg-[#0E4A2E] text-white",
+    badgeClass: "bg-[#0F5257] text-white",
   },
   "open-data": {
     label: "Open Data",
-    badgeClass: "bg-[#16326E] text-white",
+    badgeClass: "bg-[#0F2E35] text-white",
   },
   berita: {
     label: "Berita",
-    badgeClass: "bg-[#EEF4FB] text-[#16326E]",
+    badgeClass: "bg-[#E7EFEE] text-[#0F2E35]",
   },
   warga: {
     label: "Warga",
-    badgeClass: "bg-[#F0A818] text-slate-950",
+    badgeClass: "bg-[#F26B1D] text-slate-950",
   },
 };
 
@@ -35,24 +35,24 @@ export default async function ReferensiPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-5xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-10">
-      <header className="border-b border-[#16326E]/15 pb-4">
-        <span className="inline-block rounded-full bg-[#EEF4FB] px-2.5 py-0.5 text-[10px] font-bold text-[#16326E]">
+      <header className="border-b border-[#0F2E35]/15 pb-4">
+        <span className="inline-block rounded-full bg-[#E7EFEE] px-2.5 py-0.5 text-[10px] font-bold text-[#0F2E35]">
           Peta Banjir Medan · Pratinjau Sumut (beta)
         </span>
-        <h1 className="font-editorial mt-1.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
-          Data, Arsitektur ML &amp; Metode
+        <h1 className="font-editorial mt-1.5 text-2xl font-bold text-[#0F2E35] sm:text-3xl">
+          Dari mana angka ini berasal
         </h1>
         <p className="mt-1 max-w-2xl text-xs text-slate-700 sm:text-sm">
-          {sources.length} sumber terbuka terverifikasi ({totalTaggedRecords.toLocaleString("id-ID")} catatan terhubung), pipeline Data → ML → AI Grounded, batasan jujur, dan kepatuhan UU PDP.
+          {sources.length} sumber terbuka terverifikasi ({totalTaggedRecords.toLocaleString("id-ID")} catatan terhubung), cara skor dihitung, batasan data, dan perlindungan data pribadi.
         </p>
       </header>
 
       {/* Disclaimer singkat (formal & jernih sesuai K-8) */}
       <section
         aria-label="Disclaimer produk"
-        className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#F0A818]/60 bg-[#FFF8E6] p-3.5 text-xs text-slate-900"
+        className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#F26B1D]/60 bg-[#FFF0E6] p-3.5 text-xs text-slate-900"
       >
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B8460E]" aria-hidden="true" />
         <p className="leading-relaxed">
           <strong>Skor &amp; peta bersifat indikatif</strong>, bukan peringatan resmi pemerintah. Untuk kondisi darurat, ikuti arahan <strong>BMKG</strong>, <strong>BNPB</strong>, dan <strong>BPBD Kota Medan</strong>.
         </p>
@@ -64,7 +64,7 @@ export default async function ReferensiPage() {
         className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-white p-3.5 shadow-xs"
       >
         <div className="min-w-0">
-          <p className="text-xs font-extrabold text-[#16326E]">
+          <p className="text-xs font-extrabold text-[#0F2E35]">
             Akses Darurat Resmi
           </p>
           <p className="mt-0.5 text-[11px] text-slate-600">
@@ -83,7 +83,7 @@ export default async function ReferensiPage() {
             href="https://bpbd.medan.go.id/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-3 text-xs font-bold text-[#16326E] hover:bg-[#dcebfa]"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#E7EFEE] px-3 text-xs font-bold text-[#0F2E35] hover:bg-[#dcebfa]"
           >
             <span>bpbd.medan.go.id</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -92,7 +92,7 @@ export default async function ReferensiPage() {
             href="https://www.bmkg.go.id/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#EEF4FB] px-3 text-xs font-bold text-[#16326E] hover:bg-[#dcebfa]"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[#E7EFEE] px-3 text-xs font-bold text-[#0F2E35] hover:bg-[#dcebfa]"
           >
             <span>bmkg.go.id</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,10 +103,10 @@ export default async function ReferensiPage() {
       {/* Ringkasan Permasalahan, Tujuan & Dataset (Komponen wajib Guidebook Hal. 9) */}
       <section
         aria-label="Permasalahan dan tujuan analisis"
-        className="mt-4 grid gap-3 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs md:grid-cols-3"
+        className="mt-4 grid gap-3 rounded-2xl border border-[#0F2E35]/12 bg-white p-4 shadow-xs md:grid-cols-3"
       >
         <div>
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#16326E]">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0F2E35]">
             Permasalahan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
@@ -114,7 +114,7 @@ export default async function ReferensiPage() {
           </p>
         </div>
         <div>
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0F5257]">
             Tujuan Analisis
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
@@ -122,7 +122,7 @@ export default async function ReferensiPage() {
           </p>
         </div>
         <div>
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#B8460E]">
             Dataset &amp; Cakupan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
@@ -134,20 +134,20 @@ export default async function ReferensiPage() {
       {/* Arsitektur End-to-End: Data -> ML -> AI Grounded */}
       <section
         aria-label="Arsitektur Data ke ML hingga AI Grounded"
-        className="mt-4 rounded-2xl border border-[#16326E]/15 bg-white p-4 shadow-xs sm:p-5"
+        className="mt-4 rounded-2xl border border-[#0F2E35]/15 bg-white p-4 shadow-xs sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0E4A2E]">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F5257]">
               Arsitektur Sistem Analitik
             </p>
-            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
-              Alur Data → ML (scikit-learn) → AI Grounded
+            <h2 className="font-editorial text-lg font-bold text-[#0F2E35]">
+              Cara skor dihitung
             </h2>
           </div>
           <Link
             href="/?panel=ai"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#F0A818] px-3.5 text-xs font-extrabold text-[#0E2250] hover:bg-[#e39b0e]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#F26B1D] px-3.5 text-xs font-extrabold text-[#0B2328] hover:bg-[#D95A10]"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Coba AI Analis</span>
@@ -155,13 +155,13 @@ export default async function ReferensiPage() {
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
-          <div className="relative rounded-xl border border-[#16326E]/12 bg-[#EEF4FB]/70 p-3.5">
+          <div className="relative rounded-xl border border-[#0F2E35]/12 bg-[#E7EFEE]/70 p-3.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#16326E] px-2.5 py-1 text-[10px] font-extrabold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2E35] px-2.5 py-1 text-[10px] font-extrabold text-white">
                 <Database className="h-3.5 w-3.5" aria-hidden="true" />
                 1. Lapisan Data Terbuka
               </span>
-              <ArrowRight className="hidden h-4 w-4 text-[#16326E]/50 md:block" aria-hidden="true" />
+              <ArrowRight className="hidden h-4 w-4 text-[#0F2E35]/50 md:block" aria-hidden="true" />
             </div>
             <p className="mt-2 text-xs font-bold text-slate-900">
               {sources.length} Sumber · Grid H3 Multi-Resolusi Sumut
@@ -171,13 +171,13 @@ export default async function ReferensiPage() {
             </p>
           </div>
 
-          <div className="relative rounded-xl border border-[#0E4A2E]/20 bg-[#EEF6F0]/80 p-3.5">
+          <div className="relative rounded-xl border border-[#0F5257]/20 bg-[#E4F1EE]/80 p-3.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E4A2E] px-2.5 py-1 text-[10px] font-extrabold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F5257] px-2.5 py-1 text-[10px] font-extrabold text-white">
                 <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
                 2. Benchmark 3 Model ML
               </span>
-              <ArrowRight className="hidden h-4 w-4 text-[#0E4A2E]/50 md:block" aria-hidden="true" />
+              <ArrowRight className="hidden h-4 w-4 text-[#0F5257]/50 md:block" aria-hidden="true" />
             </div>
             <p className="mt-2 text-xs font-bold text-slate-900">
               Hipotesis · LogReg · Random Forest
@@ -187,8 +187,8 @@ export default async function ReferensiPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#F0A818]/50 bg-[#FFF8E6]/85 p-3.5">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F0A818] px-2.5 py-1 text-[10px] font-extrabold text-[#0E2250]">
+          <div className="rounded-xl border border-[#F26B1D]/50 bg-[#FFF0E6]/85 p-3.5">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F26B1D] px-2.5 py-1 text-[10px] font-extrabold text-[#0B2328]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               3. AI Analis Grounded
             </span>
@@ -204,37 +204,37 @@ export default async function ReferensiPage() {
 
       {/* Metodologi & UU PDP dalam accordion terbuka untuk audit juri */}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <details open className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+        <details open className="rounded-2xl border border-[#0F2E35]/12 bg-white p-4 shadow-xs">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
-            <h2 className="font-editorial text-base font-bold text-[#16326E]">
+            <h2 className="font-editorial text-base font-bold text-[#0F2E35]">
               Metodologi, Rumus &amp; Validasi ROC-AUC
             </h2>
-            <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
+            <span className="rounded-lg bg-[#E7EFEE] px-2.5 py-1 text-[11px] font-bold text-[#0F2E35]">
               Pelajari
             </span>
           </summary>
 
           <dl className="mt-3 space-y-3 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700">
             <div>
-              <dt className="font-extrabold text-[#0E4A2E]">1. Definisi 1 Kejadian Banjir</dt>
+              <dt className="font-extrabold text-[#0F5257]">1. Definisi 1 Kejadian Banjir</dt>
               <dd className="mt-0.5">
                 Kombinasi unik <code>(kelurahan, tanggal WIB)</code>. Laporan ganda pada kelurahan dan hari sama digabung agar tidak terhitung dua kali.
               </dd>
             </div>
             <div>
-              <dt className="font-extrabold text-[#0E4A2E]">2. Simulator What-If 3D &amp; Skala Vertikal</dt>
+              <dt className="font-extrabold text-[#0F5257]">2. Simulator What-If 3D &amp; Skala Vertikal</dt>
               <dd className="mt-0.5">
                 Skenario Curah Hujan (0-100 mm/jam), Pasang Rob (+0-2,5 m), dan Intervensi Drainase (0-50%) memodelkan kenaikan muka air indikatif pada 2.269 sel H3. Blok biru 3D memakai eksagerasi <code>×8</code> dengan catatan terbuka &ldquo;skala vertikal dilebihkan&rdquo;.
               </dd>
             </div>
             <div>
-              <dt className="font-extrabold text-[#0E4A2E]">3. Benchmark 3 Model ML &amp; Batasan Jujur</dt>
+              <dt className="font-extrabold text-[#0F5257]">3. Benchmark 3 Model ML &amp; Batasan Jujur</dt>
               <dd className="mt-0.5 space-y-2">
                 <p>
                   Per sel H3 (Medan res-9, Mebidang res-8, Sumut res-6): 60% 6 fitur fisik murni (HAND DEM 30 m, sungai OSM, cekungan &amp; D8 TWI DEM 30 m, kedap air ESA WorldCover 10 m, padat OSM, lereng datar) + 40% riwayat decay 5 thn, dikali pengali cuaca &amp; kejenuhan tanah live.
                 </p>
                 {calibration ? (
-                  <div className="space-y-1.5 rounded-xl bg-[#EEF6F0] px-3 py-2 text-[11px] text-[#0E4A2E] tabular-nums">
+                  <div className="space-y-1.5 rounded-xl bg-[#E4F1EE] px-3 py-2 text-[11px] text-[#0F5257] tabular-nums">
                     <p>
                       <strong>Benchmark ({calibration.total_cells.toLocaleString("id-ID")} sel H3 Medan):</strong>{" "}
                       Hipotesis statis = <strong>{calibration.roc_auc_static_hypothesis.toFixed(3)}</strong> ·
@@ -299,12 +299,12 @@ export default async function ReferensiPage() {
           </dl>
         </details>
 
-        <details open className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+        <details open className="rounded-2xl border border-[#0F2E35]/12 bg-white p-4 shadow-xs">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
-            <h2 className="font-editorial text-base font-bold text-[#16326E]">
+            <h2 className="font-editorial text-base font-bold text-[#0F2E35]">
               Privasi (UU PDP), Hak Cipta &amp; Kepatuhan
             </h2>
-            <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
+            <span className="rounded-lg bg-[#E7EFEE] px-2.5 py-1 text-[11px] font-bold text-[#0F2E35]">
               Pelajari
             </span>
           </summary>
@@ -327,14 +327,14 @@ export default async function ReferensiPage() {
       </div>
 
       {/* Tabel 4 kolom ringkas (AUDIT §5: Nama, Jenis, Jumlah, Tautan) */}
-      <section aria-label="Katalog sumber data" className="mt-4 rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs sm:p-5">
+      <section aria-label="Katalog sumber data" className="mt-4 rounded-2xl border border-[#0F2E35]/12 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-          <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+          <h2 className="font-editorial text-lg font-bold text-[#0F2E35]">
             Daftar Sumber ({sources.length})
           </h2>
           <Link
             href="/riwayat"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#EEF4FB] px-3.5 text-xs font-bold text-[#16326E] hover:bg-[#dcebfa]"
+            className="inline-flex min-h-11 items-center rounded-xl bg-[#E7EFEE] px-3.5 text-xs font-bold text-[#0F2E35] hover:bg-[#dcebfa]"
           >
             Buka Riwayat
           </Link>
@@ -343,7 +343,7 @@ export default async function ReferensiPage() {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-[#FAF8F3] text-[11px] font-extrabold text-[#16326E] uppercase">
+              <tr className="border-b border-slate-200 bg-[#F3F6F5] text-[11px] font-extrabold text-[#0F2E35] uppercase">
                 <th className="px-3 py-2">Nama &amp; Lisensi</th>
                 <th className="px-3 py-2">Jenis</th>
                 <th className="px-3 py-2 text-right">Jumlah</th>
@@ -354,7 +354,7 @@ export default async function ReferensiPage() {
               {sources.map((s) => {
                 const st = KIND_STYLES[s.kind];
                 return (
-                  <tr key={s.slug} className="hover:bg-[#FAF8F3]/70">
+                  <tr key={s.slug} className="hover:bg-[#F3F6F5]/70">
                     <td className="px-3 py-2.5">
                       <span className="block font-bold text-slate-900">{s.name}</span>
                       <span className="text-[11px] text-slate-600">{s.license}</span>
@@ -364,7 +364,7 @@ export default async function ReferensiPage() {
                         {st.label}
                       </span>
                     </td>
-                    <td className="tabular-nums px-3 py-2.5 text-right font-extrabold text-[#0E4A2E]">
+                    <td className="tabular-nums px-3 py-2.5 text-right font-extrabold text-[#0F5257]">
                       {s.recordCount.toLocaleString("id-ID")}
                     </td>
                     <td className="px-3 py-2.5 text-right">
@@ -373,7 +373,7 @@ export default async function ReferensiPage() {
                           href={s.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-[#16326E] hover:underline"
+                          className="inline-flex items-center gap-1 font-bold text-[#0F2E35] hover:underline"
                         >
                           <span>Sumber</span>
                           <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -393,16 +393,16 @@ export default async function ReferensiPage() {
           {sources.map((s) => {
             const st = KIND_STYLES[s.kind];
             return (
-              <article key={s.slug} className="rounded-xl border border-slate-200 bg-[#FAF8F3]/70 p-3 text-xs">
+              <article key={s.slug} className="rounded-xl border border-slate-200 bg-[#F3F6F5]/70 p-3 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold ${st.badgeClass}`}>
                       {st.label}
                     </span>
-                    <h3 className="mt-1 font-bold text-[#16326E]">{s.name}</h3>
+                    <h3 className="mt-1 font-bold text-[#0F2E35]">{s.name}</h3>
                     <p className="text-[11px] text-slate-600">{s.license}</p>
                   </div>
-                  <span className="tabular-nums shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-[#0E4A2E] ring-1 ring-slate-200">
+                  <span className="tabular-nums shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-[#0F5257] ring-1 ring-slate-200">
                     {s.recordCount.toLocaleString("id-ID")}
                   </span>
                 </div>
@@ -411,7 +411,7 @@ export default async function ReferensiPage() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex min-h-11 items-center gap-1 font-bold text-[#16326E] underline"
+                    className="mt-2 inline-flex min-h-11 items-center gap-1 font-bold text-[#0F2E35] underline"
                   >
                     <span>Buka tautan</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />

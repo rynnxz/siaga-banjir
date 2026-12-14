@@ -1,83 +1,82 @@
-# Peta Banjir Medan (+ Pratinjau Sumut Beta)
+# Peta Banjir Medan
 
-> **Dashboard Analitik Spasial 3D/2D, Benchmark 3 Model ML H3, Simulator What-If, dan AI Analis Grounded** untuk pemetaan risiko banjir **Seluruh Sumatera Utara (33 Kab/Kota · 1.690 sel H3 res-6)**, **Koridor Mebidang (Medan · Deli Serdang incl. Depan Unimed · Binjai · 3.398 sel H3 res-8)**, dan **Detail Kota Medan (151 kelurahan · 2.269 sel H3 res-9)**.
->
-> **Disclaimer**: Seluruh skor kerawanan H3, simulasi What-If, dan analisis AI bersifat **indikatif berbasis data terbuka**, **BUKAN** peringatan dini resmi pemerintah. Untuk kondisi darurat, hubungi **112** atau pantau kanal resmi **BMKG** dan **BPBD Kota Medan** (`https://bpbd.medan.go.id/`).
+Seberapa rawan banjir kelurahan tempat kamu tinggal, dan apa yang perlu disiapkan? Peta ini menjawabnya untuk 151 kelurahan di Kota Medan, dengan pratinjau Medan dan sekitarnya (Deli Serdang, Binjai) serta 33 kabupaten/kota di Sumatera Utara.
 
----
+Cari kelurahanmu atau ketuk kotak segi enam di peta. Makin gelap warnanya, makin rawan. Panel yang terbuka menunjukkan skor 0–100, alasan di balik skor itu, dan langkah yang bisa dilakukan.
 
-## 1. Arsitektur Produk 3 Tab Bersih
+> Skor di sini bersifat indikatif dan disusun dari data terbuka. Ini bukan peringatan dini resmi. Dalam keadaan darurat, hubungi 112 atau ikuti BMKG dan [BPBD Kota Medan](https://bpbd.medan.go.id/).
 
-| Tab | Rute | Fitur & Visualisasi Utama |
+## Isi aplikasi
+
+| Halaman | Rute | Isi |
 |---|---|---|
-| **1. Peta & AI** | `/` | Peta 3D/2D MapLibre GL JS (OpenFreeMap gratis, 0 `tile.openstreetmap.org`, auto-2D fallback), **Switcher Wilayah bebas region-lock** (`Sumut 33 Kab/Kota` · `Mebidang +Deli Serdang/Unimed` · `Medan Res-9`) + **Filter 4 Kategori Risiko** (`Semua` · `Sungai/DAS` · `Rob Pesisir` · `Urban/Drainase`), pencarian 184+ wilayah termasuk Depan Unimed, layer **Skor Kerawanan H3 (0–100)** aktif default + panel **"Kenapa Skor Ini?"** (7 faktor fisik-hidrologi + kelembapan tanah live), **Simulator What-If 3D** lintas semua cakupan wilayah (*skala vertikal dilebihkan* + delta sel/km²), **Cuaca 3 Hari BMKG & Kelembapan Tanah Open-Meteo**, dan **Tanya AI Analis** (`GET`/`POST /api/ai-analyst` dengan **pop-up & badge pembeda otomatis** antara `API Key Gemini Belum Terpasang / Mode Lokal` vs `Gemini AI Live Aktif`). Fokus 100% pada analitik data terbuka (tanpa fitur Lapor Warga & tanpa Rute Aman). |
-| **2. Analitik & ML** | `/riwayat` | Analitik riwayat **134 kejadian banjir terverifikasi lintas 30 Kab/Kota Sumut** (**67 Kota Medan** + **67 Sumut & Deli Serdang** incl. **15 Deli Serdang / 4 koridor Depan Unimed – Percut Sei Tuan**, 2020–2026): filter sinkron, 4 KPI, **3 Insight & 2 Rekomendasi**, kartu ECharts **Perbandingan 3 Model ML & Feature Importance** (+ PNG), 4 grafik riwayat incl. **Matriks Panas 21×12**, peta koroplet interaktif, ekspor CSV, dan sub-tab **Untuk Instansi** (`/riwayat?tab=instansi`: Top-10 Medan, **Cetak / PDF**, draf resmi & kanal `112`/`.go.id`). |
-| **3. Data & Metode** | `/referensi` | Arsitektur **Data → ML (scikit-learn) → AI Grounded**, transparansi metrik 3 model ML & batasan jujur (DEM 30 m, centroid kelurahan, autokorelasi spasial), katalog **18 sumber terbuka terverifikasi**, akses darurat `112`, dan kebijakan privasi **UU PDP**. |
+| Peta & AI | `/` | Peta 3D/2D skor kerawanan per sel, cuaca 3 hari BMKG, kelembapan tanah Open-Meteo, simulator hujan/drainase, dan tanya-jawab berbasis data |
+| Analitik & ML | `/riwayat` | 134 kejadian banjir 2020–2026 (67 di Kota Medan), pola bulanan, tiga temuan, dua rekomendasi, perbandingan model, ekspor CSV |
+| Data & Metode | `/referensi` | Masalah, tujuan, 18 sumber data, rumus skor, validasi, keterbatasan, privasi |
 
----
+Fitur tanya-jawab memakai Gemini bila `GEMINI_API_KEY` terpasang. Tanpa kunci, jawaban disusun langsung dari data lokal, jadi halaman tetap berfungsi.
 
-## 2. Benchmark 3 Model ML Nyata (`scikit-learn`)
+## Cara skor dihitung
 
-Dievaluasi secara ketat pada `data/h3_features.csv` (**2.269 sel H3 res-9**, 640 positif / 1.629 negatif, prevalensi `0,282`) hanya menggunakan **6 fitur fisik murni** pada CV (HAND DEM 30 m, sungai OSM, cekungan & D8 TWI DEM 30 m, permukaan kedap air **ESA WorldCover 10 m**, padat OSM, lereng datar; tanpa `kerapatan_kejadian_historis`, **nol data leakage**). Seluruh angka diekspor langsung ke [`data/calibration_metrics.json`](./data/calibration_metrics.json):
+Setiap sel heksagon (H3 resolusi 9, sekitar 0,1 km²) diberi tujuh faktor fisik: ketinggian relatif terhadap saluran terdekat (HAND), jarak ke sungai, cekungan dan indeks kebasahan (TWI) dari DEM 30 m, persentase permukaan kedap air dari ESA WorldCover 10 m, kepadatan bangunan, dan kelandaian. Skor dasar lalu dikalikan faktor cuaca saat ini (hujan dan kelembapan tanah).
 
-| Model (6 Fitur Fisik) | ROC-AUC 5-Fold CV | PR-AUC CV | Brier ↓ | F1 | Spatial GroupKFold | Temporal Fisik (2025–26) | Temporal Hybrid (60/40) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **1. Bobot Hipotesis Fisik** (baseline) | `0,573 ± 0,030` | `0,328` | `0,293` | `0,445` | `0,574` | `0,587` | `0,744` |
-| **2. Logistic Regression** (`class_weight=balanced`) | `0,654 ± 0,039` | `0,380` | `0,233` | `0,483` | `0,614` | `0,655` | `0,765` |
-| **3. Random Forest** (`depth=8, leaf=6, balanced`) | **`0,751 ± 0,037`** | **`0,507`** | **`0,200`** | **`0,561`** | **`0,655`** | **`0,693`** | **`0,775`** |
+Untuk menguji apakah faktor tersebut memang membedakan wilayah yang pernah banjir, tiga model dibandingkan pada 2.269 sel Kota Medan (640 pernah terdampak). Model hanya diberi enam fitur fisik, tanpa data kejadian, supaya tidak "menyontek" label.
 
-- **Feature Importance (Random Forest Gini / Permutation ROC-AUC Drop)**: Permukaan Kedap Air ESA WorldCover 10 m **`30,4%`** (`+0,104`), Kepadatan Bangunan OSM `26,6%` (`+0,073`), Kedekatan Sungai OSM `17,2%` (`+0,068`), Elevasi Relatif HAND DEM 30 m `11,6%` (`+0,028`), Kerataan Lereng DEM 30 m `7,5%` (`+0,005`), Cekungan & D8 TWI DEM 30 m `6,8%` (`-0,003`).
-- **Keterbatasan Jujur**:
-  1. **Copernicus DEM GLO-30 (30 m)** sudah diperkaya D8 TWI, kedalaman cekungan mikro, dan tutupan kedap air **ESA WorldCover 10 m**, namun belum menangkap dimensi fisik gorong-gorong/parit tertutup.
-  2. **Label centroid kelurahan**: 67 kejadian historis BPBD/BNPB dicatat di level kelurahan, sehingga penurunan ROC-AUC dari `StratifiedKFold (0,751)` ke `StratifiedGroupKFold (0,655)` menunjukkan pengaruh autokorelasi spasial antar-sel bertetangga.
-  3. **Probabilitas `class_weight=balanced`** menggeser probabilitas mentah mendekati `0,5` demi deteksi kelas banjir.
-  4. **Cakupan multi-resolusi**: Kota Medan memakai grid H3 res-9 (`2.269 sel`), Mebidang (Medan · Deli Serdang/Unimed · Binjai) memakai H3 res-8 (`3.398 sel`, RF CV ROC-AUC **`0,921`**), dan seluruh 33 Kab/Kota Sumut memakai H3 res-6 (`1.690 sel`, RF CV ROC-AUC **`0,768`**, 17/17 tile Copernicus DEM GLO-30 + 1.690/1.690 ESA WorldCover 10 m).
+| Model | ROC-AUC (5-fold) | Uji per wilayah (GroupKFold) | Uji waktu 2025–2026 |
+|---|---:|---:|---:|
+| Bobot hipotesis | 0,573 ± 0,030 | 0,574 | 0,587 |
+| Logistic Regression | 0,654 ± 0,039 | 0,614 | 0,655 |
+| Random Forest | 0,751 ± 0,037 | 0,655 | 0,693 |
 
----
+Angka lengkap ada di [`data/calibration_metrics.json`](./data/calibration_metrics.json).
 
-## 3. Cara Menjalankan & Reproduksibilitas
+Keterbatasan:
+1. DEM 30 m belum menangkap gorong-gorong dan parit tertutup.
+2. Kejadian banjir tercatat per kelurahan, bukan per titik. Turunnya ROC-AUC dari 0,751 ke 0,655 saat diuji per wilayah menunjukkan sel yang bertetangga saling mirip, sehingga angka 0,751 terlalu optimistis.
+3. Cakupan Sumatera Utara dan Medan-sekitarnya masih tahap pratinjau.
 
-### A. Aplikasi Web (Tanpa Login / Tanpa Ketergantungan Turnstile)
+## Menjalankan
+
 ```bash
 npm install
-cp .env.example .env.local   # Opsional: tanpa env pun berjalan 100% dengan data lokal & fallback AI deterministik
-npm run dev                  # Buka http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
 
-Variabel lingkungan opsional di `.env.local` (gitignored — jangan pernah commit kunci rahasia):
-- `GEMINI_API_KEY` *(server-only)* — kunci Gemini API untuk `GET`/`POST /api/ai-analyst` (mendukung **Google AI Studio `AIza...`** lewat Interactions API v1 maupun **Vertex AI Express Mode `AQ....`** lewat `aiplatform.googleapis.com`; default `gemini-4-hydrogen` dengan cadangan `gemini-3.5-flash-lite`). Bila kosong, UI menampilkan **pop-up & badge amber Mode Lokal**; bila terpasang, UI beralih ke **badge hijau Gemini AI Live**.
-- `GEMINI_MODEL` *(opsional)* — default `gemini-4-hydrogen`.
-- `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` *(opsional)* — koneksi PostGIS bila digunakan.
+Variabel lingkungan bersifat opsional (salin `.env.example` ke `.env.local`): `GEMINI_API_KEY`, `GEMINI_MODEL`, serta kunci Supabase untuk cache cuaca. Jangan commit kunci.
 
-### B. Verifikasi Kualitas & Build Produksi
+Pemeriksaan:
+
 ```bash
-npm run typecheck            # TypeScript strict check
-npm run lint                 # ESLint
-npm test                     # Vitest unit & compliance suite (18 file, 64 tes)
-npx next build --webpack     # Production build (sesuai CI)
+npm run typecheck
+npm run lint
+npm test             # 10 file, 36 tes
+npm run build
 ```
 
-### C. Reproduksibilitas Pipeline Data & Benchmark ML (Python)
+Membangun ulang data dan model (Python):
+
 ```bash
-python -m venv .venv
-# Windows: .\.venv\Scripts\activate   |   Linux/Mac: source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r scripts/requirements.txt
-
-python scripts/build_admin_areas.py           # 21 kecamatan & 151 kelurahan Kota Medan (12.71.*)
-python scripts/geocode_flood_events.py        # Geocode 67 kejadian historis Kota Medan (67/67 cocok)
-python scripts/build_h3_features.py           # Ekstrak 2.269 sel H3 res-9 + Copernicus DEM GLO-30 (30 m)
-python scripts/fetch_worldcover_mebidang.py   # Unduh potongan COG ESA WorldCover 10 m Mebidang
-python scripts/enrich_h3_hydrology.py         # Hitung D8 TWI, cekungan DEM 30 m & kedap air ESA 10 m di 3 grid H3
-python scripts/compute_scores.py --dry-run    # Benchmark 3 model ML (6 fitur) & ekspor calibration_metrics.json + GeoJSON H3
+python scripts/build_admin_areas.py         # 21 kecamatan, 151 kelurahan
+python scripts/geocode_flood_events.py      # 67 kejadian Kota Medan
+python scripts/build_h3_features.py         # 2.269 sel + DEM 30 m
+python scripts/fetch_worldcover_mebidang.py # ESA WorldCover 10 m
+python scripts/enrich_h3_hydrology.py       # TWI, cekungan, kedap air
+python scripts/compute_scores.py --dry-run  # benchmark model + GeoJSON skor
 ```
 
----
+## Sumber data dan privasi
 
-## 4. Sumber Data (18 Sumber Terverifikasi), Atribusi & Privasi UU PDP
+Daftar lengkap ada di [`data/sources.csv`](./data/sources.csv) dan halaman `/referensi`.
 
-Katalog lengkap tersedia di [`data/sources.csv`](./data/sources.csv) dan halaman `/referensi`:
-- **Peta & Tile**: `© OpenStreetMap contributors` (ODbL 1.0) melalui tile vektor **OpenFreeMap** (`tiles.openfreemap.org/planet`). Nol penggunaan `tile.openstreetmap.org`.
-- **Cuaca & Hidrologi**: **BMKG** (API `adm4` cache 3 jam & RSS Nowcast Sumut ketat) dan **Open-Meteo** (hujan per jam + kelembapan tanah live `soil_moisture_0_to_1cm`/`3_to_9cm`, CC BY 4.0 non-komersial).
-- **Elevasi, Tutupan Lahan & Batas**: **Copernicus DEM GLO-30** (ESA/Airbus Open Data: elevasi, HAND, lereng, D8 TWI & cekungan), **ESA WorldCover 10 m v200/2021** (CC BY 4.0: fraksi beton/kedap air vs resapan hijau), **GADM 4.1**, **Kemendagri / `cahyadsn/wilayah`**.
-- **Riwayat Kebencanaan**: **BNPB/DIBI**, **BPBD Kota Medan**, serta fakta terstruktur + `source_url` dari 8 media terverifikasi (nol salin teks artikel berita).
-- **Privasi UU PDP**: Tanpa akun/login, tanpa pengumpulan data pribadi atau foto pengguna, dan tanpa penyimpanan alamat IP mentah (rate-limit `POST /api/ai-analyst` memakai hash SHA-256 sementara di memori).
+- Peta dasar: © OpenStreetMap contributors (ODbL) melalui OpenFreeMap.
+- Cuaca: BMKG (prakiraan per kelurahan, nowcast Sumut) dan Open-Meteo (CC BY 4.0).
+- Elevasi dan tutupan lahan: Copernicus DEM GLO-30, ESA WorldCover 10 m (CC BY 4.0), GADM 4.1, kode wilayah Kemendagri.
+- Kejadian banjir: BNPB/DIBI, BPBD Kota Medan, dan liputan media yang dicatat sebagai fakta beserta tautan sumbernya.
+
+Aplikasi tidak memakai akun dan tidak menyimpan data pribadi. Pembatasan permintaan AI memakai hash IP sementara di memori.
+
+## AI & Coding Dashboard Challenge 2026
+
+[Paket pengumpulan versi 14 Desember 2026](pengumpulan/README.md) · [Demo](pengumpulan/DEMO.mp4) · [Tampilan](pengumpulan/TAMPILAN.md)

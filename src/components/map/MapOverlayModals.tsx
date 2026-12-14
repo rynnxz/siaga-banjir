@@ -80,16 +80,16 @@ export function MapOverlayModals({
       role="dialog"
       aria-modal="true"
       aria-label="Cuaca 3 Hari & Nowcast BMKG"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0E2250]/55 p-0 md:items-center md:p-5 md:pl-[100px] lg:pl-[236px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B2328]/55 p-0 md:items-center md:p-5 md:pl-[100px] lg:pl-[236px]"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF8F3] shadow-2xl ring-1 ring-[#16326E]/20 md:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl bg-[#F3F6F5] shadow-2xl ring-1 ring-[#0F2E35]/20 md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 bg-[#16326E] px-4 py-3 text-white sm:px-5">
+        <div className="flex items-center justify-between gap-3 bg-[#0F2E35] px-4 py-3 text-white sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0A818] text-[#0E2250]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F26B1D] text-[#0B2328]">
               <CloudRain className="h-4 w-4" aria-hidden="true" />
             </span>
             <h2 className="font-editorial truncate text-base font-bold text-white sm:text-lg">
@@ -101,7 +101,7 @@ export function MapOverlayModals({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel Cuaca 3 Hari"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-[#F0A818]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-[#F26B1D]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

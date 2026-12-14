@@ -18,9 +18,9 @@ export interface PendingNavigationAction {
 }
 
 const INTERNAL_ROUTE_LABELS: Record<string, string> = {
-  "/": "Peta & AI (Beranda Peta 3D)",
-  "/riwayat": "Analitik & ML (Riwayat & Benchmark)",
-  "/referensi": "Data & Metode (18 Sumber & UU PDP)",
+  "/": "Cek wilayah",
+  "/riwayat": "Riwayat banjir",
+  "/referensi": "Data & metode",
   "/cuaca": "Cuaca 3 Hari & Nowcast BMKG",
   "/pemerintah": "Ringkasan Untuk Instansi",
   "/offline": "Halaman Mode Offline",
@@ -29,16 +29,16 @@ const INTERNAL_ROUTE_LABELS: Record<string, string> = {
 export function describeInternalRoute(pathname: string, search: string): string {
   const params = new URLSearchParams(search);
   if (pathname === "/") {
-    if (params.get("panel") === "ai") return "Peta & AI (Panel Tanya AI Analis)";
-    if (params.get("panel") === "whatif") return "Peta & AI (Simulator What-If 3D)";
-    if (params.get("panel") === "cuaca") return "Peta & AI (Cuaca 3 Hari BMKG)";
+    if (params.get("panel") === "ai") return "Cek wilayah (Panel Tanya AI Analis)";
+    if (params.get("panel") === "whatif") return "Cek wilayah (Simulator What-If 3D)";
+    if (params.get("panel") === "cuaca") return "Cek wilayah (Cuaca 3 Hari BMKG)";
     if (params.get("lat") && params.get("lon")) {
       const lbl = params.get("label");
       return lbl ? `Peta 3D: ${lbl}` : "Peta 3D (Lokasi Terpilih)";
     }
   }
   if (pathname === "/riwayat" && params.get("tab") === "instansi") {
-    return "Analitik & ML (Sub-tab Untuk Instansi)";
+    return "Riwayat banjir (Sub-tab Untuk Instansi)";
   }
   return INTERNAL_ROUTE_LABELS[pathname] ?? `Halaman ${pathname}`;
 }
@@ -206,11 +206,11 @@ export function ActionConfirmGuard() {
       aria-modal="true"
       aria-labelledby="action-confirm-title"
       aria-describedby="action-confirm-desc"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0E2250]/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B2328]/60 p-4 backdrop-blur-[2px]"
       onClick={() => setPending(null)}
     >
       <div
-        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-[#FAF8F3] p-5 shadow-2xl ring-1 ring-[#16326E]/20"
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-[#F3F6F5] p-5 shadow-2xl ring-1 ring-[#0F2E35]/20"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -221,7 +221,7 @@ export function ActionConfirmGuard() {
                   ? "bg-red-700 text-white"
                   : isExternal
                     ? "bg-[#1B67D1] text-white"
-                    : "bg-[#16326E] text-[#FCD34D]"
+                    : "bg-[#0F2E35] text-[#FFB27A]"
               }`}
             >
               {isTel ? (
@@ -242,7 +242,7 @@ export function ActionConfirmGuard() {
               </p>
               <h2
                 id="action-confirm-title"
-                className="font-editorial text-lg font-bold leading-snug text-[#16326E]"
+                className="font-editorial text-lg font-bold leading-snug text-[#0F2E35]"
               >
                 {pending.title}
               </h2>
@@ -270,13 +270,13 @@ export function ActionConfirmGuard() {
           className={`mt-3 rounded-xl p-3 text-xs ring-1 ${
             isTel
               ? "bg-red-50/90 ring-red-200"
-              : "bg-white ring-[#16326E]/12"
+              : "bg-white ring-[#0F2E35]/12"
           }`}
         >
           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
             Tujuan
           </span>
-          <p className="mt-0.5 font-extrabold text-[#16326E] break-words">
+          <p className="mt-0.5 font-extrabold text-[#0F2E35] break-words">
             {pending.destinationLabel}
           </p>
           <p className="mt-0.5 font-mono text-[11px] text-slate-600 break-all">
@@ -285,8 +285,8 @@ export function ActionConfirmGuard() {
         </div>
 
         {isTel ? (
-          <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FFF8E6] px-3 py-2 text-[11px] font-semibold text-[#7C2D12] ring-1 ring-[#F0A818]/60">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+          <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FFF0E6] px-3 py-2 text-[11px] font-semibold text-[#7A2A0C] ring-1 ring-[#F26B1D]/60">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B8460E]" aria-hidden="true" />
             <span>
               Gunakan 112 khusus keadaan darurat nyata agar saluran bantuan tidak terhambat.
             </span>
@@ -298,19 +298,19 @@ export function ActionConfirmGuard() {
             ref={cancelBtnRef}
             type="button"
             onClick={() => setPending(null)}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-3 text-xs font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#16326E]"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-3 text-xs font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#0F2E35]"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0A818] ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B1D] ${
               isTel
                 ? "bg-red-700 hover:bg-red-800"
                 : isExternal
-                  ? "bg-[#1B67D1] hover:bg-[#16326E]"
-                  : "bg-[#0E4A2E] hover:bg-[#093520]"
+                  ? "bg-[#1B67D1] hover:bg-[#0F2E35]"
+                  : "bg-[#0F5257] hover:bg-[#08393D]"
             }`}
           >
             <span>{pending.confirmButtonLabel}</span>

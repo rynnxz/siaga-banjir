@@ -39,7 +39,7 @@ describe("Stage C: /riwayat ML Benchmark ECharts & /referensi Data -> ML -> AI A
 
   it("displays Data -> ML -> AI Grounded architecture, honest limits, 18 sources, and UU PDP in /referensi", () => {
     const refPage = readRepo("src/app/referensi/page.tsx");
-    expect(refPage).toContain("Alur Data → ML (scikit-learn) → AI Grounded");
+    expect(refPage).toContain("Cara skor dihitung");
     expect(refPage).toContain("POST /api/ai-analyst");
     expect(refPage).toContain("Random Forest");
     expect(refPage).toContain("StratifiedGroupKFold");

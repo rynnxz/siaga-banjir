@@ -1,35 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Fraunces, Inter } from "next/font/google";
+import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
 import { ActionConfirmGuard } from "@/components/ui/ActionConfirmGuard";
 
-const inter = Inter({
+const body = Atkinson_Hyperlegible({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "700"],
+  variable: "--font-body",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const signage = Barlow_Condensed({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["500", "600", "700"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
+  weight: ["600", "700", "800"],
+  variable: "--font-signage",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Peta Banjir Medan: Dashboard Analitik Spasial, ML & AI Risiko Banjir (Pratinjau Sumut)",
+  title: "Siaga Banjir Medan: cek risiko banjir di kelurahanmu",
   description:
-    "Dashboard analitik spasial 3D/2D & AI risiko banjir Kota Medan (151 kelurahan, 2.269 sel H3 30 m, benchmark 3 model ML, Simulator What-If, prakiraan BMKG, dan Pratinjau Sumut beta).",
+    "Peta risiko banjir Kota Medan dan Sumatera Utara dari data terbuka: riwayat kejadian, kondisi fisik wilayah, dan prakiraan cuaca BMKG.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",
@@ -45,7 +38,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#16326E",
+  themeColor: "#0F2E35",
 };
 
 export default function RootLayout({
@@ -56,9 +49,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${fraunces.variable} ${anton.variable}`}
+      className={`${body.variable} ${signage.variable}`}
     >
-      <body className="min-h-dvh overflow-x-hidden bg-[#FAF8F3] text-slate-900 antialiased">
+      <body className="min-h-dvh overflow-x-hidden bg-[#F3F6F5] text-slate-900 antialiased">
         <PwaRegistrar />
         <ActionConfirmGuard />
         <BottomNav />

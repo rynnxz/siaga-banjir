@@ -57,7 +57,7 @@ interface AdminFeatureCollection extends GeoJSON.FeatureCollection {
 type MapDisplayMode = "hybrid" | "points" | "choropleth";
 
 const CAUSE_COLORS: Record<string, string> = {
-  "luapan sungai": "#16326E",
+  "luapan sungai": "#0F2E35",
   rob: "#0E7490",
   drainase: "#D97706",
   "hujan lebat": "#1B67D1",
@@ -67,7 +67,7 @@ const CAUSE_COLORS: Record<string, string> = {
 
 function getCauseColor(cause: string, origin: "history" | "report"): string {
   if (origin === "report") return "#DC2626";
-  return CAUSE_COLORS[cause.toLowerCase()] ?? "#16326E";
+  return CAUSE_COLORS[cause.toLowerCase()] ?? "#0F2E35";
 }
 
 export function HistoryInteractiveMap({
@@ -196,7 +196,7 @@ export function HistoryInteractiveMap({
           source: "history-sumut-mask",
           filter: ["==", ["get", "role"], "province-outline"],
           paint: {
-            "line-color": "#16326E",
+            "line-color": "#0F2E35",
             "line-width": 1.9,
             "line-opacity": 0.6,
           },
@@ -234,7 +234,7 @@ export function HistoryInteractiveMap({
           type: "line",
           source: "history-choropleth-src",
           paint: {
-            "line-color": "#16326E",
+            "line-color": "#0F2E35",
             "line-width": 1.1,
             "line-opacity": 0.45,
           },
@@ -280,7 +280,7 @@ export function HistoryInteractiveMap({
             ],
             "circle-color": ["get", "color"],
             "circle-stroke-width": 1.2,
-            "circle-stroke-color": "#0E2250",
+            "circle-stroke-color": "#0B2328",
           },
         });
 
@@ -293,7 +293,7 @@ export function HistoryInteractiveMap({
             "circle-radius": 13,
             "circle-color": "rgba(240, 168, 24, 0.28)",
             "circle-stroke-width": 3,
-            "circle-stroke-color": "#F0A818",
+            "circle-stroke-color": "#F26B1D",
           },
         });
 
@@ -512,12 +512,12 @@ export function HistoryInteractiveMap({
     <section
       id="peta-riwayat"
       aria-label="Peta riwayat banjir langsung Kota Medan"
-      className="min-w-0 overflow-hidden rounded-2xl border border-[#16326E]/12 bg-white p-3.5 shadow-xs sm:p-4"
+      className="min-w-0 overflow-hidden rounded-2xl border border-[#0F2E35]/12 bg-white p-3.5 shadow-xs sm:p-4"
     >
       {/* Baris judul + switcher mode tampilan */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-editorial flex items-center gap-2 text-lg font-bold text-[#16326E]">
+          <h2 className="font-editorial flex items-center gap-2 text-lg font-bold text-[#0F2E35]">
             <Layers className="h-4 w-4 text-[#1B67D1]" aria-hidden="true" />
             <span>Peta Riwayat Banjir Langsung</span>
           </h2>
@@ -530,7 +530,7 @@ export function HistoryInteractiveMap({
           <div
             role="radiogroup"
             aria-label="Mode lapisan peta riwayat"
-            className="inline-flex rounded-xl bg-[#EEF4FB] p-1"
+            className="inline-flex rounded-xl bg-[#E7EFEE] p-1"
           >
             {(
               [
@@ -547,8 +547,8 @@ export function HistoryInteractiveMap({
                 onClick={() => setDisplayMode(opt.id)}
                 className={`min-h-9 rounded-lg px-2.5 text-[11px] font-bold transition ${
                   displayMode === opt.id
-                    ? "bg-[#16326E] text-white shadow-xs"
-                    : "text-[#16326E] hover:bg-white/70"
+                    ? "bg-[#0F2E35] text-white shadow-xs"
+                    : "text-[#0F2E35] hover:bg-white/70"
                 }`}
               >
                 {opt.label}
@@ -560,7 +560,7 @@ export function HistoryInteractiveMap({
             <div
               role="radiogroup"
               aria-label="Tingkat wilayah koroplet"
-              className="inline-flex flex-wrap gap-1 rounded-xl bg-[#FAF8F3] p-1 ring-1 ring-[#16326E]/12"
+              className="inline-flex flex-wrap gap-1 rounded-xl bg-[#F3F6F5] p-1 ring-1 ring-[#0F2E35]/12"
             >
               {(
                 [
@@ -577,8 +577,8 @@ export function HistoryInteractiveMap({
                   onClick={() => handleLevelSwitch(lvl.id)}
                   className={`min-h-11 rounded-lg px-2.5 text-[11px] font-bold transition ${
                     level === lvl.id
-                      ? "bg-[#0E4A2E] text-white"
-                      : "text-[#0E4A2E] hover:bg-white"
+                      ? "bg-[#0F5257] text-white"
+                      : "text-[#0F5257] hover:bg-white"
                   }`}
                 >
                   {lvl.label}
@@ -596,8 +596,8 @@ export function HistoryInteractiveMap({
           onClick={() => setPlaying((p) => !p)}
           className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition ${
             playing
-              ? "bg-[#F0A818] text-[#0E2250]"
-              : "bg-[#16326E] text-white hover:bg-[#0e2250]"
+              ? "bg-[#F26B1D] text-[#0B2328]"
+              : "bg-[#0F2E35] text-white hover:bg-[#0B2328]"
           }`}
         >
           {playing ? (
@@ -621,8 +621,8 @@ export function HistoryInteractiveMap({
           }}
           className={`min-h-11 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
             activeYear === "all"
-              ? "bg-[#0E4A2E] text-white"
-              : "bg-[#FAF8F3] text-slate-700 ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
+              ? "bg-[#0F5257] text-white"
+              : "bg-[#F3F6F5] text-slate-700 ring-1 ring-slate-200 hover:bg-[#E7EFEE]"
           }`}
         >
           Semua
@@ -640,8 +640,8 @@ export function HistoryInteractiveMap({
               }}
               className={`tabular-nums min-h-11 shrink-0 rounded-xl px-2.5 text-xs font-bold transition ${
                 isCur
-                  ? "bg-[#0E4A2E] text-white shadow-xs"
-                  : "bg-[#FAF8F3] text-slate-700 ring-1 ring-slate-200 hover:bg-[#EEF4FB]"
+                  ? "bg-[#0F5257] text-white shadow-xs"
+                  : "bg-[#F3F6F5] text-slate-700 ring-1 ring-slate-200 hover:bg-[#E7EFEE]"
               }`}
             >
               {y}
@@ -654,7 +654,7 @@ export function HistoryInteractiveMap({
           onClick={handleResetView}
           title="Reset tampilan peta ke seluruh Kota Medan"
           aria-label="Reset tampilan peta ke seluruh Kota Medan"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#FAF8F3] px-2.5 text-xs font-bold text-[#16326E] ring-1 ring-slate-200 hover:bg-[#EEF4FB] sm:ml-auto"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#F3F6F5] px-2.5 text-xs font-bold text-[#0F2E35] ring-1 ring-slate-200 hover:bg-[#E7EFEE] sm:ml-auto"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Reset Peta</span>
@@ -663,7 +663,7 @@ export function HistoryInteractiveMap({
 
       {/* Kanvas Peta */}
       <div
-        className={`relative mt-2.5 w-full overflow-hidden rounded-xl border border-[#16326E]/15 ${
+        className={`relative mt-2.5 w-full overflow-hidden rounded-xl border border-[#0F2E35]/15 ${
           tall ? "h-[430px] sm:h-[490px] lg:h-[540px]" : "h-[360px] sm:h-[410px]"
         }`}
       >
@@ -675,15 +675,15 @@ export function HistoryInteractiveMap({
 
         {/* Kartu detail wilayah koroplet saat diklik */}
         {selectedArea && !selectedEvent ? (
-          <div className="absolute left-3 top-3 z-10 max-w-[calc(100%-24px)] rounded-xl bg-[#FAF8F3] p-3 text-xs shadow-lg ring-1 ring-[#16326E]/15 sm:max-w-[260px]">
+          <div className="absolute left-3 top-3 z-10 max-w-[calc(100%-24px)] rounded-xl bg-[#F3F6F5] p-3 text-xs shadow-lg ring-1 ring-[#0F2E35]/15 sm:max-w-[260px]">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-extrabold text-[#16326E]">
+                <p className="font-extrabold text-[#0F2E35]">
                   {selectedArea.level === "kelurahan"
                     ? `Kel. ${selectedArea.name}`
                     : selectedArea.name}
                 </p>
-                <p className="tabular-nums mt-0.5 font-semibold text-[#0E4A2E]">
+                <p className="tabular-nums mt-0.5 font-semibold text-[#0F5257]">
                   {selectedArea.count} kejadian tercatat
                 </p>
               </div>
@@ -703,7 +703,7 @@ export function HistoryInteractiveMap({
                   onSelectAreaFilter(selectedArea.level, selectedArea.code);
                   setSelectedArea(null);
                 }}
-                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[#16326E] px-2.5 text-[11px] font-bold text-white hover:bg-[#0e2250]"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F2E35] px-2.5 text-[11px] font-bold text-white hover:bg-[#0B2328]"
               >
                 <Filter className="h-3 w-3" aria-hidden="true" />
                 <span>Saring seluruh halaman ke sini</span>
@@ -714,13 +714,13 @@ export function HistoryInteractiveMap({
 
         {/* Kartu detail kejadian saat titik riwayat diklik */}
         {selectedEvent ? (
-          <div className="absolute inset-x-2.5 bottom-2.5 z-10 max-h-[65%] overflow-y-auto rounded-2xl bg-[#FAF8F3] p-3.5 text-xs shadow-xl ring-1 ring-[#16326E]/18 sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:w-[320px]">
+          <div className="absolute inset-x-2.5 bottom-2.5 z-10 max-h-[65%] overflow-y-auto rounded-2xl bg-[#F3F6F5] p-3.5 text-xs shadow-xl ring-1 ring-[#0F2E35]/18 sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:w-[320px]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="tabular-nums rounded-md bg-[#16326E] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="tabular-nums rounded-md bg-[#0F2E35] px-2 py-0.5 text-[10px] font-bold text-white">
                   {selectedEvent.eventDate}
                 </span>
-                <span className="rounded-md bg-[#EEF4FB] px-2 py-0.5 text-[10px] font-bold text-[#16326E] capitalize">
+                <span className="rounded-md bg-[#E7EFEE] px-2 py-0.5 text-[10px] font-bold text-[#0F2E35] capitalize">
                   {selectedEvent.cause}
                 </span>
               </div>
@@ -741,7 +741,7 @@ export function HistoryInteractiveMap({
               {selectedEvent.locationLabel}
             </h3>
             <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-600">
-              <MapPin className="h-3 w-3 shrink-0 text-[#0E4A2E]" aria-hidden="true" />
+              <MapPin className="h-3 w-3 shrink-0 text-[#0F5257]" aria-hidden="true" />
               <span>
                 {selectedEvent.kelurahanName
                   ? `Kel. ${selectedEvent.kelurahanName}, `
@@ -751,7 +751,7 @@ export function HistoryInteractiveMap({
             </p>
 
             {selectedEvent.housesAffected || selectedEvent.peopleAffected ? (
-              <p className="tabular-nums mt-1.5 rounded-lg bg-[#FAF8F3] px-2.5 py-1.5 text-[11px] font-semibold text-[#0E4A2E]">
+              <p className="tabular-nums mt-1.5 rounded-lg bg-[#F3F6F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F5257]">
                 {selectedEvent.housesAffected
                   ? `${selectedEvent.housesAffected.toLocaleString("id-ID")} rumah`
                   : ""}
@@ -782,7 +782,7 @@ export function HistoryInteractiveMap({
               typeof selectedEvent.lon === "number" ? (
                 <Link
                   href={`/?lat=${selectedEvent.lat.toFixed(5)}&lon=${selectedEvent.lon.toFixed(5)}&label=${encodeURIComponent(selectedEvent.locationLabel)}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#16326E] px-3.5 text-xs font-bold text-white transition hover:bg-[#0e2250]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0F2E35] px-3.5 text-xs font-bold text-white transition hover:bg-[#0B2328]"
                 >
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Buka di Peta 3D</span>
@@ -794,14 +794,14 @@ export function HistoryInteractiveMap({
 
         {/* Legenda ringkas penyebab & koroplet (sembunyikan di mobile saat kartu detail terbuka agar tak bertabrakan) */}
         <div
-          className={`absolute bottom-2.5 left-2.5 flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF8F3] px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 shadow-xs ring-1 ring-[#16326E]/12 ${
+          className={`absolute bottom-2.5 left-2.5 flex flex-wrap items-center gap-2 rounded-xl bg-[#F3F6F5] px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 shadow-xs ring-1 ring-[#0F2E35]/12 ${
             selectedEvent ? "hidden sm:flex" : "flex"
           }`}
         >
           {displayMode !== "choropleth" ? (
             <>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#16326E]" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0F2E35]" aria-hidden="true" />
                 <span>Luapan DAS</span>
               </span>
               <span className="inline-flex items-center gap-1">
@@ -819,7 +819,7 @@ export function HistoryInteractiveMap({
             </>
           ) : (
             [
-              { label: "0", color: "#FAF8F3" },
+              { label: "0", color: "#F3F6F5" },
               { label: "1", color: "#A6E3FA" },
               { label: "2–3", color: "#49ACEF" },
               { label: "4–6", color: "#1B67D1" },

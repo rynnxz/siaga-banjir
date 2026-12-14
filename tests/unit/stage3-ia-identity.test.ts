@@ -22,16 +22,16 @@ describe("Stage 3: 3-Tab IA (A-06/K-2), Brand Identity & Copy Budget (A-11/K-8)"
     expect(readSrc("src/app/pemerintah/page.tsx")).toContain('redirect("/riwayat?tab=instansi")');
   });
 
-  it("keeps conditional TornBanner without PassportCard/ReportDetailSheet clutter and keeps paper grain <= 2 KB", () => {
+  it("keeps conditional TornBanner without PassportCard/ReportDetailSheet clutter and keeps global CSS free of heavy data-URIs", () => {
     const controls = readSrc("src/components/map/MapControls.tsx");
     expect(controls).not.toContain("PassportCard");
     expect(controls).toContain("TornBanner");
     expect(controls).toContain("alertBanner?.isAlert");
 
     const css = readSrc("src/app/globals.css");
+    // Tekstur kertas dihapus pada desain ulang; pastikan tidak ada data-URI besar di CSS global.
     const svgMatch = css.match(/data:image\/svg\+xml[^")]+/);
-    expect(svgMatch).not.toBeNull();
-    expect((svgMatch?.[0].length ?? 9999)).toBeLessThanOrEqual(2048);
+    expect((svgMatch?.[0].length ?? 0)).toBeLessThanOrEqual(2048);
 
     const mapOverlays = [
       "src/components/map/KelurahanQuickJump.tsx",

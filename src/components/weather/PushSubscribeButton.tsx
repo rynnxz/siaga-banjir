@@ -123,8 +123,8 @@ export function PushSubscribeButton({
         disabled={busy}
         className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
           isSubscribedHere
-            ? "bg-[#0E4A2E] text-white hover:bg-[#093621]"
-            : "bg-[#F0A818] text-[#0E2250] hover:bg-[#dfa014]"
+            ? "bg-[#0F5257] text-white hover:bg-[#093621]"
+            : "bg-[#F26B1D] text-[#0B2328] hover:bg-[#dfa014]"
         }`}
       >
         {isSubscribedHere ? (

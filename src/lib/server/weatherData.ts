@@ -22,6 +22,7 @@ export interface ForecastSlot {
   tempC: number;
   humidityPct: number;
   rainMm3h: number;
+  rainAvailable?: boolean;
   windKmh: number;
   windDir: string;
   cloudPct: number;
@@ -81,6 +82,7 @@ export interface HourlyRainPoint {
 }
 
 export interface WeatherPayload {
+  forecastIsSample: boolean;
   adm4: string;
   location: BmkgLocationInfo;
   days: ForecastDay[];
@@ -259,6 +261,7 @@ export function parseBmkgForecast(raw: unknown): ParsedBmkgForecast {
       timeLabel: timePart ? `${timePart} WIB` : "00:00 WIB",
       tempC: Number.isFinite(Number(item.t)) ? Number(item.t) : 27,
       humidityPct: Number.isFinite(Number(item.hu)) ? Number(item.hu) : 85,
+      rainAvailable: item.tp != null && item.tp !== "" && Number.isFinite(Number(item.tp)),
       rainMm3h: Number.isFinite(Number(item.tp)) ? Number(item.tp) : 0,
       windKmh: Number.isFinite(Number(item.ws)) ? Number(item.ws) : 0,
       windDir: String(item.wd ?? ""),
@@ -634,6 +637,7 @@ export async function getWeatherPayload(rawAdm4?: string): Promise<WeatherPayloa
     },
     fetchedAt: forecastEntry.fetchedAt,
     cacheTtlHours: 3,
+    forecastIsSample: forecastEntry.isFallback,
     isFallbackCache: forecastEntry.isFallback || nowcast.isFallbackCache,
     kabkotaOptions: loadSumutKabKota(),
     kecamatanOptions: areas

@@ -40,7 +40,7 @@ function RainChartCard({
       backgroundColor: "#FFFFFF",
       tooltip: {
         trigger: "axis",
-        backgroundColor: "#0E2250",
+        backgroundColor: "#0B2328",
         borderWidth: 0,
         textStyle: { color: "#FFFFFF", fontSize: 12 },
         valueFormatter: (val: unknown) => `${val} mm/jam`,
@@ -113,10 +113,10 @@ function RainChartCard({
   };
 
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10 sm:p-5">
+    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-[#16326E]">
+          <h2 className="text-base font-bold text-[#0F2E35]">
             Prakiraan Curah Hujan Per Jam (72 Jam)
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
@@ -127,7 +127,7 @@ function RainChartCard({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#EEF4FB] px-3 py-1.5 text-xs font-semibold text-[#16326E] transition hover:bg-[#dce9f8]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#E7EFEE] px-3 py-1.5 text-xs font-semibold text-[#0F2E35] transition hover:bg-[#dce9f8]"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" strokeLinejoin="round" />
@@ -138,7 +138,7 @@ function RainChartCard({
       </div>
 
       {points.length === 0 ? (
-        <div className="mt-4 rounded-xl bg-[#FAF8F3] p-5 text-center text-sm text-slate-600 ring-1 ring-slate-200">
+        <div className="mt-4 rounded-xl bg-[#F3F6F5] p-5 text-center text-sm text-slate-600 ring-1 ring-slate-200">
           Data curah hujan per jam Open-Meteo sedang tidak dapat dijangkau. Prakiraan 3 jam BMKG di atas tetap tersedia.
         </div>
       ) : (
@@ -242,13 +242,13 @@ export function WeatherDashboard({
       }
     >
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/10 pb-3.5">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#0F2E35]/10 pb-3.5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E4A2E]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F5257]">
             Prakiraan Resmi BMKG · Medan (Pratinjau Sumut beta)
           </p>
           {!embedded ? (
-            <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#16326E] sm:text-3xl">
+            <h1 className="font-editorial mt-0.5 text-2xl font-bold text-[#0F2E35] sm:text-3xl">
               Cuaca &amp; Nowcast BMKG
             </h1>
           ) : null}
@@ -272,7 +272,7 @@ export function WeatherDashboard({
           {!embedded ? (
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0E2250]"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#0F2E35] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0B2328]"
             >
               Kembali ke Peta
             </Link>
@@ -283,13 +283,13 @@ export function WeatherDashboard({
       {/* Peringatan Dini Nowcast BMKG Sumatera Utara */}
       <section aria-label="Peringatan dini nowcast BMKG" className="mt-4">
         {data.nowcast.hasActiveAlert ? (
-          <div className="rounded-2xl border border-[#F0A818] bg-[#FFF8E6] p-4 shadow-xs">
+          <div className="rounded-2xl border border-[#F26B1D] bg-[#FFF0E6] p-4 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#B45309] text-xs font-extrabold text-white">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#B8460E] text-xs font-extrabold text-white">
                   !
                 </span>
-                <h2 className="text-sm font-extrabold text-[#7C2D12]">
+                <h2 className="text-sm font-extrabold text-[#7A2A0C]">
                   Peringatan Dini Nowcast BMKG Aktif di Sumatera Utara ({data.nowcast.sumutAlerts.length})
                 </h2>
               </div>
@@ -304,10 +304,10 @@ export function WeatherDashboard({
               {data.nowcast.sumutAlerts.map((alert) => (
                 <article
                   key={alert.guid}
-                  className="rounded-xl bg-white p-3.5 text-sm ring-1 ring-[#F0A818]/40"
+                  className="rounded-xl bg-white p-3.5 text-sm ring-1 ring-[#F26B1D]/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-bold text-[#16326E]">{alert.title}</h3>
+                    <h3 className="font-bold text-[#0F2E35]">{alert.title}</h3>
                     <span className="text-[11px] font-medium text-slate-600">{alert.pubDate}</span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
@@ -318,7 +318,7 @@ export function WeatherDashboard({
                       href={alert.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex text-xs font-semibold text-[#16326E] underline decoration-[#16326E]/40 hover:text-[#0E2250]"
+                      className="mt-2 inline-flex text-xs font-semibold text-[#0F2E35] underline decoration-[#0F2E35]/40 hover:text-[#0B2328]"
                     >
                       Buka berkas peringatan resmi BMKG
                     </a>
@@ -328,16 +328,16 @@ export function WeatherDashboard({
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#EEF6F0] px-4 py-3.5 ring-1 ring-[#0E4A2E]/20">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#E4F1EE] px-4 py-3.5 ring-1 ring-[#0F5257]/20">
             <div className="flex items-start gap-2.5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0E4A2E] text-[11px] font-bold text-white"
+                className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F5257] text-[11px] font-bold text-white"
               >
                 ✓
               </span>
               <div>
-                <p className="text-sm font-bold text-[#0E4A2E]">
+                <p className="text-sm font-bold text-[#0F5257]">
                   Aman, belum ada peringatan hujan lebat BMKG untuk Medan.
                 </p>
                 <p className="mt-0.5 text-xs text-slate-700">
@@ -358,13 +358,13 @@ export function WeatherDashboard({
       {/* Pemilih 33 Kab/Kota Sumatera Utara + Detail 151 Kelurahan Kota Medan */}
       <section
         aria-label="Pilih lokasi prakiraan cuaca Sumatera Utara"
-        className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10"
+        className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
           <div>
             <label
               htmlFor="cuaca-kabkota"
-              className="block text-xs font-bold text-[#16326E]"
+              className="block text-xs font-bold text-[#0F2E35]"
             >
               Kabupaten / Kota Sumut ({data.kabkotaOptions.length})
             </label>
@@ -373,7 +373,7 @@ export function WeatherDashboard({
               value={selectedKab}
               onChange={(e) => handleKabKotaChange(e.target.value)}
               disabled={loading}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E]"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] px-3 text-sm font-medium text-slate-900 focus:border-[#0F2E35] focus:outline-2 focus:outline-[#0F2E35]"
             >
               {data.kabkotaOptions.map((kab) => (
                 <option key={kab.code} value={kab.code}>
@@ -387,7 +387,7 @@ export function WeatherDashboard({
           <div>
             <label
               htmlFor="cuaca-kecamatan"
-              className="block text-xs font-bold text-[#16326E]"
+              className="block text-xs font-bold text-[#0F2E35]"
             >
               Kecamatan {isMedan ? `Kota Medan (${data.kecamatanOptions.length})` : "(Khusus Medan)"}
             </label>
@@ -396,7 +396,7 @@ export function WeatherDashboard({
               value={selectedKec}
               onChange={(e) => handleKecamatanChange(e.target.value)}
               disabled={loading || !isMedan}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E] disabled:opacity-55"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] px-3 text-sm font-medium text-slate-900 focus:border-[#0F2E35] focus:outline-2 focus:outline-[#0F2E35] disabled:opacity-55"
             >
               {isMedan ? (
                 data.kecamatanOptions.map((kec) => (
@@ -413,7 +413,7 @@ export function WeatherDashboard({
           <div>
             <label
               htmlFor="cuaca-kelurahan"
-              className="block text-xs font-bold text-[#16326E]"
+              className="block text-xs font-bold text-[#0F2E35]"
             >
               Kelurahan / Desa (adm4 BMKG)
             </label>
@@ -422,7 +422,7 @@ export function WeatherDashboard({
               value={selectedKel}
               onChange={(e) => handleKelurahanChange(e.target.value)}
               disabled={loading || !isMedan}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-sm font-medium text-slate-900 focus:border-[#16326E] focus:outline-2 focus:outline-[#16326E] disabled:opacity-55"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] px-3 text-sm font-medium text-slate-900 focus:border-[#0F2E35] focus:outline-2 focus:outline-[#0F2E35] disabled:opacity-55"
             >
               {isMedan ? (
                 filteredKelurahan.map((kel) => (
@@ -438,7 +438,7 @@ export function WeatherDashboard({
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EEF4FB] px-3.5 py-2.5 text-xs text-[#16326E]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E7EFEE] px-3.5 py-2.5 text-xs text-[#0F2E35]">
             <div>
               <p className="font-bold">
                 {data.location.kelurahan}, {data.location.kotkab || data.location.kecamatan}
@@ -449,14 +449,14 @@ export function WeatherDashboard({
               </p>
             </div>
             {loading && (
-              <span className="rounded-full bg-[#16326E] px-2.5 py-1 text-[11px] font-semibold text-white">
+              <span className="rounded-full bg-[#0F2E35] px-2.5 py-1 text-[11px] font-semibold text-white">
                 Memuat...
               </span>
             )}
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#16326E]/10 pt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#0F2E35]/10 pt-3">
           <PushSubscribeButton
             kelurahanCode={data.location.adm4}
             kelurahanName={data.location.kelurahan}
@@ -488,11 +488,11 @@ export function WeatherDashboard({
         aria-label="Ringkasan indikator cuaca"
         className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Kondisi Terdekat (BMKG)
           </p>
-          <p className="mt-1.5 text-2xl font-extrabold text-[#16326E] tabular-nums">
+          <p className="mt-1.5 text-2xl font-extrabold text-[#0F2E35] tabular-nums">
             {firstSlot ? `${firstSlot.tempC}°C` : "N/A"}
           </p>
           <p className="mt-1 text-xs font-medium text-slate-700">
@@ -502,7 +502,7 @@ export function WeatherDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Akumulasi Hujan 24 Jam
           </p>
@@ -514,11 +514,11 @@ export function WeatherDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Total 72 Jam &amp; Puncak Jam
           </p>
-          <p className="mt-1.5 text-2xl font-extrabold text-[#0E4A2E] tabular-nums">
+          <p className="mt-1.5 text-2xl font-extrabold text-[#0F5257] tabular-nums">
             {data.rainSummary.total72hMm} mm
           </p>
           <p className="mt-1 text-xs text-slate-600 tabular-nums">
@@ -533,11 +533,11 @@ export function WeatherDashboard({
       {/* Prakiraan 3 Hari BMKG */}
       <section
         aria-label="Prakiraan cuaca 3 hari BMKG"
-        className="mt-5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#16326E]/10 sm:p-5"
+        className="mt-5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#0F2E35]/10 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#16326E]">
+            <h2 className="text-base font-bold text-[#0F2E35]">
               Prakiraan 3 Hari Per 3 Jam (BMKG)
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
@@ -558,14 +558,14 @@ export function WeatherDashboard({
                   onClick={() => setActiveDayIdx(idx)}
                   className={`min-h-11 rounded-xl px-3.5 py-2 text-left text-xs font-bold transition ${
                     selected
-                      ? "bg-[#16326E] text-white shadow-xs"
-                      : "bg-[#FAF8F3] text-[#16326E] ring-1 ring-[#16326E]/15 hover:bg-[#EEF4FB]"
+                      ? "bg-[#0F2E35] text-white shadow-xs"
+                      : "bg-[#F3F6F5] text-[#0F2E35] ring-1 ring-[#0F2E35]/15 hover:bg-[#E7EFEE]"
                   }`}
                 >
                   <div>{day.dateLabel}</div>
                   <div
                     className={`mt-0.5 text-[10px] font-medium tabular-nums ${
-                      selected ? "text-[#FCD34D]" : "text-slate-600"
+                      selected ? "text-[#FFB27A]" : "text-slate-600"
                     }`}
                   >
                     {day.minTempC}–{day.maxTempC}°C · {day.totalRainMm} mm
@@ -585,12 +585,12 @@ export function WeatherDashboard({
                   key={slot.localDatetime || slot.datetimeUtc}
                   className={`rounded-xl p-3.5 ring-1 transition ${
                     isRain
-                      ? "bg-[#EEF4FB] ring-[#49ACEF]/50"
-                      : "bg-[#FAF8F3] ring-[#16326E]/10"
+                      ? "bg-[#E7EFEE] ring-[#49ACEF]/50"
+                      : "bg-[#F3F6F5] ring-[#0F2E35]/10"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#16326E] tabular-nums">
+                    <span className="text-xs font-extrabold text-[#0F2E35] tabular-nums">
                       {slot.timeLabel}
                     </span>
                     <span
@@ -598,7 +598,7 @@ export function WeatherDashboard({
                         slot.rainMm3h >= 2
                           ? "bg-[#1B67D1] text-white"
                           : slot.rainMm3h > 0
-                            ? "bg-[#A6E3FA] text-[#0E2250]"
+                            ? "bg-[#A6E3FA] text-[#0B2328]"
                             : "bg-white text-slate-700 ring-1 ring-slate-200"
                       }`}
                     >
@@ -618,19 +618,19 @@ export function WeatherDashboard({
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-[#16326E]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-[#0F2E35]">
                         BMKG
                       </div>
                     )}
                     <div>
-                      <p className="text-xl font-extrabold text-[#16326E] tabular-nums">
+                      <p className="text-xl font-extrabold text-[#0F2E35] tabular-nums">
                         {slot.tempC}°C
                       </p>
                       <p className="text-xs font-semibold text-slate-800">{slot.weatherDesc}</p>
                     </div>
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-1.5 border-t border-[#16326E]/10 pt-2 text-[11px] text-slate-700 tabular-nums">
+                  <dl className="mt-3 grid grid-cols-2 gap-1.5 border-t border-[#0F2E35]/10 pt-2 text-[11px] text-slate-700 tabular-nums">
                     <div>
                       <dt className="text-slate-500">Kelembapan</dt>
                       <dd className="font-semibold text-slate-900">{slot.humidityPct}%</dd>
@@ -662,10 +662,10 @@ export function WeatherDashboard({
       </div>
 
       {/* Atribusi wajib & catatan */}
-      <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-xs text-slate-600 ring-1 ring-[#16326E]/10">
+      <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-xs text-slate-600 ring-1 ring-[#0F2E35]/10">
         <p className="max-w-xl leading-relaxed">
-          Sumber: <strong className="text-[#16326E]">BMKG</strong> &amp;{" "}
-          <strong className="text-[#16326E]">Open-Meteo (CC BY 4.0)</strong>. Informasi bersifat indikatif.
+          Sumber: <strong className="text-[#0F2E35]">BMKG</strong> &amp;{" "}
+          <strong className="text-[#0F2E35]">Open-Meteo (CC BY 4.0)</strong>. Informasi bersifat indikatif.
         </p>
         <AttributionFooter />
       </footer>

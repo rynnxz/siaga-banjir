@@ -82,13 +82,13 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           : "mx-auto min-h-dvh max-w-6xl px-3.5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 md:pb-12"
       }
     >
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#16326E]/12 pb-3.5">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#0F2E35]/12 pb-3.5">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E4A2E]">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F5257]">
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
             Untuk Instansi · BPBD &amp; Pemko Medan
           </p>
-          <h2 className="font-editorial mt-0.5 text-xl font-bold text-[#16326E] sm:text-2xl">
+          <h2 className="font-editorial mt-0.5 text-xl font-bold text-[#0F2E35] sm:text-2xl">
             Prioritas Kelurahan &amp; Draft Laporan Resmi
           </h2>
           <p className="mt-1 max-w-xl text-xs text-slate-600">
@@ -100,7 +100,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0E4A2E] px-3.5 text-xs font-bold text-white transition hover:bg-[#093621] active:scale-[0.98]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#0F5257] px-3.5 text-xs font-bold text-white transition hover:bg-[#093621] active:scale-[0.98]"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Cetak / PDF</span>
@@ -108,7 +108,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           {!embedded ? (
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#16326E] px-4 text-xs font-bold text-white hover:bg-[#0E2250]"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#0F2E35] px-4 text-xs font-bold text-white hover:bg-[#0B2328]"
             >
               Kembali ke Peta
             </Link>
@@ -118,11 +118,11 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
 
       {/* 4 KPI Eksekutif Ringkas */}
       <section aria-label="KPI ringkasan instansi" className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#0F2E35]/10">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
             Kejadian Unik
           </p>
-          <p className="mt-1 text-2xl font-black text-[#16326E] tabular-nums">
+          <p className="mt-1 text-2xl font-black text-[#0F2E35] tabular-nums">
             {data.totalUniqueIncidents}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-600">
@@ -130,11 +130,11 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-[#0F2E35]/10">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
             Top-10 Kelurahan Medan
           </p>
-          <p className="mt-1 text-2xl font-black text-[#0E4A2E] tabular-nums">
+          <p className="mt-1 text-2xl font-black text-[#0F5257] tabular-nums">
             {data.top10SharePct}%
           </p>
           <p className="mt-1 text-xs text-slate-600">
@@ -142,7 +142,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#0F2E35]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Random Forest CV AUC
           </p>
@@ -154,11 +154,11 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10">
+        <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#0F2E35]/10">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Validasi Temporal 2025-26
           </p>
-          <p className="mt-1 text-2xl font-black text-[#16326E] tabular-nums">
+          <p className="mt-1 text-2xl font-black text-[#0F2E35] tabular-nums">
             {data.calibrationAucTemporal !== null ? data.calibrationAucTemporal.toFixed(3) : "N/A"}
           </p>
           <p className="mt-1 text-xs text-slate-600">
@@ -170,11 +170,11 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
       {/* Tabel Top-10 Kelurahan Berulang */}
       <section
         aria-label="Top-10 kelurahan berulang banjir"
-        className="mt-5 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10 sm:p-5"
+        className="mt-5 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#0F2E35]/10 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div>
-            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+            <h2 className="font-editorial text-lg font-bold text-[#0F2E35]">
               Top-10 Kelurahan Paling Berulang (Prioritas Mitigasi)
             </h2>
             <p className="text-xs text-slate-600">
@@ -182,7 +182,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
             </p>
           </div>
           {data.calibrationAucTemporal !== null ? (
-            <span className="rounded-full bg-[#EEF6F0] px-3 py-1 text-[11px] font-bold text-[#0E4A2E] tabular-nums">
+            <span className="rounded-full bg-[#E4F1EE] px-3 py-1 text-[11px] font-bold text-[#0F5257] tabular-nums">
               Validasi Temporal AUC: {data.calibrationAucTemporal.toFixed(3)}
             </span>
           ) : null}
@@ -191,7 +191,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-[#FAF8F3] text-[11px] font-extrabold uppercase text-[#16326E]">
+              <tr className="border-b border-slate-200 bg-[#F3F6F5] text-[11px] font-extrabold uppercase text-[#0F2E35]">
                 <th className="px-3 py-2.5">#</th>
                 <th className="px-3 py-2.5">Kelurahan</th>
                 <th className="px-3 py-2.5">Kecamatan</th>
@@ -203,8 +203,8 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {data.top10Kelurahan.map((row) => (
-                <tr key={row.kelurahanCode} className="hover:bg-[#FAF8F3]/70">
-                  <td className="px-3 py-2.5 font-extrabold text-[#16326E] tabular-nums">
+                <tr key={row.kelurahanCode} className="hover:bg-[#F3F6F5]/70">
+                  <td className="px-3 py-2.5 font-extrabold text-[#0F2E35] tabular-nums">
                     {row.rank}
                   </td>
                   <td className="px-3 py-2.5 font-bold text-slate-900">
@@ -214,7 +214,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-slate-700">{row.kecamatanName}</td>
-                  <td className="px-3 py-2.5 text-right font-extrabold text-[#16326E] tabular-nums">
+                  <td className="px-3 py-2.5 text-right font-extrabold text-[#0F2E35] tabular-nums">
                     {row.incidentCount}
                   </td>
                   <td className="px-3 py-2.5 text-slate-700 tabular-nums">
@@ -235,13 +235,13 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           {data.top10Kelurahan.map((row) => (
             <article
               key={row.kelurahanCode}
-              className="rounded-xl bg-[#FAF8F3] p-3 ring-1 ring-[#16326E]/10"
+              className="rounded-xl bg-[#F3F6F5] p-3 ring-1 ring-[#0F2E35]/10"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-[#16326E]">
+                <p className="text-sm font-bold text-[#0F2E35]">
                   #{row.rank} {row.kelurahanName}
                 </p>
-                <span className="rounded-full bg-[#16326E] px-2.5 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                <span className="rounded-full bg-[#0F2E35] px-2.5 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
                   {row.incidentCount} kejadian
                 </span>
               </div>
@@ -261,11 +261,11 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
       <div className="mt-5 grid gap-4 lg:grid-cols-12">
         <section
           aria-label="Pembuat draft laporan ke instansi resmi"
-          className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10 sm:p-5 lg:col-span-7"
+          className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#0F2E35]/10 sm:p-5 lg:col-span-7"
         >
           <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-[#16326E]" aria-hidden="true" />
-            <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+            <FileText className="h-5 w-5 text-[#0F2E35]" aria-hidden="true" />
+            <h2 className="font-editorial text-lg font-bold text-[#0F2E35]">
               Pembuat Draft Laporan ke Kanal Resmi
             </h2>
           </div>
@@ -275,14 +275,14 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="gov-kel" className="block text-xs font-bold text-[#16326E]">
+              <label htmlFor="gov-kel" className="block text-xs font-bold text-[#0F2E35]">
                 Kelurahan Fokus
               </label>
               <select
                 id="gov-kel"
                 value={selectedKelCode}
                 onChange={(e) => setSelectedKelCode(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-medium text-slate-900"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] px-3 text-xs font-medium text-slate-900"
               >
                 {data.top10Kelurahan.map((k) => (
                   <option key={k.kelurahanCode} value={k.kelurahanCode}>
@@ -293,7 +293,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
             </div>
 
             <div>
-              <label htmlFor="gov-priority" className="block text-xs font-bold text-[#16326E]">
+              <label htmlFor="gov-priority" className="block text-xs font-bold text-[#0F2E35]">
                 Jenis Laporan
               </label>
               <select
@@ -302,7 +302,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
                 onChange={(e) =>
                   setPriority(e.target.value as "siaga" | "darurat" | "infrastruktur")
                 }
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] px-3 text-xs font-medium text-slate-900"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] px-3 text-xs font-medium text-slate-900"
               >
                 <option value="siaga">Siaga Bantaran &amp; Prakiraan Hujan</option>
                 <option value="darurat">Darurat Genangan Aktif</option>
@@ -312,7 +312,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
           </div>
 
           <div className="mt-3">
-            <label htmlFor="gov-note" className="block text-xs font-bold text-[#16326E]">
+            <label htmlFor="gov-note" className="block text-xs font-bold text-[#0F2E35]">
               Catatan Tambahan Lapangan
             </label>
             <textarea
@@ -320,12 +320,12 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
               rows={2}
               value={fieldNote}
               onChange={(e) => setFieldNote(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-[#FAF8F3] p-2.5 text-xs text-slate-900"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-[#F3F6F5] p-2.5 text-xs text-slate-900"
             />
           </div>
 
           <div className="mt-3">
-            <label htmlFor="gov-draft-preview" className="block text-xs font-bold text-[#16326E]">
+            <label htmlFor="gov-draft-preview" className="block text-xs font-bold text-[#0F2E35]">
               Pratinjau Draft Siap Salin
             </label>
             <textarea
@@ -333,7 +333,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
               readOnly
               rows={8}
               value={draftText}
-              className="mt-1 w-full rounded-xl border border-[#16326E]/15 bg-[#EEF4FB]/60 p-3 font-mono text-[11px] leading-relaxed text-slate-900"
+              className="mt-1 w-full rounded-xl border border-[#0F2E35]/15 bg-[#E7EFEE]/60 p-3 font-mono text-[11px] leading-relaxed text-slate-900"
             />
           </div>
 
@@ -341,7 +341,7 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
             <button
               type="button"
               onClick={() => void handleCopyDraft()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0E4A2E] px-4 text-xs font-bold text-white hover:bg-[#093621]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F5257] px-4 text-xs font-bold text-white hover:bg-[#093621]"
             >
               {copied ? (
                 <>
@@ -364,19 +364,19 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
         {/* Kanal Resmi Terverifikasi dalam accordion ringkas */}
         <section
           aria-label="Kanal resmi terverifikasi"
-          className="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#16326E]/10 sm:p-5 lg:col-span-5"
+          className="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#0F2E35]/10 sm:p-5 lg:col-span-5"
         >
           <details open className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-lg font-bold text-[#16326E]">
+                <h2 className="font-editorial text-lg font-bold text-[#0F2E35]">
                   Kirim ke Portal Resmi (.go.id)
                 </h2>
                 <p className="text-[11px] text-slate-600">
                   {data.officialChannels.length} tautan portal resmi terverifikasi
                 </p>
               </div>
-              <span className="rounded-lg bg-[#EEF4FB] px-2.5 py-1 text-[11px] font-bold text-[#16326E]">
+              <span className="rounded-lg bg-[#E7EFEE] px-2.5 py-1 text-[11px] font-bold text-[#0F2E35]">
                 Tampilkan
               </span>
             </summary>
@@ -388,20 +388,20 @@ export function GovDashboard({ data, embedded = false }: GovDashboardProps) {
                   href={ch.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block rounded-xl bg-[#FAF8F3] p-3 ring-1 ring-[#16326E]/10 transition hover:bg-[#EEF4FB]"
+                  className="block rounded-xl bg-[#F3F6F5] p-3 ring-1 ring-[#0F2E35]/10 transition hover:bg-[#E7EFEE]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#16326E]">{ch.name}</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-[#16326E]" aria-hidden="true" />
+                    <span className="text-xs font-extrabold text-[#0F2E35]">{ch.name}</span>
+                    <ExternalLink className="h-3.5 w-3.5 text-[#0F2E35]" aria-hidden="true" />
                   </div>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#0E4A2E]">{ch.scope}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#0F5257]">{ch.scope}</p>
                 </a>
               ))}
             </div>
           </details>
 
-          <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF8E6] p-3 text-[11px] font-medium text-[#7C2D12] ring-1 ring-[#F0A818]/50">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+          <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF0E6] p-3 text-[11px] font-medium text-[#7A2A0C] ring-1 ring-[#F26B1D]/50">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B8460E]" aria-hidden="true" />
             <span>
               Skor dan ringkasan bersifat indikatif berbasis open data, bukan penetapan darurat resmi pemerintah.
             </span>

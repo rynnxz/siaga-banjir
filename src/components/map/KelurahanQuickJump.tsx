@@ -98,7 +98,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                 name: shortName,
                 kecamatan:
                   code === "12.71"
-                    ? "Kota Medan (Detail Res-9)"
+                    ? "Detail Kota Medan"
                     : code === "12.07" || code === "12.75"
                       ? "Koridor Mebidang (Res-8)"
                       : "Sumatera Utara (Res-6)",
@@ -194,11 +194,11 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
   return (
     <div ref={wrapperRef} className="pointer-events-auto relative w-full max-w-[360px]">
       <h1 className="sr-only">Peta Banjir Sumatera Utara &amp; Kota Medan: Analitik Spasial 3D/2D &amp; AI</h1>
-      <div className="flex h-12 items-center gap-2 rounded-2xl bg-[#FAF8F3] px-2.5 shadow-[0_6px_18px_rgba(14,34,80,0.18)] ring-1 ring-[#16326E]/15">
+      <div className="flex h-12 items-center gap-2 rounded-2xl bg-[#F3F6F5] px-2.5 shadow-[0_6px_18px_rgba(11,35,40,0.18)] ring-1 ring-[#0F2E35]/15">
         <span className="md:hidden">
           <MascotLogo size="sm" />
         </span>
-        <Search className="hidden h-4 w-4 shrink-0 text-[#16326E]/70 md:block" aria-hidden="true" />
+        <Search className="hidden h-4 w-4 shrink-0 text-[#0F2E35]/70 md:block" aria-hidden="true" />
         <label htmlFor="quick-jump-kel-input" className="sr-only">
           Cari 33 Kab/Kota Sumut, Depan Unimed, Deli Serdang, atau 151 kelurahan Medan
         </label>
@@ -219,7 +219,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
             setQuery(e.target.value);
             if (!open) setOpen(true);
           }}
-          placeholder="Cari Unimed, Deli Serdang, Medan, 33 Kab/Kota..."
+          placeholder="Cari kelurahan atau kota, mis. Sei Sikambing"
           className="h-full min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none sm:text-[13px]"
         />
         {query ? (
@@ -241,7 +241,7 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
         <div
           role="listbox"
           aria-label="Daftar wilayah Sumatera Utara, Deli Serdang, dan Kota Medan"
-          className="absolute inset-x-0 top-full z-50 mt-1.5 w-full rounded-2xl bg-[#FAF8F3] p-2.5 shadow-[0_14px_34px_rgba(14,34,80,0.28)] ring-1 ring-[#16326E]/15"
+          className="absolute inset-x-0 top-full z-50 mt-1.5 w-full rounded-2xl bg-[#F3F6F5] p-2.5 shadow-[0_14px_34px_rgba(11,35,40,0.28)] ring-1 ring-[#0F2E35]/15"
         >
           <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             {query.trim()
@@ -264,10 +264,10 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                       setOpen(false);
                       setQuery("");
                     }}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#EEF4FB]"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition hover:bg-[#E7EFEE]"
                   >
-                    <span className="flex min-w-0 items-center gap-1.5 font-bold text-[#16326E]">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F0A818]" aria-hidden="true" />
+                    <span className="flex min-w-0 items-center gap-1.5 font-bold text-[#0F2E35]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F26B1D]" aria-hidden="true" />
                       <span className="truncate">{item.name}</span>
                     </span>
                     <span className="shrink-0 truncate text-[11px] text-slate-600">{item.kecamatan}</span>

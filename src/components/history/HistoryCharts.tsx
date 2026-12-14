@@ -76,10 +76,10 @@ function EChartCard({
   }
 
   return (
-    <section className="rounded-2xl border border-[#16326E]/12 bg-white p-4 shadow-xs">
+    <section className="rounded-2xl border border-[#0F2E35]/12 bg-white p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-editorial text-base font-bold text-[#16326E]">
+          <h3 className="font-editorial text-base font-bold text-[#0F2E35]">
             {title}
           </h3>
           <p className="mt-0.5 text-xs text-slate-600">{subtitle}</p>
@@ -88,7 +88,7 @@ function EChartCard({
           type="button"
           onClick={handleExportPng}
           aria-label={`Unduh gambar grafik ${title}`}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#16326E]/15 bg-[#FAF8F3] px-3 text-xs font-bold text-[#16326E] transition hover:bg-[#EEF4FB]"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#0F2E35]/15 bg-[#F3F6F5] px-3 text-xs font-bold text-[#0F2E35] transition hover:bg-[#E7EFEE]"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">PNG</span>
@@ -126,7 +126,7 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
         itemStyle: {
           color: (params: { value: number }) =>
             params.value >= data.kpis.peakMonthCount && params.value > 0
-              ? "#F0A818"
+              ? "#F26B1D"
               : "#1B67D1",
           borderRadius: [6, 6, 0, 0],
         },
@@ -155,8 +155,8 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
         type: "line",
         smooth: 0.25,
         symbolSize: 8,
-        lineStyle: { width: 3, color: "#16326E" },
-        itemStyle: { color: "#0E4A2E", borderColor: "#FFFFFF", borderWidth: 2 },
+        lineStyle: { width: 3, color: "#0F2E35" },
+        itemStyle: { color: "#0F5257", borderColor: "#FFFFFF", borderWidth: 2 },
         areaStyle: { color: "rgba(73, 172, 239, 0.2)" },
         data: data.yearlySeries.map((y) => y.count),
       },
@@ -197,8 +197,8 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
         name: "Kejadian tercatat",
         type: "bar",
         barMaxWidth: 18,
-        itemStyle: { color: "#0E4A2E", borderRadius: [0, 6, 6, 0] },
-        label: { show: true, position: "right", color: "#16326E", fontSize: 11, fontWeight: 700 },
+        itemStyle: { color: "#0F5257", borderRadius: [0, 6, 6, 0] },
+        label: { show: true, position: "right", color: "#0F2E35", fontSize: 11, fontWeight: 700 },
         data: rankDisplay.map((k) => k.count),
       },
     ],
@@ -239,7 +239,7 @@ export function HistoryCharts({ data }: HistoryChartsProps) {
       bottom: 4,
       itemHeight: 110,
       inRange: {
-        color: ["#EEF4FB", "#A6E3FA", "#49ACEF", "#1B67D1", "#0D2C87"],
+        color: ["#E7EFEE", "#A6E3FA", "#49ACEF", "#1B67D1", "#0D2C87"],
       },
       textStyle: { color: "#334155", fontSize: 10 },
     },
