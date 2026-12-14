@@ -19,7 +19,7 @@ Peta menampilkan kerawanan pada sel di Kota Medan. Putar aliran dari Pahlawan (2
 
 **Perangkat yang digunakan.** Next.js, TypeScript, MapLibre GL, ECharts, Python dan scikit-learn.
 
-[Sumber data dan berkas analisis](https://github.com/rynnxz/siaga-banjir/blob/main/pengumpulan/DATASET.md) · [Dashboard](https://siaga-banjir-kappa.vercel.app/)
+Sumber data dan berkas analisis [lampiran ZIP] · [Dashboard versi sebelumnya](https://siaga-banjir-kappa.vercel.app/)
 
 <!-- halaman -->
 
@@ -55,4 +55,4 @@ Peta menampilkan kerawanan pada sel di Kota Medan. Putar aliran dari Pahlawan (2
 | 3 | Antigravity | Membantu arsitektur, fitur H3 dan uji model. | Dashboard dan skrip Python. |
 | 4 | Gemini dan Image Gen | Menjawab pertanyaan saat layanan aktif dan membuat draf maskot. | Analis opsional dan desain awal. |
 
-[Kode sumber](https://github.com/rynnxz/siaga-banjir/tree/main) · [Video demo](https://github.com/rynnxz/siaga-banjir/blob/main/pengumpulan/DEMO.mp4)
+Kode sumber [lampiran ZIP] · Video demo [tautan publik perlu diisi]

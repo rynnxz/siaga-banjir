@@ -2,6 +2,10 @@
 
 **Draf pengumpulan · Mahasiswa** · Usulan subtema Lingkungan. Batas pengumpulan 16 Desember 2026 pukul 23.59 WIB. [Formulir resmi](https://forms.gle/JRfgFmwBh9vfLyWA8).
 
+## Status akses 14 Desember 2026
+
+Vercel memblokir deployment terbaru. Alamat produksi masih membuka versi lama. Rekaman, tabel hasil dan gambar di sini berasal dari build lokal terbaru. Tautan GitHub di bawah memerlukan akses ke repositori privat. Sertakan ZIP kode dan data, lalu sediakan URL video dan dashboard yang bisa diuji tanpa akun. Perbarui PDF sebelum pengiriman.
+
 ## Enam komponen pengumpulan
 
 1. [Dashboard](https://siaga-banjir-kappa.vercel.app/) dan [PDF utama](DASHBOARD_NamaTim_NamaKampus.pdf) · [Markdown](DASHBOARD_NamaTim_NamaKampus.md).
