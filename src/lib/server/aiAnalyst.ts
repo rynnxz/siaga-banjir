@@ -24,8 +24,16 @@ export interface AiAnalystStatus {
   envHint: string;
 }
 
-export function detectGeminiProvider(apiKey: string): "vertex-express" | "ai-studio" {
-  return apiKey.trim().startsWith("AQ.") ? "vertex-express" : "ai-studio";
+export type GeminiProviderMode = "auto" | "ai-studio" | "vertex-express";
+
+export function detectGeminiProvider(
+  apiKey: string,
+  envProvider = process.env.GEMINI_PROVIDER,
+): GeminiProviderMode {
+  const forced = envProvider?.trim().toLowerCase();
+  if (forced === "vertex-express" || forced === "vertex") return "vertex-express";
+  if (forced === "ai-studio" || forced === "gemini") return "ai-studio";
+  return apiKey.trim().startsWith("AQ.") ? "auto" : "ai-studio";
 }
 
 export function getAiAnalystStatus(): AiAnalystStatus {
@@ -43,7 +51,7 @@ export function getAiAnalystStatus(): AiAnalystStatus {
       ? providerTag
       : "Mode Analitik Lokal (Tanpa API Key)",
     localFallbackLabel: "Mesin Data Terverifikasi (Lokal Deterministik)",
-    envHint: "Tambahkan GEMINI_API_KEY (AI Studio AIza... atau Vertex Express AQ....) dan GEMINI_MODEL=gemini-4-hydrogen di Vercel Environment Variables atau .env.local lalu muat ulang server.",
+    envHint: "Tambahkan GEMINI_API_KEY (AI Studio AIza... atau AQ....) dan GEMINI_MODEL=gemini-4-hydrogen di Vercel Environment Variables atau .env.local lalu muat ulang server.",
   };
 }
 
@@ -506,7 +514,7 @@ export async function buildGroundedFloodContext(opts?: {
       coveredKabKotaCount: allHist.kpis.coveredKabKotaCount,
       deliSerdangIncidents: dsHist.kpis.totalIncidents,
       unimedCorridorIncidents: unimedEvents.length,
-      totalSources: 18,
+      totalSources: 19,
       h3CellsMedan: calibration?.total_cells ?? 2269,
       h3CellsMebidang: sumutMl?.mebidang_res8?.cells ?? 3398,
       h3CellsSumut: sumutMl?.sumut_res6?.cells ?? 1691,
@@ -711,8 +719,8 @@ export function generateDeterministicGroundedAnswer(
       answer: [
         `Benchmark 3 Model ML pada ${ctx.datasetScope.h3CellsMedan.toLocaleString("id-ID")} Sel H3 Medan (${featCount} fitur fisik murni: DEM 30 m HAND/TWI/cekungan + ESA WorldCover 10 m + OSM, nol data leakage):`,
         `- 1. Bobot Hipotesis Fisik: ROC-AUC CV ${mHyp?.cvRocAuc.toFixed(3)} · PR-AUC ${mHyp?.cvPrAuc.toFixed(3)} · Brier ${mHyp?.cvBrier.toFixed(3)} · F1 ${mHyp?.cvF1.toFixed(3)} · Temporal hybrid ${mHyp?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
-        `- 2. Logistic Regression (balanced): ROC-AUC CV ${mLr?.cvRocAuc.toFixed(3)} (+/-${mLr?.cvRocStd.toFixed(3)}) · PR-AUC ${mLr?.cvPrAuc.toFixed(3)} · Brier ${mLr?.cvBrier.toFixed(3)} · Temporal hybrid tertinggi ${mLr?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
-        `- 3. Random Forest (depth=8, balanced): ROC-AUC CV tertinggi ${mRf?.cvRocAuc.toFixed(3)} (+/-${mRf?.cvRocStd.toFixed(3)}) · PR-AUC ${mRf?.cvPrAuc.toFixed(3)} · Brier ${mRf?.cvBrier.toFixed(3)} · F1 ${mRf?.cvF1.toFixed(3)} · GroupKFold lintas kelurahan ${mRf?.spatialGroupRocAuc.toFixed(3)} · Temporal fisik ${mRf?.temporalPhysRocAuc.toFixed(3)}.`,
+        `- 2. Logistic Regression (balanced): ROC-AUC CV ${mLr?.cvRocAuc.toFixed(3)} (+/-${mLr?.cvRocStd.toFixed(3)}) · PR-AUC ${mLr?.cvPrAuc.toFixed(3)} · Brier ${mLr?.cvBrier.toFixed(3)} · Temporal hybrid ${mLr?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
+        `- 3. Random Forest (depth=8, balanced): ROC-AUC CV tertinggi ${mRf?.cvRocAuc.toFixed(3)} (+/-${mRf?.cvRocStd.toFixed(3)}) · PR-AUC ${mRf?.cvPrAuc.toFixed(3)} · Brier ${mRf?.cvBrier.toFixed(3)} · F1 ${mRf?.cvF1.toFixed(3)} · GroupKFold lintas kelurahan ${mRf?.spatialGroupRocAuc.toFixed(3)} · Temporal fisik ${mRf?.temporalPhysRocAuc.toFixed(3)} / hybrid ${mRf?.temporalHybridRocAuc?.toFixed(3) ?? "N/A"}.`,
         `- Faktor dominan (RF Gini): ${topFeat.map((f) => `${f.label} (${Math.round(f.rfGini * 100)}%)`).join(", ")}.`,
         `- Batasan jujur: (a) Copernicus DEM 30 m belum menangkap drainase mikro; (b) label kejadian historis berada di level centroid kelurahan/kecamatan; (c) penurunan ROC-AUC pada StratifiedGroupKFold (${mRf?.cvRocAuc.toFixed(3)} -> ${mRf?.spatialGroupRocAuc.toFixed(3)}) menunjukkan efek autokorelasi spasial antar-sel bertetangga.`,
       ].join("\n"),
@@ -770,6 +778,21 @@ function extractTextFromInteractionsResponse(data: unknown): string | null {
         .filter(Boolean);
       if (texts.length > 0) return texts.join("\n");
     }
+  }
+  const outputs = Array.isArray(obj.outputs) ? obj.outputs : [];
+  if (outputs.length > 0) {
+    const outTexts = outputs
+      .filter((o): o is { type?: string; text: string } => {
+        const rec = o as Record<string, unknown>;
+        return (
+          typeof rec?.text === "string" &&
+          rec.type !== "thought" &&
+          rec.type !== "thought_summary"
+        );
+      })
+      .map((o) => o.text.trim())
+      .filter(Boolean);
+    if (outTexts.length > 0) return outTexts.join("\n");
   }
   return null;
 }
@@ -832,24 +855,23 @@ async function callAiStudioInteractions(
   modelName: string,
   systemInstruction: string,
   promptInput: string,
-): Promise<{ text: string; model: string } | { error: string }> {
+  timeoutMs = 11000,
+): Promise<{ text: string; model: string } | { error: string; status?: number }> {
   try {
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 18000);
+    const t = setTimeout(() => controller.abort(), timeoutMs);
     const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
       method: "POST",
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey,
-        "Api-Revision": "2026-05-20",
       },
       body: JSON.stringify({
         model: modelName,
         system_instruction: systemInstruction,
         input: promptInput,
         store: false,
-        generation_config: { thinking_level: "low" },
       }),
     });
     clearTimeout(t);
@@ -858,7 +880,7 @@ async function callAiStudioInteractions(
       if (text) return { text, model: modelName };
       return { error: `Output kosong (interactions:${modelName})` };
     }
-    return { error: `HTTP ${resp.status} (interactions:${modelName})` };
+    return { error: `HTTP ${resp.status} (interactions:${modelName})`, status: resp.status };
   } catch {
     return { error: `Timeout/jaringan (interactions:${modelName})` };
   }
@@ -869,7 +891,7 @@ async function callAiStudioGenerateContent(
   modelName: string,
   systemInstruction: string,
   promptInput: string,
-): Promise<{ text: string; model: string } | { error: string }> {
+): Promise<{ text: string; model: string } | { error: string; status?: number }> {
   try {
     const controller = new AbortController();
     const t = setTimeout(() => controller.abort(), 18000);
@@ -892,10 +914,33 @@ async function callAiStudioGenerateContent(
       if (text) return { text, model: modelName };
       return { error: `Output kosong (${modelName})` };
     }
-    return { error: `HTTP ${resp.status} (${modelName})` };
+    return { error: `HTTP ${resp.status} (${modelName})`, status: resp.status };
   } catch {
     return { error: `Timeout/jaringan (${modelName})` };
   }
+}
+
+async function tryVertexExpressModels(
+  apiKey: string,
+  models: string[],
+  systemInstruction: string,
+  promptInput: string,
+  errors: string[],
+): Promise<{ text: string; model: string } | null> {
+  for (const modelName of models) {
+    const res = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1");
+    if ("text" in res) return res;
+    errors.push(res.error);
+    if (res.status === 404) {
+      const betaRes = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1beta1");
+      if ("text" in betaRes) return betaRes;
+      errors.push(betaRes.error);
+    }
+    if (res.status === 401 || res.status === 403) {
+      break;
+    }
+  }
+  return null;
 }
 
 async function callGeminiWithFallback(
@@ -906,41 +951,55 @@ async function callGeminiWithFallback(
 ): Promise<{ text: string; model: string } | { errorReason: string }> {
   const provider = detectGeminiProvider(apiKey);
   const errors: string[] = [];
+  const activeModels = Array.from(
+    new Set([configuredModel, "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]),
+  );
 
-  // 1. Kunci Vertex AI Express Mode (awalan AQ.*) -> endpoint global aiplatform.googleapis.com (v1 lalu v1beta1 bila 404)
+  // 1. Jika user secara eksplisit memilih GEMINI_PROVIDER=vertex-express, coba Vertex lebih dulu
   if (provider === "vertex-express") {
-    const vertexModels = Array.from(
-      new Set([configuredModel, "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3-flash-preview"]),
-    );
-    for (const modelName of vertexModels) {
-      const res = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1");
+    const vertexOut = await tryVertexExpressModels(apiKey, activeModels, systemInstruction, promptInput, errors);
+    if (vertexOut) return vertexOut;
+  }
+
+  // 2. Jalur utama: Gemini Interactions API v1 (mendukung kunci AIza... maupun AQ.*) + failover model aktif
+  let authRejectedOnAiStudio = false;
+  for (let i = 0; i < activeModels.length; i++) {
+    const modelName = activeModels[i];
+    const timeoutMs = i === 0 ? 11000 : 8000;
+    let res = await callAiStudioInteractions(apiKey, modelName, systemInstruction, promptInput, timeoutMs);
+    if ("text" in res) return res;
+    if (res.status === 503) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      res = await callAiStudioInteractions(apiKey, modelName, systemInstruction, promptInput, 8000);
       if ("text" in res) return res;
-      errors.push(res.error);
-      if (res.status === 404) {
-        const betaRes = await callVertexExpressGenerateContent(apiKey, modelName, systemInstruction, promptInput, "v1beta1");
-        if ("text" in betaRes) return betaRes;
-        errors.push(betaRes.error);
+    }
+    errors.push(res.error);
+    if (res.status === 401 || res.status === 403) {
+      authRejectedOnAiStudio = true;
+      break;
+    }
+  }
+
+  // 3. Cadangan generateContent Gemini API bila Interactions API tidak mengembalikan auth error
+  if (!authRejectedOnAiStudio) {
+    for (const modelName of activeModels.slice(0, 2)) {
+      const gcRes = await callAiStudioGenerateContent(apiKey, modelName, systemInstruction, promptInput);
+      if ("text" in gcRes) return gcRes;
+      errors.push(gcRes.error);
+      if (gcRes.status === 401 || gcRes.status === 403) {
+        authRejectedOnAiStudio = true;
+        break;
       }
     }
-    return { errorReason: errors[0] || "Vertex AI Express tidak merespons" };
   }
 
-  // 2. Kunci Google AI Studio (AIza...) -> Interactions API v1 (gemini-4-hydrogen & gemini-3.5-flash-lite)
-  const interactionModels = Array.from(
-    new Set([configuredModel, "gemini-4-hydrogen", "gemini-3.5-flash-lite"]),
-  );
-  for (const modelName of interactionModels) {
-    const res = await callAiStudioInteractions(apiKey, modelName, systemInstruction, promptInput);
-    if ("text" in res) return res;
-    errors.push(res.error);
+  // 4. Fallback ke Vertex AI Express HANYA jika kunci AQ.* ditolak auth (401/403) di Gemini API
+  if (provider === "auto" && authRejectedOnAiStudio) {
+    const vertexOut = await tryVertexExpressModels(apiKey, activeModels, systemInstruction, promptInput, errors);
+    if (vertexOut) return vertexOut;
   }
 
-  // 3. Cadangan generateContent AI Studio untuk model non-deprecated yang dikonfigurasi
-  const gcRes = await callAiStudioGenerateContent(apiKey, configuredModel, systemInstruction, promptInput);
-  if ("text" in gcRes) return gcRes;
-  errors.push(gcRes.error);
-
-  return { errorReason: errors[0] || "Gemini API tidak merespons" };
+  return { errorReason: errors.slice(0, 2).join(" · ") || "Gemini API tidak merespons" };
 }
 
 export async function runGroundedAiAnalyst(params: {

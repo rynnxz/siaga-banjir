@@ -62,17 +62,53 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
     if (!open || loadedFull) return;
     let cancelled = false;
     Promise.all([
+      fetch("/data/flood_hotspots_geo.geojson").then((r) => (r.ok ? r.json() : null)),
       fetch("/data/sumut_kabkota.geojson").then((r) => (r.ok ? r.json() : null)),
-      fetch("/data/admin_areas.geojson").then((r) => (r.ok ? r.json() : null)),
+      fetch("/data/kelurahan_risk_mebidang.geojson").then((r) => (r.ok ? r.json() : null)),
     ])
       .then(
-        ([sumutFc, medanFc]: [
+        ([hotspotsFc, sumutFc, mebFc]: [
+          GeoJSON.FeatureCollection | null,
           GeoJSON.FeatureCollection | null,
           GeoJSON.FeatureCollection | null,
         ]) => {
           if (cancelled) return;
-          const results: KelurahanJumpTarget[] = [...HOTSPOT_PRESETS.filter((h) => h.level === "hotspot")];
+          const results: KelurahanJumpTarget[] = [];
+          const seenCodes = new Set<string>();
 
+          // 1. 24 Koridor / Patokan Geografis Banjir (Depan Unimed, Simpang Pos, Jl. Bhayangkara, dll.)
+          if (hotspotsFc?.features?.length) {
+            for (const f of hotspotsFc.features) {
+              const p = f.properties as Record<string, unknown> | null;
+              const id = typeof p?.id === "string" ? p.id : "";
+              const label = typeof p?.label === "string" ? p.label : "";
+              const lon = Number(p?.centroid_lon);
+              const lat = Number(p?.centroid_lat);
+              const kec = typeof p?.kec === "string" ? p.kec : "";
+              const kab = typeof p?.kab === "string" ? p.kab : "";
+              const kelCode = typeof p?.kel_code === "string" ? p.kel_code : "";
+              if (!id || !label || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+              const isMedanOnly = kab === "Kota Medan";
+              const key = `corridor:${id}`;
+              seenCodes.add(key);
+              results.push({
+                code: key,
+                adm4: kelCode.length === 13 ? kelCode : undefined,
+                name: label,
+                kecamatan: `${kec}${kab ? `, ${kab}` : ""}`,
+                level: "hotspot",
+                preferredScope: isMedanOnly ? "medan" : "mebidang",
+                zoom: 15.2,
+                coordinates: [lon, lat],
+              });
+            }
+          } else {
+            for (const h of HOTSPOT_PRESETS.filter((x) => x.level === "hotspot")) {
+              results.push(h);
+            }
+          }
+
+          // 2. 33 Kab/Kota Sumatera Utara
           if (sumutFc?.features) {
             for (const f of sumutFc.features) {
               const p = f.properties as Record<string, unknown> | null;
@@ -92,16 +128,17 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
                   : code === "12.07" || code === "12.75"
                     ? "mebidang"
                     : "sumut";
+              seenCodes.add(code);
               results.push({
                 code,
                 adm4: typeof p?.adm4 === "string" ? p.adm4 : undefined,
                 name: shortName,
                 kecamatan:
                   code === "12.71"
-                    ? "Detail Kota Medan"
+                    ? "Detail Kota Medan (151 Kel)"
                     : code === "12.07" || code === "12.75"
-                      ? "Koridor Mebidang (Res-8)"
-                      : "Sumatera Utara (Res-6)",
+                      ? "Mebidang (Batas Kel/Desa)"
+                      : "Sumatera Utara (33 Kab/Kota)",
                 level: "kabkota",
                 preferredScope,
                 zoom: code === "12.71" ? 13.0 : code === "12.07" || code === "12.75" ? 11.4 : 9.8,
@@ -110,27 +147,34 @@ export function KelurahanQuickJump({ onSelect }: KelurahanQuickJumpProps) {
             }
           }
 
-          if (medanFc?.features) {
-            const kecNames = new Map<string, string>();
-            for (const f of medanFc.features) {
-              const p = f.properties as Record<string, string | null> | null;
-              if (p?.level === "kecamatan" && p.code && p.name) {
-                kecNames.set(p.code, p.name);
-              }
-            }
-            for (const f of medanFc.features) {
-              const p = f.properties as Record<string, string | null> | null;
-              if (p?.level !== "kelurahan" || !p.code || !p.name || !f.geometry) continue;
-              const center = computeFeatureCentroid(f.geometry);
+          // 3. 582 Batas Resmi Kelurahan/Desa Mebidang (Medan + Deli Serdang + Binjai)
+          if (mebFc?.features) {
+            for (const f of mebFc.features) {
+              const p = f.properties as Record<string, unknown> | null;
+              const code = typeof p?.unit_id === "string" ? p.unit_id : "";
+              const kel = typeof p?.kel === "string" ? p.kel : "";
+              const kec = typeof p?.kec === "string" ? p.kec : "";
+              const kab = typeof p?.kab === "string" ? p.kab : "";
+              const kabCode = typeof p?.kab_code === "string" ? p.kab_code : "";
+              const lon = Number(p?.centroid_lon);
+              const lat = Number(p?.centroid_lat);
+              if (!code || !kel || seenCodes.has(code)) continue;
+              const center: [number, number] | null =
+                Number.isFinite(lon) && Number.isFinite(lat)
+                  ? [lon, lat]
+                  : f.geometry
+                    ? computeFeatureCentroid(f.geometry)
+                    : null;
               if (!center) continue;
+              seenCodes.add(code);
               results.push({
-                code: p.code,
-                adm4: p.code,
-                name: `Kel. ${p.name}`,
-                kecamatan: `${(p.parent_code ? kecNames.get(p.parent_code) : "") ?? "Medan"}, Kota Medan`,
+                code,
+                adm4: typeof p?.adm4 === "string" ? p.adm4 : code,
+                name: `${kabCode === "12.07" ? "Desa/Kel." : "Kel."} ${kel}`,
+                kecamatan: `${kec}, ${kab}`,
                 level: "kelurahan",
-                preferredScope: "medan",
-                zoom: 15.0,
+                preferredScope: kabCode === "12.71" ? "medan" : "mebidang",
+                zoom: 14.8,
                 coordinates: center,
               });
             }

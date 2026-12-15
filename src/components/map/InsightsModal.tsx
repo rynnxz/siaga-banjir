@@ -6,9 +6,9 @@ import { CheckCircle2, Lightbulb, X } from "lucide-react";
 
 const KEY_INSIGHTS = [
   {
-    title: "Puncak musiman Oktober hingga Desember (70%+ beban banjir)",
+    title: "Puncak musiman Oktober hingga Desember (82% beban banjir)",
     detail:
-      "Rekap terverifikasi 2020-2026 lintas 30 Kab/Kota Sumut (67 Medan + 67 Sumut & Deli Serdang) menunjukkan lonjakan kuat menjelang akhir tahun dengan puncak konsisten di bulan November.",
+      "Rekap terverifikasi 2020-2026 lintas 33/33 Kab/Kota Sumut (113 Medan + 183 Sumut & Deli Serdang) menunjukkan lonjakan kuat menjelang akhir tahun dengan puncak konsisten di bulan November.",
   },
   {
     title: "Tiga rezim fisik: luapan DAS, rob pesisir, dan cekungan drainase urban",
@@ -73,7 +73,7 @@ export function InsightsModal({ open, onClose }: InsightsModalProps) {
               Temuan Utama &amp; Rekomendasi Sumut
             </h2>
             <p className="mt-0.5 text-xs font-medium text-slate-600">
-              Ringkasan 134 kejadian banjir terverifikasi lintas 30 Kab/Kota (2020-2026).
+              Ringkasan 296 kejadian banjir terverifikasi lintas 33/33 Kab/Kota Sumut (2020-2026).
             </p>
           </div>
           <button

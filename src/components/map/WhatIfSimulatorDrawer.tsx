@@ -18,6 +18,7 @@ import {
   WHATIF_PRESETS,
   type FloodRiskCategory,
   type RiskRegionScope,
+  type SpatialUnitMode,
   type WhatIfParams,
   type WhatIfSimulationResult,
 } from "@/lib/map/whatIfSimulator";
@@ -25,12 +26,14 @@ import {
 interface WhatIfSimulatorDrawerProps {
   open: boolean;
   regionScope: RiskRegionScope;
+  unitMode?: SpatialUnitMode;
   floodCategory: FloodRiskCategory;
   params: WhatIfParams;
   result: WhatIfSimulationResult | null;
   loadingData: boolean;
   mode: "3d" | "2d";
   onChangeRegionScope: (scope: RiskRegionScope) => void;
+  onChangeUnitMode?: (unit: SpatialUnitMode) => void;
   onChangeFloodCategory: (cat: FloodRiskCategory) => void;
   onChangeParams: (next: WhatIfParams) => void;
   onJumpToLocation: (coords: [number, number], label: string) => void;
@@ -44,12 +47,14 @@ const CAT_ORDER: FloodRiskCategory[] = ["all", "sungai", "rob", "urban"];
 export function WhatIfSimulatorDrawer({
   open,
   regionScope,
+  unitMode = "kelurahan",
   floodCategory,
   params,
   result,
   loadingData,
   mode,
   onChangeRegionScope,
+  onChangeUnitMode,
   onChangeFloodCategory,
   onChangeParams,
   onJumpToLocation,
@@ -79,7 +84,12 @@ export function WhatIfSimulatorDrawer({
         <div className="min-w-0">
           <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0F5257]">
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Simulator What-If · H3 Res-{scopeMeta.h3Res} · DEM 30 m</span>
+            <span>
+              Simulator What-If ·{" "}
+              {unitMode === "kelurahan"
+                ? `Per ${scopeMeta.unitLabel} · Batas Resmi`
+                : `H3 Res-${scopeMeta.h3Res} · DEM 30 m`}
+            </span>
           </p>
           <h2 className="font-editorial mt-0.5 text-lg font-bold text-[#0F2E35]">
             Simulasi Hujan, Rob &amp; Drainase
@@ -121,6 +131,32 @@ export function WhatIfSimulatorDrawer({
               );
             })}
           </div>
+          {onChangeUnitMode ? (
+            <div className="mt-1.5 grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => onChangeUnitMode("kelurahan")}
+                className={`min-h-9 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                  unitMode === "kelurahan"
+                    ? "bg-[#1B67D1] text-white"
+                    : "bg-[#F3F6F5] text-slate-700 ring-1 ring-slate-200 hover:bg-[#E7EFEE]"
+                }`}
+              >
+                Blok Per Kelurahan
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeUnitMode("h3")}
+                className={`min-h-9 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                  unitMode === "h3"
+                    ? "bg-[#1B67D1] text-white"
+                    : "bg-[#F3F6F5] text-slate-700 ring-1 ring-slate-200 hover:bg-[#E7EFEE]"
+                }`}
+              >
+                Grid H3 (Detail)
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <div className="border-t border-slate-100 pt-2">
@@ -283,7 +319,9 @@ export function WhatIfSimulatorDrawer({
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-[#E7EFEE] p-2.5 ring-1 ring-[#0F2E35]/12">
               <span className="block text-[10px] font-bold text-slate-600">
-                Sel H3 Terdampak
+                {unitMode === "kelurahan"
+                  ? `${scopeMeta.unitLabel.charAt(0).toUpperCase()}${scopeMeta.unitLabel.slice(1)} Terdampak`
+                  : "Sel H3 Terdampak"}
               </span>
               <strong className="mt-0.5 block text-xl font-black text-[#0F2E35] tabular-nums">
                 {result.impactedCells.toLocaleString("id-ID")}
@@ -292,7 +330,7 @@ export function WhatIfSimulatorDrawer({
                 </span>
               </strong>
               <span className="text-[10px] font-semibold text-slate-700 tabular-nums">
-                Estimasi ±{result.estimatedAreaKm2.toLocaleString("id-ID")} km²
+                Luas ±{result.estimatedAreaKm2.toLocaleString("id-ID")} km²
               </span>
             </div>
 
@@ -344,7 +382,9 @@ export function WhatIfSimulatorDrawer({
                       </span>
                     </span>
                     <span className="shrink-0 font-extrabold text-[#0F2E35] tabular-nums">
-                      {k.cells} sel · {k.maxDepthM.toFixed(1)} m
+                      {unitMode === "kelurahan"
+                        ? `±${k.maxDepthM.toFixed(1)} m`
+                        : `${k.cells} sel · ${k.maxDepthM.toFixed(1)} m`}
                     </span>
                   </button>
                 ))}

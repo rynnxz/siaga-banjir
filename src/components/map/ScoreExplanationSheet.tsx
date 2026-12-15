@@ -8,6 +8,12 @@ import { FLOOD_CATEGORY_META, type FloodRiskCategory } from "@/lib/map/whatIfSim
 
 export interface SelectedH3CellScore {
   h3: string;
+  unitLevel?: "kelurahan" | "kecamatan" | "h3";
+  areaKm2?: number;
+  freqTier?: "sering" | "berulang" | "pernah" | "nihil";
+  rainAnnualMm?: number;
+  rainP95Mm?: number;
+  heavyRainDaysYr?: number;
   res?: number;
   kab?: string;
   cat?: Exclude<FloodRiskCategory, "all">;
@@ -212,9 +218,22 @@ export function ScoreExplanationSheet({
             <span className="rounded-full bg-[#E7EFEE] px-2 py-0.5 text-[9.5px] font-bold text-[#0F2E35]">
               {catLabel}
             </span>
+            {cell.freqTier === "sering" ? (
+              <span className="rounded-full bg-[#D9480F] px-2 py-0.5 text-[9.5px] font-extrabold text-white">
+                Sering Banjir ({cell.phys.kelEventsTotal}×)
+              </span>
+            ) : cell.freqTier === "berulang" ? (
+              <span className="rounded-full bg-[#FFF0E6] px-2 py-0.5 text-[9.5px] font-extrabold text-[#7A2A0C] ring-1 ring-[#F26B1D]/60">
+                Berulang ({cell.phys.kelEventsTotal}×)
+              </span>
+            ) : null}
           </p>
           <p className="mt-0.5 font-mono text-[10.5px] text-slate-500">
-            Sel {cell.h3} · Kode {cell.kelCode}
+            {cell.unitLevel === "kelurahan"
+              ? `Batas Kelurahan · Kode ${cell.kelCode}${cell.areaKm2 ? ` · ${cell.areaKm2.toFixed(2)} km²` : ""}`
+              : cell.unitLevel === "kecamatan"
+                ? `Batas Kecamatan · Kode ${cell.kelCode}${cell.areaKm2 ? ` · ${cell.areaKm2.toFixed(1)} km²` : ""}`
+                : `Sel ${cell.h3} · Kode ${cell.kelCode}`}
           </p>
         </div>
 
@@ -254,6 +273,30 @@ export function ScoreExplanationSheet({
         <p className="text-[11px] font-extrabold text-[#0F2E35]">Artinya untukmu</p>
         <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-800">{tier.advice}</p>
       </div>
+
+      {/* Profil Curah Hujan & Frekuensi Banjir Wilayah (Open-Meteo 2020-2026) */}
+      {typeof cell.rainAnnualMm === "number" && cell.rainAnnualMm > 0 ? (
+        <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-xl bg-[#EBF5FF] p-2.5 text-center ring-1 ring-[#1B67D1]/20 tabular-nums">
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-[#1B67D1]/12">
+            <span className="block text-[9px] font-semibold text-slate-600">Hujan/Tahun</span>
+            <strong className="text-xs font-black text-[#0F2E35]">
+              {Math.round(cell.rainAnnualMm).toLocaleString("id-ID")} mm
+            </strong>
+          </div>
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-[#1B67D1]/12">
+            <span className="block text-[9px] font-semibold text-slate-600">Hujan Lebat</span>
+            <strong className="text-xs font-black text-[#1B67D1]">
+              {cell.heavyRainDaysYr?.toFixed(0) ?? "-"} hr/thn
+            </strong>
+          </div>
+          <div className="rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-[#1B67D1]/12">
+            <span className="block text-[9px] font-semibold text-slate-600">Tercatat</span>
+            <strong className="text-xs font-black text-[#B8460E]">
+              {cell.phys.kelEventsTotal}× banjir
+            </strong>
+          </div>
+        </div>
+      ) : null}
 
       {/* Perbandingan 3 Model ML untuk Sel Ini */}
       <div className="mt-3 rounded-xl bg-[#F3F6F5] p-2.5 ring-1 ring-[#0F2E35]/12">

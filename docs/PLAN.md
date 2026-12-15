@@ -311,6 +311,35 @@ dashbor-banjir/
   - **File yang disentuh**: `docs/proposal/RINGKASAN_A4_SIAP_PDF.html`, `docs/proposal/ringkasan-proyek.md`, `docs/proposal/DASHBOARD_A4_SIAP_PDF.html`, `docs/proposal/ORISINALITAS_A4_SIAP_PDF.html`, `docs/proposal/DEK_PRESENTASI_FINAL.html`, `docs/proposal/demo-script.md`, `docs/proposal/submission-checklist.md`, `README.md`, `docs/PLAN.md`, `docs/PROGRESS.md`.
   - **Kriteria selesai**: Lulus `typecheck` (0 error), `lint` (0/0), `vitest` (18/18 file, 64/64 tes), `next build --webpack` (18 rute), `0` `tile.openstreetmap.org`, dan cetak PDF Edge headless terverifikasi (`RINGKASAN` 3 hal ≤3, `DASHBOARD` 1 hal, `ORISINALITAS` 1 hal, `DEK` 7 slide).
 
+### Revisi Pasca-Audit — Perbaikan API Gemini, Unit Kelurahan 3D, Heatmap Geografis, Data Sumut & Navigasi (Fase R1–R5)
+> Status: **Selesai 100% — Seluruh Fase R1–R5 terverifikasi penuh**.
+
+- [x] **FASE R1 — Perbaikan API Gemini AI Analis (HTTP 403) & Hapus Konfirmasi Pindah Halaman**
+  - **Tujuan**: Memperbaiki kegagalan `HTTP 403 (vertex-v1:gemini-4-hydrogen)` dengan mengarahkan kunci AI Studio/Gemini (termasuk awalan `AQ.*`) ke `generativelanguage.googleapis.com/v1/interactions` lebih dulu beserta retry singkat 503 & failover ke `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` (Vertex hanya fallback jika auth 401/403 atau `GEMINI_PROVIDER=vertex-express`), serta menghapus dialog konfirmasi saat pindah halaman internal di `ActionConfirmGuard.tsx` (tetap mempertahankan konfirmasi darurat `tel:112`).
+  - **File yang disentuh**: `src/lib/server/aiAnalyst.ts`, `src/components/map/AiAnalystPanel.tsx`, `src/components/ui/ActionConfirmGuard.tsx`, `tests/unit/stage-b-pivot.test.ts`, `tests/unit/action-confirm-responsive.test.ts`.
+  - **Kriteria selesai**: Uji live `POST /api/ai-analyst` mengembalikan `mode: "gemini"` (0 error HTTP 403), klik antar tab internal langsung berpindah tanpa pop-up, `tel:112` tetap menampilkan dialog darurat, `typecheck + lint + test` lulus 100%.
+  - **Estimasi**: S | **Dependensi**: —
+- [x] **FASE R2 — Perluasan Dataset Banjir Sumatera Utara (Target ≥250–350 Kejadian Terverifikasi) & Geokoding Titik Geografis**
+  - **Tujuan**: Menambah kejadian banjir terverifikasi 2020–2026 lintas 33/33 Kab/Kota Sumut (pendalaman Medan, Deli Serdang/UNIMED, Binjai, dan Kab/Kota belum tercakup) dari BNPB DIBI, portal BPBD/BPS/Satu Data Sumut (bila terjangkau), serta fakta terstruktur + `source_url` terverifikasi HTTP 200 (tanpa teks artikel), sekaligus mengekstrak koordinat/geometri ruas jalan & landmark banjir spesifik (mis. Jl. Willem Iskandar depan UNIMED, Jl. Perhubungan Laut Dendang, Kampung Aur, Simpang Pos) via OSM Overpass/Nominatim.
+  - **File yang disentuh**: `scripts/verify_and_expand_events.py`, `scripts/build_flood_hotspots_geo.py`, `data/flood_events.csv`, `data/sumut_flood_events.csv`, `data/flood_events_geocoded.csv`, `data/sources.csv`, `public/data/flood_hotspots_geo.geojson`.
+  - **Kriteria selesai**: Jumlah kejadian unik `(kelurahan/lokasi, tanggal)` meningkat signifikan (target ≥250 kejadian, 33/33 Kab/Kota), 100% URL baru lolos cek HTTP 200, 0 duplikat `(kelurahan, tanggal)`, nol teks artikel berita, dan titik/koridor landmark geografis tersimpan valid GeoJSON.
+  - **Estimasi**: L | **Dependensi**: —
+- [x] **FASE R3 — Akuisisi Batas Garis Kelurahan/Desa Sumut + Upgrade Skor Kerawanan & Blok 3D What-If Per Kelurahan + Penanda Sering Banjir**
+  - **Tujuan**: Membangun poligon batas kelurahan/desa Sumatera Utara (audit/tarik sumber resmi BIG/Kemendagri + sinkronisasi lengkap `gadm41_IDN_4` × `wilayah_sumut.sql`: 151 kel Medan, ~582 kel/desa Mebidang, 419 kec + desa Sumut), mengagregasi fitur hidrologi DEM 30 m, tutupan ESA 10 m, ML OOF, frekuensi banjir, serta statistik curah hujan/hari hujan lebat Open-Meteo ke setiap poligon kelurahan, lalu menjadikan **unit Kelurahan/Desa (dengan garis batas tegas, penanda "Sering Banjir", dan blok biru 3D setinggi kedalaman/curah hujan × eksagerasi)** sebagai mode utama peta & Simulator What-If (sambil mempertahankan opsi toggle ke `Grid H3`).
+  - **File yang disentuh**: `scripts/build_sumut_kelurahan_boundaries.py`, `scripts/aggregate_kelurahan_risk.py`, `public/data/kelurahan_risk_medan.geojson`, `public/data/kelurahan_risk_mebidang.geojson`, `public/data/kecamatan_risk_sumut.geojson`, `src/lib/map/whatIfSimulator.ts`, `src/components/map/FloodMap.tsx`, `src/components/map/LayerToggle.tsx`, `src/components/map/WhatIfSimulatorDrawer.tsx`, `src/components/map/ScoreExplanationSheet.tsx`, `src/lib/map/surfaceFlow.ts`.
+  - **Kriteria selesai**: Garis batas kelurahan tampil tajam pada Medan & Mebidang (+ kecamatan/desa Sumut), kelurahan langganan banjir bertanda border/badge "Sering Banjir", blok biru 3D Simulator What-If & skor/curah hujan berbentuk poligon kelurahan dengan tinggi proporsional + catatan "skala vertikal dilebihkan", dan klik kelurahan menampilkan rincian lengkap + metrik ML.
+  - **Estimasi**: L | **Dependensi**: `FASE R2`
+- [x] **FASE R4 — Perbaikan Heatmap Skala Geografis (Konsisten Zoom-Out & Zoom-In) + Overlay Koridor Patokan**
+  - **Tujuan**: Mengatasi heatmap pixel-fixed yang mengecil saat zoom-in dengan arsitektur 3 lapis: (a) heatmap eksponensial basis-2 konsisten meter saat zoom-out, (b) pewarnaan zona panas terikat poligon batas kelurahan/desa yang membesar proporsional mengikuti peta, dan (c) poligon koridor jalan/landmark banjir spesifik (mis. Depan UNIMED Jl. Willem Iskandar) beserta label/pin saat zoom-in.
+  - **File yang disentuh**: `src/components/map/FloodMap.tsx`, `src/components/map/LayerToggle.tsx`, `src/components/map/KelurahanQuickJump.tsx`, `src/app/api/history/route.ts`, `tests/unit/map-style.test.ts`.
+  - **Kriteria selesai**: Pada zoom-out (z7–z11) dan zoom-in (z13–z16, termasuk Depan UNIMED & Kampung Aur), area heatmap tetap proporsional mengikuti batas kelurahan/koridor jalan (tidak menyusut jadi titik kecil), klik lokasi menampilkan riwayat kejadian terkait.
+  - **Estimasi**: M | **Dependensi**: `FASE R2`, `FASE R3`
+- [x] **FASE R5 — Sinkronisasi Pipeline ML, UI `/riwayat` & `/referensi`, Uji Otomatis & Verifikasi Browser Multi-Viewport**
+  - **Tujuan**: Melatih ulang & menyinkronkan benchmark 3 model ML (`compute_scores.py`, `build_sumut_h3_scores.py`, `calibration_metrics.json`) dengan dataset banjir terbaru, menyinkronkan `/riwayat`, `/referensi`, AI Analis, dan `docs/PROGRESS.md`, lalu menjalankan verifikasi penuh (`typecheck`, `lint`, `vitest`, `next build --webpack`, dan uji live browser desktop & mobile).
+  - **File yang disentuh**: `scripts/compute_scores.py`, `scripts/build_sumut_h3_scores.py`, `data/calibration_metrics.json`, `src/lib/server/aiAnalyst.ts`, `src/app/referensi/page.tsx`, `tests/unit/*.test.ts`, `docs/PROGRESS.md`, `docs/PLAN.md`.
+  - **Kriteria selesai**: Seluruh tes unit, `typecheck`, `lint`, `next build --webpack` lulus 0 error; verifikasi live browser menunjukkan Gemini Live aktif, pindah halaman tanpa pop-up, blok 3D & garis batas kelurahan tajam, heatmap konsisten saat zoom-in/out, dan 0 console error.
+  - **Estimasi**: M | **Dependensi**: `FASE R1`–`FASE R4`
+
 ---
 
 ## 4. 8 Risiko Teratas & Mitigasi

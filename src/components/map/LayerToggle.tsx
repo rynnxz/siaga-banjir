@@ -10,17 +10,24 @@ import {
   Scan,
   X,
 } from "lucide-react";
+import type { Block3dMetric, SpatialUnitMode } from "@/lib/map/whatIfSimulator";
 
 export interface MapLayerVisibility {
   hexGrid: boolean;
+  kelurahan3d: boolean;
+  hotspotBadges: boolean;
   whatIf3d: boolean;
   heatmap: boolean;
 }
 
 interface LayerToggleProps {
   mode: "3d" | "2d";
+  unitMode: SpatialUnitMode;
+  block3dMetric: Block3dMetric;
   layers: MapLayerVisibility;
   onChange: (next: MapLayerVisibility) => void;
+  onChangeUnitMode: (next: SpatialUnitMode) => void;
+  onChangeBlock3dMetric: (next: Block3dMetric) => void;
   onToggleMode: () => void;
   onLocateUser: () => void;
   onFitAll: () => void;
@@ -28,6 +35,7 @@ interface LayerToggleProps {
   locating: boolean;
   historicalCount: number;
   h3CellCount: number;
+  unitLabel?: string;
   scopeLabel?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -35,8 +43,12 @@ interface LayerToggleProps {
 
 export function LayerToggle({
   mode,
+  unitMode,
+  block3dMetric,
   layers,
   onChange,
+  onChangeUnitMode,
+  onChangeBlock3dMetric,
   onToggleMode,
   onLocateUser,
   onFitAll,
@@ -44,6 +56,7 @@ export function LayerToggle({
   locating,
   historicalCount,
   h3CellCount,
+  unitLabel = "kelurahan",
   scopeLabel = "Mebidang",
   open: controlledOpen,
   onOpenChange,
@@ -59,7 +72,13 @@ export function LayerToggle({
     }
   };
 
-  const activeCount = [layers.hexGrid, layers.whatIf3d, layers.heatmap].filter(Boolean).length;
+  const activeCount = [
+    layers.hexGrid,
+    layers.kelurahan3d,
+    layers.hotspotBadges,
+    layers.whatIf3d,
+    layers.heatmap,
+  ].filter(Boolean).length;
   const targetModeLabel = mode === "3d" ? "2D" : "3D";
 
   function toggle(key: keyof MapLayerVisibility) {
@@ -131,7 +150,7 @@ export function LayerToggle({
                 Layer Risiko &amp; Alat Peta
               </span>
               <span className="mt-0.5 block text-[10px] font-semibold text-slate-600">
-                {scopeLabel} · {h3CellCount.toLocaleString("id-ID")} sel H3 · DEM 30 m
+                {scopeLabel} · {h3CellCount.toLocaleString("id-ID")} {unitMode === "kelurahan" ? unitLabel : "sel H3"} · DEM 30 m
               </span>
             </div>
             <button
@@ -145,6 +164,39 @@ export function LayerToggle({
           </div>
 
           <div className="space-y-3 text-xs">
+            {/* Switcher Unit Wilayah: Poligon Kelurahan Resmi vs Grid H3 */}
+            <div className="rounded-xl bg-white p-2 ring-1 ring-[#0F2E35]/10">
+              <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0F2E35]">
+                Patokan Unit Peta
+              </p>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  aria-pressed={unitMode === "kelurahan"}
+                  onClick={() => onChangeUnitMode("kelurahan")}
+                  className={`min-h-10 rounded-lg px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    unitMode === "kelurahan"
+                      ? "bg-[#0F2E35] text-white"
+                      : "bg-[#E7EFEE] text-[#0F2E35] hover:bg-[#dce9f8]"
+                  }`}
+                >
+                  Per Kelurahan
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={unitMode === "h3"}
+                  onClick={() => onChangeUnitMode("h3")}
+                  className={`min-h-10 rounded-lg px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    unitMode === "h3"
+                      ? "bg-[#0F2E35] text-white"
+                      : "bg-[#E7EFEE] text-[#0F2E35] hover:bg-[#dce9f8]"
+                  }`}
+                >
+                  Grid H3 (ML)
+                </button>
+              </div>
+            </div>
+
             {/* Kategori 1: Analisis Risiko Spasial */}
             <div>
               <p className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0F2E35]">
@@ -152,11 +204,13 @@ export function LayerToggle({
               </p>
               <div className="space-y-1.5">
                 <label
-                  title="Ketuk sel H3 untuk melihat 7 faktor skor & perbandingan 3 model ML"
+                  title="Ketuk wilayah untuk melihat curah hujan, 7 faktor skor & perbandingan 3 model ML"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#0F2E35]/8"
                 >
                   <span className="font-bold text-slate-900">
-                    Skor Kerawanan H3 (0-100)
+                    {unitMode === "kelurahan"
+                      ? "Skor & Batas Kelurahan (0-100)"
+                      : "Skor Kerawanan H3 (0-100)"}
                   </span>
                   <input
                     type="checkbox"
@@ -184,7 +238,64 @@ export function LayerToggle({
                 ) : null}
 
                 <label
-                  title="Tampilkan blok biru 3D simulasi hujan, rob & intervensi drainase (skala vertikal ×8)"
+                  title="Tinggi blok 3D mengikuti intensitas curah hujan & risiko atau frekuensi banjir per kelurahan (skala vertikal dilebihkan)"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#0F2E35]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Blok 3D Hujan &amp; Risiko
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={layers.kelurahan3d}
+                    onChange={() => toggle("kelurahan3d")}
+                    className="h-5 w-5 accent-[#1B67D1]"
+                  />
+                </label>
+
+                {layers.kelurahan3d ? (
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1.5 ring-1 ring-[#0F2E35]/10">
+                    <button
+                      type="button"
+                      onClick={() => onChangeBlock3dMetric("rain_risk")}
+                      className={`min-h-9 rounded-lg px-1.5 py-1 text-[10px] font-bold transition ${
+                        block3dMetric === "rain_risk"
+                          ? "bg-[#1B67D1] text-white"
+                          : "bg-[#F3F6F5] text-slate-700 hover:bg-[#E7EFEE]"
+                      }`}
+                    >
+                      Deras Hujan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeBlock3dMetric("frequency")}
+                      className={`min-h-9 rounded-lg px-1.5 py-1 text-[10px] font-bold transition ${
+                        block3dMetric === "frequency"
+                          ? "bg-[#B8460E] text-white"
+                          : "bg-[#F3F6F5] text-slate-700 hover:bg-[#FFF0E6]"
+                      }`}
+                    >
+                      Sering Banjir
+                    </button>
+                  </div>
+                ) : null}
+
+                <label
+                  title="Sorot batas oranye & label jumlah kejadian pada kelurahan langganan banjir (>=3x)"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#0F2E35]/8"
+                >
+                  <span className="font-bold text-slate-900">
+                    Penanda Sering Banjir
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={layers.hotspotBadges}
+                    onChange={() => toggle("hotspotBadges")}
+                    className="h-5 w-5 accent-[#D9480F]"
+                  />
+                </label>
+
+                <label
+                  title="Tampilkan blok biru 3D simulasi hujan, rob & intervensi drainase (skala vertikal dilebihkan)"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#0F2E35]/8"
                 >
                   <span className="font-bold text-slate-900">
@@ -199,19 +310,36 @@ export function LayerToggle({
                 </label>
 
                 <label
-                  title="Sebaran titik banjir historis 2020-2026 (Medan & Pratinjau Sumut)"
+                  title="Heatmap geografis: batas kelurahan + 24 koridor jalan nyata (konsisten saat zoom-in & zoom-out)"
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#0F2E35]/8"
                 >
                   <span className="font-bold text-slate-900">
-                    Heatmap Historis ({historicalCount})
+                    Heatmap Geografis ({historicalCount})
                   </span>
                   <input
                     type="checkbox"
                     checked={layers.heatmap}
                     onChange={() => toggle("heatmap")}
-                    className="h-5 w-5 accent-[#0F2E35]"
+                    className="h-5 w-5 accent-[#EA580C]"
                   />
                 </label>
+
+                {layers.heatmap ? (
+                  <div className="rounded-xl bg-white px-2.5 py-1.5 text-[10px] text-slate-700 ring-1 ring-[#EA580C]/20">
+                    <div className="flex items-center justify-between font-bold text-[#9A1B1B]">
+                      <span>1× kejadian</span>
+                      <span>Koridor Jalan</span>
+                      <span>Sering</span>
+                    </div>
+                    <div className="mt-1 grid h-2 grid-cols-5 overflow-hidden rounded-full">
+                      <span className="bg-[#FEF08A]" />
+                      <span className="bg-[#FDBA74]" />
+                      <span className="bg-[#FB923C]" />
+                      <span className="bg-[#EA580C]" />
+                      <span className="bg-[#9A1B1B]" />
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>
 

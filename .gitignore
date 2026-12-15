@@ -27,8 +27,9 @@ data/local_reports_preview.json
 *.tif
 *.tiff
 
-# OS / IDE
+# OS / IDE / Office temp locks
 .DS_Store
 Thumbs.db
+~$*
 playwright-report/
 test-results/

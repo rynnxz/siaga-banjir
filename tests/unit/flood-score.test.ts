@@ -118,9 +118,9 @@ describe("Fase 4: Flood Score v1, H3 Res-9 GeoJSON & ROC-AUC Calibration", () =>
   it("displays honest hypothesis, CV, and temporal ROC-AUC alongside DEM 30 m & centroid limits (A-05/K-5)", () => {
     const metrics = loadCalibrationMetrics();
     expect(metrics).not.toBeNull();
-    expect(metrics?.roc_auc_static_hypothesis).toBeCloseTo(0.5731, 3);
-    expect(metrics?.roc_auc_static_cv_mean).toBeCloseTo(0.6535, 3);
-    expect(metrics?.roc_auc_temporal_2025_2026).toBeCloseTo(0.744, 3);
+    expect(metrics?.roc_auc_static_hypothesis).toBeCloseTo(0.6025, 3);
+    expect(metrics?.roc_auc_static_cv_mean).toBeCloseTo(0.6172, 3);
+    expect(metrics?.roc_auc_temporal_2025_2026).toBeCloseTo(0.6728, 3);
 
     const sheetCode = fs.readFileSync(
       path.join(process.cwd(), "src", "components", "map", "ScoreExplanationSheet.tsx"),
@@ -137,6 +137,42 @@ describe("Fase 4: Flood Score v1, H3 Res-9 GeoJSON & ROC-AUC Calibration", () =>
       expect(src).toContain("roc_auc_temporal_2025_2026");
       expect(src).toMatch(/DEM.*30\s*m/i);
       expect(src).toMatch(/centroid/i);
+    }
+  });
+
+  it("publishes official BNPB/Kemendagri kelurahan & Sumut kecamatan risk GeoJSONs with real rainfall & sering-banjir tiers", () => {
+    const medanPath = path.join(process.cwd(), "public", "data", "kelurahan_risk_medan.geojson");
+    const mebPath = path.join(process.cwd(), "public", "data", "kelurahan_risk_mebidang.geojson");
+    const sumutPath = path.join(process.cwd(), "public", "data", "kecamatan_risk_sumut.geojson");
+
+    const medan = JSON.parse(fs.readFileSync(medanPath, "utf8")) as GeoJSON.FeatureCollection;
+    const meb = JSON.parse(fs.readFileSync(mebPath, "utf8")) as GeoJSON.FeatureCollection;
+    const sumut = JSON.parse(fs.readFileSync(sumutPath, "utf8")) as GeoJSON.FeatureCollection;
+
+    expect(medan.features).toHaveLength(151);
+    expect(meb.features.length).toBeGreaterThanOrEqual(550);
+    expect(sumut.features.length).toBeGreaterThanOrEqual(400);
+    expect(new Set(sumut.features.map((f) => String((f.properties as Record<string, unknown>)?.kab_code))).size).toBe(33);
+
+    const unimedKel = meb.features.find(
+      (f) => String((f.properties as Record<string, unknown>)?.unit_id) === "12.07.26.2015",
+    );
+    expect(unimedKel).toBeDefined();
+    const up = unimedKel?.properties as Record<string, unknown>;
+    expect(String(up.kel)).toMatch(/Medan Estate/i);
+    expect(Number(up.ev_cnt)).toBeGreaterThanOrEqual(3);
+    expect(up.freq_tier).toBe("sering");
+    expect(Number(up.rain_annual_mm)).toBeGreaterThan(1500);
+    expect(Number(up.heavy_rain_days_yr)).toBeGreaterThan(20);
+    expect(Number(up.area_km2)).toBeGreaterThan(0);
+
+    for (const f of medan.features.slice(0, 30)) {
+      const p = f.properties as Record<string, unknown>;
+      expect(["Polygon", "MultiPolygon"]).toContain(f.geometry.type);
+      expect(Number(p.score)).toBeGreaterThanOrEqual(0);
+      expect(Number(p.score)).toBeLessThanOrEqual(100);
+      expect(Number(p.area_km2)).toBeGreaterThan(0);
+      expect(Number(p.rain_block_m)).toBeGreaterThan(0);
     }
   });
 });

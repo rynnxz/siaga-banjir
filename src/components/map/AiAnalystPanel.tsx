@@ -378,7 +378,7 @@ export function AiAnalystPanel({
                 Pilih 1 pertanyaan cepat atau ketik pertanyaan analisis banjir Sumut &amp; Medan:
               </p>
               <p className="mt-1 text-[11px] text-slate-600">
-                Jawaban dikunci pada 134 kejadian banjir terverifikasi lintas 30 Kab/Kota Sumut (termasuk Depan Unimed / Deli Serdang), grid H3 Copernicus DEM 30 m, 3 model ML, dan BMKG Live.
+                Jawaban dikunci pada 296 kejadian banjir terverifikasi lintas 33/33 Kab/Kota Sumut (termasuk Depan Unimed / Deli Serdang), 582 poligon kelurahan resmi BNPB, 24 koridor jalan OSM, grid H3 Copernicus DEM 30 m, 3 model ML, dan BMKG Live.
               </p>
             </div>
           ) : null}

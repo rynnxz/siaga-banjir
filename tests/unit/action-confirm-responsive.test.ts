@@ -10,8 +10,8 @@ function readRepo(rel: string): string {
   return fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 }
 
-describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmation Guard", () => {
-  it("prompts confirmation before dialing 112, opening external sites, or leaving current page", () => {
+describe("Mobile Responsiveness, Anti-Overlap & Emergency 112 Confirmation Guard", () => {
+  it("prompts confirmation only before dialing 112/tel links and allows instant page & external navigation", () => {
     const tel112 = buildPendingActionFromHref(
       "tel:112",
       "tel:112",
@@ -23,6 +23,7 @@ describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmati
     expect(tel112?.title).toContain("112");
     expect(tel112?.confirmButtonLabel).toContain("112");
 
+    // Tautan eksternal langsung buka tanpa pop-up konfirmasi
     const externalSite = buildPendingActionFromHref(
       "https://bpbd.medan.go.id/",
       "https://bpbd.medan.go.id/",
@@ -31,9 +32,9 @@ describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmati
       "BPBD Medan",
       "_blank",
     );
-    expect(externalSite?.kind).toBe("external");
-    expect(externalSite?.destinationSubtext).toContain("bpbd.medan.go.id");
+    expect(externalSite).toBeNull();
 
+    // Pindah halaman internal langsung berpindah tanpa pop-up konfirmasi
     const switchPage = buildPendingActionFromHref(
       "/riwayat",
       "http://localhost:3000/riwayat",
@@ -41,11 +42,8 @@ describe("Mobile Responsiveness, Anti-Overlap & 112 / Page Navigation Confirmati
       "/",
       "Riwayat banjir",
     );
-    expect(switchPage?.kind).toBe("internal");
-    expect(switchPage?.internalPath).toBe("/riwayat");
-    expect(switchPage?.destinationLabel).toContain("Riwayat banjir");
+    expect(switchPage).toBeNull();
 
-    // Tidak muncul pop-up redundan bila klik tab halaman aktif yang sama atau hash in-page
     const samePage = buildPendingActionFromHref(
       "/",
       "http://localhost:3000/",

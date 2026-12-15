@@ -28,8 +28,8 @@ describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () 
 
   it("computes history analytics across Sumatera Utara with unique (area, tanggal) definition & >=3 insights", async () => {
     const analytics = await getHistoryAnalytics({});
-    expect(analytics.kpis.totalIncidents).toBeGreaterThanOrEqual(95);
-    expect(analytics.kpis.coveredKabKotaCount).toBeGreaterThanOrEqual(18);
+    expect(analytics.kpis.totalIncidents).toBeGreaterThanOrEqual(250);
+    expect(analytics.kpis.coveredKabKotaCount).toBe(33);
     expect(analytics.filterOptions.kabkota).toHaveLength(33);
     expect(analytics.monthlySeries).toHaveLength(12);
     expect(analytics.heatmapMatrix.kecamatanNames.length).toBe(21);
@@ -38,7 +38,8 @@ describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () 
     expect(analytics.recommendations.length).toBeGreaterThanOrEqual(2);
 
     const filteredMedan = await getHistoryAnalytics({ kabkota: "12.71" });
-    expect(filteredMedan.kpis.totalIncidents).toBe(67);
+    expect(filteredMedan.kpis.totalIncidents).toBeGreaterThanOrEqual(110);
+    expect(filteredMedan.kecamatanRank.filter((k) => k.count > 0).length).toBe(21);
 
     const filtered2024 = await getHistoryAnalytics({ year: "2024" });
     expect(filtered2024.kpis.totalIncidents).toBeGreaterThan(0);
@@ -52,11 +53,26 @@ describe("Fase 3: History Analytics, CSV Export, Sources & Weather Parsers", () 
     expect(["supabase", "local-preview"]).toContain(analytics.storageMode);
   });
 
-  it("returns all 18 verified sources (incl. Copernicus DEM) with non-negative record counts", async () => {
+  it("returns all 19 verified sources (incl. BNPB GIS & Copernicus DEM) and 24 geographic hotspot corridors", async () => {
     const sources = await getSourcesCatalog();
-    expect(sources.length).toBe(18);
+    expect(sources.length).toBe(19);
     expect(sources.some((s) => s.slug === "copernicus-dem")).toBe(true);
+    expect(sources.some((s) => s.slug === "bnpb-gis")).toBe(true);
     expect(sources.every((s) => s.recordCount >= 0 && (s.url.startsWith("http") || s.url === "/"))).toBe(true);
+
+    const hotspotsPath = path.join(process.cwd(), "public", "data", "flood_hotspots_geo.geojson");
+    const hotspots = JSON.parse(fs.readFileSync(hotspotsPath, "utf8")) as GeoJSON.FeatureCollection;
+    expect(hotspots.features.length).toBeGreaterThanOrEqual(20);
+    expect(hotspots.features.some((f) => (f.properties as Record<string, unknown>)?.id === "unimed-willem-iskandar")).toBe(true);
+    expect(hotspots.features.some((f) => (f.properties as Record<string, unknown>)?.id === "kampung-aur-sei-deli")).toBe(true);
+    expect(
+      hotspots.features.every(
+        (f) =>
+          (f.geometry.type === "Polygon" || f.geometry.type === "MultiPolygon") &&
+          Number((f.properties as Record<string, unknown>)?.area_ha) > 0 &&
+          Number((f.properties as Record<string, unknown>)?.event_count) >= 1
+      )
+    ).toBe(true);
   });
 
   it("exports RFC-4180 CSV with UTF-8 BOM and proper quoting", () => {

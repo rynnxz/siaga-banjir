@@ -20,32 +20,32 @@ feature_normalization:
   urban_ref_density: 4.0
 calibration:
   status: calibrated
-  generated_at: '2026-12-13T05:20:15.907693+00:00'
+  generated_at: '2026-12-14T09:25:46.324715+00:00'
   method: '3-Model Benchmark: Hypothesis Baseline vs LogisticRegression vs RandomForest
     (5-fold StratifiedKFold + Spatial GroupKFold + Temporal 2020-2024->2025-2026)'
-  roc_auc_static_hypothesis: 0.5731
-  roc_auc_cv_mean: 0.6535
-  roc_auc_cv_std: 0.0393
-  roc_auc_rf_cv_mean: 0.7514
-  roc_auc_rf_cv_std: 0.037
-  roc_auc_rf_spatial_group: 0.6547
-  roc_auc_rf_temporal_phys: 0.6933
-  roc_auc_temporal_2025_2026: 0.744
-  positive_cells: 640
-  negative_cells: 1629
+  roc_auc_static_hypothesis: 0.6025
+  roc_auc_cv_mean: 0.6172
+  roc_auc_cv_std: 0.0174
+  roc_auc_rf_cv_mean: 0.7327
+  roc_auc_rf_cv_std: 0.0111
+  roc_auc_rf_spatial_group: 0.6002
+  roc_auc_rf_temporal_phys: 0.6508
+  roc_auc_temporal_2025_2026: 0.6728
+  positive_cells: 1009
+  negative_cells: 1260
   learned_weights:
-    rendah_relatif: 0.0173
-    dekat_sungai: 0.4224
-    padat_bangunan: 0.0173
-    datar: 0.0173
-    cekungan_twi: 0.0173
-    kedap_air_10m: 0.5084
+    rendah_relatif: 0.1225
+    dekat_sungai: 0.2884
+    padat_bangunan: 0.0243
+    datar: 0.0243
+    cekungan_twi: 0.0243
+    kedap_air_10m: 0.5161
   rf_feature_importance:
-    rendah_relatif: 0.1157
-    dekat_sungai: 0.1716
-    padat_bangunan: 0.2658
-    datar: 0.0753
-    cekungan_twi: 0.0677
-    kedap_air_10m: 0.3038
+    rendah_relatif: 0.1198
+    dekat_sungai: 0.1257
+    padat_bangunan: 0.3556
+    datar: 0.0787
+    cekungan_twi: 0.0792
+    kedap_air_10m: 0.241
   inarisk_sanity_note: Endpoint InaRISK ArcGIS port 6443 timeout saat audit sehingga
     pembandingan memakai rekap resmi koridor DAS Deli/Babura/Belawan BPBD Kota Medan.

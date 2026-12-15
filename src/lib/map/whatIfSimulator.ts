@@ -1,11 +1,15 @@
 export type RiskRegionScope = "sumut" | "mebidang" | "medan";
 export type FloodRiskCategory = "all" | "sungai" | "rob" | "urban";
+export type SpatialUnitMode = "kelurahan" | "h3";
+export type Block3dMetric = "rain_risk" | "frequency";
 
 export interface RegionScopeMeta {
   id: RiskRegionScope;
   label: string;
   shortLabel: string;
   geojsonUrl: string;
+  kelurahanGeojsonUrl: string;
+  unitLabel: string;
   h3Res: 6 | 8 | 9;
   avgCellAreaKm2: number;
   extrusionScale: number;
@@ -20,38 +24,52 @@ export const REGION_SCOPE_META: Record<RiskRegionScope, RegionScopeMeta> = {
     label: "Seluruh Sumatera Utara (33 Kab/Kota)",
     shortLabel: "Sumatera Utara",
     geojsonUrl: "/data/h3_scores_sumut.geojson",
+    kelurahanGeojsonUrl: "/data/kecamatan_risk_sumut.geojson",
+    unitLabel: "kecamatan",
     h3Res: 6,
     avgCellAreaKm2: 36.129,
     extrusionScale: 1600,
     center: [98.95, 2.35],
     zoom: 7.1,
-    description: "Cakupan 100% daratan 33 Kab/Kota Sumut (termasuk Kepulauan Nias) pada grid H3 res-6.",
+    description: "Cakupan 100% daratan 33 Kab/Kota Sumut (418 kecamatan & grid H3 res-6 termasuk Kepulauan Nias).",
   },
   mebidang: {
     id: "mebidang",
     label: "Mebidang (Medan · Deli Serdang · Binjai)",
     shortLabel: "Medan & sekitarnya",
     geojsonUrl: "/data/h3_scores_mebidang.geojson",
+    kelurahanGeojsonUrl: "/data/kelurahan_risk_mebidang.geojson",
+    unitLabel: "kel/desa",
     h3Res: 8,
     avgCellAreaKm2: 0.7373,
     extrusionScale: 42,
     center: [98.7171, 3.6005],
     zoom: 11.4,
-    description: "Koridor metropolitan Medan, Deli Serdang (incl. Percut Sei Tuan / Depan Unimed), dan Binjai pada grid H3 res-8.",
+    description: "582 batas resmi kelurahan/desa Kemendagri/BNPB di Medan, Deli Serdang (incl. Medan Estate / Depan Unimed), dan Binjai.",
   },
   medan: {
     id: "medan",
     label: "Detail Kota Medan (151 Kelurahan)",
     shortLabel: "Detail Kota Medan",
     geojsonUrl: "/data/h3_scores_medan.geojson",
+    kelurahanGeojsonUrl: "/data/kelurahan_risk_medan.geojson",
+    unitLabel: "kelurahan",
     h3Res: 9,
     avgCellAreaKm2: 0.1053,
     extrusionScale: 8,
     center: [98.6785, 3.5896],
     zoom: 13.4,
-    description: "Resolusi kelurahan (2.269 sel H3 res-9) dengan benchmark 3 model ML & audit GroupKFold.",
+    description: "151 batas resmi kelurahan Kota Medan (BNPB/Kemendagri) terintegrasi DEM 30 m, curah hujan Open-Meteo & 3 model ML.",
   },
 };
+
+export function resolveScopeGeojsonUrl(
+  scope: RiskRegionScope,
+  unitMode: SpatialUnitMode = "kelurahan",
+): string {
+  const meta = REGION_SCOPE_META[scope];
+  return unitMode === "kelurahan" ? meta.kelurahanGeojsonUrl : meta.geojsonUrl;
+}
 
 export interface FloodCategoryMeta {
   id: FloodRiskCategory;
@@ -145,6 +163,7 @@ export interface WhatIfKelurahanImpact {
 export interface WhatIfSimulationResult {
   scope: RiskRegionScope;
   category: FloodRiskCategory;
+  unitMode: SpatialUnitMode;
   params: WhatIfParams;
   totalCells: number;
   baselineImpactedCells: number;
@@ -163,11 +182,16 @@ export interface WhatIfSimulationResult {
 
 interface H3FeatureProps {
   h3?: string;
+  unit_id?: string;
+  unit_level?: string;
   res?: number;
   kab?: string;
   kel?: string;
   kec?: string;
   cat?: string;
+  area_km2?: number;
+  centroid_lon?: number;
+  centroid_lat?: number;
   elev_m?: number;
   hand_m?: number;
   dist_m?: number;
@@ -177,6 +201,10 @@ interface H3FeatureProps {
   f_imp?: number;
   sink_m?: number;
   built_pct?: number;
+  ev_cnt?: number;
+  freq_tier?: string;
+  rain_annual_mm?: number;
+  heavy_rain_days_yr?: number;
 }
 
 function cellAreaForScope(scope: RiskRegionScope, res?: number): number {
@@ -200,9 +228,22 @@ export function filterH3ByCategory(
   };
 }
 
-function polygonCentroid(geom: GeoJSON.Geometry): [number, number] {
+function polygonCentroid(geom: GeoJSON.Geometry, props?: H3FeatureProps): [number, number] {
+  if (
+    typeof props?.centroid_lon === "number" &&
+    typeof props?.centroid_lat === "number" &&
+    Number.isFinite(props.centroid_lon) &&
+    Number.isFinite(props.centroid_lat)
+  ) {
+    return [props.centroid_lon, props.centroid_lat];
+  }
+  let ring: number[][] | undefined;
   if (geom.type === "Polygon" && geom.coordinates[0]?.length) {
-    const ring = geom.coordinates[0];
+    ring = geom.coordinates[0];
+  } else if (geom.type === "MultiPolygon" && geom.coordinates[0]?.[0]?.length) {
+    ring = geom.coordinates[0][0];
+  }
+  if (ring && ring.length > 1) {
     const n = Math.max(1, ring.length - 1);
     let sx = 0;
     let sy = 0;
@@ -253,6 +294,7 @@ function evaluateSinglePass(
   >();
   let coastalCells = 0;
   let fluvialCells = 0;
+  let impactedAreaKm2 = 0;
 
   for (const feat of baseGeoJson.features) {
     const p = (feat.properties ?? {}) as H3FeatureProps;
@@ -297,10 +339,16 @@ function evaluateSinglePass(
       if (isCoastal) coastalCells += 1;
       else fluvialCells += 1;
 
+      const featAreaKm2 =
+        typeof p.area_km2 === "number" && Number.isFinite(p.area_km2) && p.area_km2 > 0
+          ? p.area_km2
+          : cellAreaForScope(scope, typeof p.res === "number" ? p.res : undefined);
+      impactedAreaKm2 += featAreaKm2;
+
       const kel = String(p.kel ?? "Wilayah Sumut");
       const kec = String(p.kec ?? "Sumatera Utara");
       const kab = String(p.kab ?? "Kota Medan");
-      const [lon, lat] = polygonCentroid(feat.geometry);
+      const [lon, lat] = polygonCentroid(feat.geometry, p);
       const key = `${kel}|${kec}`;
       const cur = kelMap.get(key) ?? {
         kel,
@@ -321,7 +369,10 @@ function evaluateSinglePass(
         type: "Feature",
         geometry: feat.geometry,
         properties: {
-          h3: String(p.h3 ?? ""),
+          ...(feat.properties ?? {}),
+          h3: String(p.h3 ?? p.unit_id ?? ""),
+          unit_id: String(p.unit_id ?? p.h3 ?? ""),
+          unit_level: String(p.unit_level ?? "h3"),
           kel,
           kec,
           kab,
@@ -337,7 +388,7 @@ function evaluateSinglePass(
   }
 
   const topKelurahan: WhatIfKelurahanImpact[] = Array.from(kelMap.values())
-    .sort((a, b) => b.cells - a.cells || b.maxDepthM - a.maxDepthM)
+    .sort((a, b) => b.maxDepthM - a.maxDepthM || b.cells - a.cells)
     .slice(0, 5)
     .map((k) => ({
       kel: k.kel,
@@ -353,6 +404,7 @@ function evaluateSinglePass(
 
   return {
     impactedCells: features.length,
+    impactedAreaKm2,
     riverStageRiseM,
     coastalCells,
     fluvialCells,
@@ -363,16 +415,22 @@ function evaluateSinglePass(
 
 /**
  * Simulator What-If risiko banjir berbasis Copernicus DEM GLO-30 (30 m)
- * untuk seluruh Sumatera Utara (res-6), Mebidang (Medan-Deli Serdang-Binjai, res-8),
- * maupun detail Kota Medan (res-9), lengkap dengan filter kategori banjir.
+ * untuk poligon resmi Kelurahan/Desa & Kecamatan maupun Grid H3 di
+ * Sumatera Utara, Mebidang (Medan-Deli Serdang-Binjai), dan Kota Medan.
  */
 export function runWhatIfSimulation(
   baseGeoJson: GeoJSON.FeatureCollection,
   rawParams: WhatIfParams,
-  options?: { scope?: RiskRegionScope; category?: FloodRiskCategory },
+  options?: { scope?: RiskRegionScope; category?: FloodRiskCategory; unitMode?: SpatialUnitMode },
 ): WhatIfSimulationResult {
   const scope: RiskRegionScope = options?.scope ?? "medan";
   const category: FloodRiskCategory = options?.category ?? "all";
+  const firstProps = baseGeoJson.features[0]?.properties as H3FeatureProps | undefined;
+  const inferredUnit: SpatialUnitMode =
+    firstProps?.unit_level === "kelurahan" || firstProps?.unit_level === "kecamatan"
+      ? "kelurahan"
+      : "h3";
+  const unitMode: SpatialUnitMode = options?.unitMode ?? inferredUnit;
   const params: WhatIfParams = {
     rainMmHour: Math.max(0, Math.min(100, Math.round(rawParams.rainMmHour))),
     tideSurgeM: Math.max(0, Math.min(2.5, Math.round(rawParams.tideSurgeM * 10) / 10)),
@@ -380,8 +438,6 @@ export function runWhatIfSimulation(
   };
 
   const scopedInput = filterH3ByCategory(baseGeoJson, category);
-  const firstRes = Number((scopedInput.features[0]?.properties as H3FeatureProps | undefined)?.res);
-  const avgAreaKm2 = cellAreaForScope(scope, Number.isFinite(firstRes) ? firstRes : undefined);
 
   const current = evaluateSinglePass(
     scopedInput,
@@ -401,13 +457,14 @@ export function runWhatIfSimulation(
     baseline.impactedCells > 0
       ? Math.round((cellsAvoided / baseline.impactedCells) * 1000) / 10
       : 0;
-  const baselineAreaKm2 = Math.round(baseline.impactedCells * avgAreaKm2 * 10) / 10;
-  const estimatedAreaKm2 = Math.round(current.impactedCells * avgAreaKm2 * 10) / 10;
+  const baselineAreaKm2 = Math.round(baseline.impactedAreaKm2 * 10) / 10;
+  const estimatedAreaKm2 = Math.round(current.impactedAreaKm2 * 10) / 10;
   const areaSavedKm2 = Math.max(0, Math.round((baselineAreaKm2 - estimatedAreaKm2) * 10) / 10);
 
   return {
     scope,
     category,
+    unitMode,
     params,
     totalCells: scopedInput.features.length,
     baselineImpactedCells: baseline.impactedCells,

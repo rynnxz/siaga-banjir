@@ -126,7 +126,7 @@ export default async function ReferensiPage() {
             Dataset &amp; Cakupan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-700">
-            <strong>134 kejadian unik lintas 30/33 Kab/Kota Sumut</strong> (67 Kota Medan + 67 Sumut &amp; Deli Serdang incl. Depan Unimed), <strong>3 grid H3 multi-resolusi</strong> (Medan 2.269 res-9, Mebidang 3.398 res-8, Sumut 1.690 res-6) dengan Copernicus DEM 30 m (HAND, lereng, D8 TWI &amp; cekungan), ESA WorldCover 10 m, OSM, serta BMKG &amp; Open-Meteo (hujan + kelembapan tanah live).
+            <strong>296 kejadian unik lintas 33/33 Kab/Kota Sumut</strong> (113 Kota Medan + 183 Sumut &amp; Deli Serdang incl. Depan Unimed), <strong>poligon batas resmi kelurahan/desa BNPB GIS</strong> (151 kel Medan, 582 kel/desa Mebidang, 418 kec Sumut), <strong>24 koridor jalan OSM</strong>, <strong>3 grid H3 multi-resolusi</strong> (Medan 2.269 res-9, Mebidang 3.398 res-8, Sumut 1.690 res-6) dengan Copernicus DEM 30 m (HAND, lereng, D8 TWI &amp; cekungan), ESA WorldCover 10 m, serta BMKG &amp; Open-Meteo (arsip hujan 2020-2026 + kelembapan tanah live).
           </p>
         </div>
       </section>
@@ -164,10 +164,10 @@ export default async function ReferensiPage() {
               <ArrowRight className="hidden h-4 w-4 text-[#0F2E35]/50 md:block" aria-hidden="true" />
             </div>
             <p className="mt-2 text-xs font-bold text-slate-900">
-              {sources.length} Sumber · Grid H3 Multi-Resolusi Sumut
+              {sources.length} Sumber · Batas Kelurahan BNPB &amp; Grid H3 Sumut
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
-              Copernicus DEM GLO-30 (30 m: elevasi, HAND, D8 TWI &amp; cekungan), ESA WorldCover 10 m (kedap air vs hijau), jaringan sungai/jalan OSM, 134 kejadian terverifikasi Sumut, serta BMKG &amp; Open-Meteo (hujan + kelembapan tanah).
+              Poligon batas desa/kelurahan BNPB GIS, Copernicus DEM GLO-30 (30 m: elevasi, HAND, D8 TWI &amp; cekungan), ESA WorldCover 10 m (kedap air vs hijau), 24 koridor jalan &amp; sungai OSM, 296 kejadian terverifikasi 33/33 Kab/Kota Sumut, serta BMKG &amp; Open-Meteo.
             </p>
           </div>
 
@@ -222,9 +222,9 @@ export default async function ReferensiPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-extrabold text-[#0F5257]">2. Simulator What-If 3D &amp; Skala Vertikal</dt>
+              <dt className="font-extrabold text-[#0F5257]">2. Blok 3D Per Kelurahan, Heatmap Geografis &amp; What-If</dt>
               <dd className="mt-0.5">
-                Skenario Curah Hujan (0-100 mm/jam), Pasang Rob (+0-2,5 m), dan Intervensi Drainase (0-50%) memodelkan kenaikan muka air indikatif pada 2.269 sel H3. Blok biru 3D memakai eksagerasi <code>×8</code> dengan catatan terbuka &ldquo;skala vertikal dilebihkan&rdquo;.
+                Unit default peta memakai <strong>poligon batas resmi kelurahan/desa (BNPB GIS)</strong> dengan blok biru 3D setinggi curah hujan/risiko atau simulasi What-If (hujan 0-100 mm/jam, rob +0-2,5 m, drainase 0-50%) disertai catatan terbuka &ldquo;skala vertikal dilebihkan&rdquo;, plus opsi beralih ke <code>Grid H3</code>. Heatmap memakai 3 lapis skala geografis (zona batas kelurahan + kernel eksponensial basis-2 + 24 poligon koridor jalan OSM) agar proporsional saat zoom-out maupun zoom-in.
               </dd>
             </div>
             <div>
@@ -282,7 +282,7 @@ export default async function ReferensiPage() {
                     </p>
                     <p className="text-slate-800">
                       <strong>Keterbatasan DEM 30 m &amp; centroid kelurahan:</strong>{" "}
-                      Copernicus DEM GLO-30 (30 m, diperkaya TWI &amp; cekungan) serta ESA WorldCover 10 m belum menangkap dimensi parit/gorong-gorong mikro dan label 67 kejadian historis masih di level centroid kelurahan. Penurunan ROC-AUC pada audit spasial StratifiedGroupKFold (
+                      Copernicus DEM GLO-30 (30 m, diperkaya TWI &amp; cekungan) serta ESA WorldCover 10 m belum menangkap dimensi parit/gorong-gorong mikro dan sebagian label 113 kejadian historis Medan (296 se-Sumut) masih berada di level centroid kelurahan. Penurunan ROC-AUC pada audit spasial StratifiedGroupKFold (
                       {calibration.ml_benchmark?.models
                         .find((m) => m.id === "random_forest")
                         ?.cv_roc_auc_mean.toFixed(3) ?? "N/A"}{" "}
@@ -320,7 +320,7 @@ export default async function ReferensiPage() {
               <strong>Hak cipta media &amp; tile peta:</strong> nol salin teks artikel berita (hanya fakta terstruktur + <code>source_url</code>); peta memakai tile vektor OpenFreeMap gratis (ODbL, tanpa server tile raster publik OSM).
             </li>
             <li>
-              <strong>Lisensi non-komersial &amp; cakupan:</strong> Open-Meteo (CC BY 4.0 non-komersial), BMKG, dan Copernicus DEM (ESA/Airbus) diatribusikan terbuka; mencakup 134 kejadian banjir terverifikasi lintas 30 Kab/Kota Sumut (67 Medan + 67 Sumut &amp; Deli Serdang incl. Depan Unimed) serta grid H3 multi-resolusi (Sumut res-6, Mebidang res-8, Medan res-9).
+              <strong>Lisensi non-komersial &amp; cakupan:</strong> Open-Meteo (CC BY 4.0 non-komersial), BMKG, BNPB GIS, dan Copernicus DEM (ESA/Airbus) diatribusikan terbuka; mencakup 296 kejadian banjir terverifikasi lintas 33/33 Kab/Kota Sumut (113 Medan + 183 Sumut &amp; Deli Serdang incl. Depan Unimed), 582 batas kelurahan/desa Mebidang, 24 koridor jalan OSM, serta grid H3 multi-resolusi (Sumut res-6, Mebidang res-8, Medan res-9).
             </li>
           </ul>
         </details>

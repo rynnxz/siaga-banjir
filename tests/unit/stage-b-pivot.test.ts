@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import {
   filterH3ByCategory,
+  resolveScopeGeojsonUrl,
   runWhatIfSimulation,
 } from "@/lib/map/whatIfSimulator";
 import {
@@ -11,6 +12,7 @@ import {
   detectGeminiProvider,
   isFloodDomainQuestion,
   QUICK_ANALYST_PROMPTS,
+  runGroundedAiAnalyst,
 } from "@/lib/server/aiAnalyst";
 import {
   GET as getAiAnalystStatusRoute,
@@ -105,7 +107,7 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
       };
       expect(mlJson.mode).toBe("deterministic-grounded");
       expect(mlJson.answer).toContain("Random Forest");
-      expect(mlJson.answer).toContain("0.751");
+      expect(mlJson.answer).toContain("0.733");
       expect(mlJson.answer).toMatch(/DEM 30 m/i);
       expect(mlJson.answer).toMatch(/centroid kelurahan/i);
       expect(mlJson.citations.length).toBeGreaterThanOrEqual(3);
@@ -256,14 +258,155 @@ describe("Stage B Pivot: Default H3, What-If Simulator 3D & Grounded AI Analyst"
     expect(unimedJson.answer).toMatch(/Unimed/i);
     expect(unimedJson.answer).toMatch(/Deli Serdang/i);
 
-    // Auto-deteksi Vertex AI Express Mode (AQ.*) vs Google AI Studio (AIza*) & nol model 2.5 deprecated
-    expect(detectGeminiProvider("AQ.demo")).toBe("vertex-express");
+    // Auto-deteksi provider: AQ.* default ke "auto" (prioritas Gemini Interactions API v1, fallback Vertex jika 401/403)
+    expect(detectGeminiProvider("AQ.demo")).toBe("auto");
     expect(detectGeminiProvider("AIzaDemo")).toBe("ai-studio");
+    expect(detectGeminiProvider("AQ.demo", "vertex-express")).toBe("vertex-express");
     const aiAnalystCode = readRepo("src/lib/server/aiAnalyst.ts");
     expect(aiAnalystCode).toContain("gemini-4-hydrogen");
+    expect(aiAnalystCode).toContain("gemini-3.5-flash-lite");
     expect(aiAnalystCode).toContain("aiplatform.googleapis.com/");
     expect(aiAnalystCode).toContain("/publishers/google/models/");
     expect(aiAnalystCode).not.toContain("gemini-2.5-flash");
     expect(isFloodDomainQuestion("nanti hujan ga ya?")).toBe(true);
+  });
+
+  it("routes AQ.* keys through Gemini Interactions API v1 first, fails over 503 to gemini-3.5-flash-lite, and falls back to Vertex only on 401/403", async () => {
+    const prevKey = process.env.GEMINI_API_KEY;
+    const prevModel = process.env.GEMINI_MODEL;
+    const prevProvider = process.env.GEMINI_PROVIDER;
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    try {
+      process.env.GEMINI_API_KEY = "AQ.mock-unit-test-key";
+      process.env.GEMINI_MODEL = "gemini-4-hydrogen";
+      delete process.env.GEMINI_PROVIDER;
+
+      // 1. Kunci AQ.* langsung memanggil generativelanguage.googleapis.com/v1/interactions & sukses 200
+      const calledUrls1: string[] = [];
+      fetchSpy.mockImplementation(async (input) => {
+        const url = String(input);
+        calledUrls1.push(url);
+        if (url.includes("generativelanguage.googleapis.com/v1/interactions")) {
+          return new Response(
+            JSON.stringify({
+              status: "completed",
+              steps: [
+                {
+                  type: "model_output",
+                  content: [{ type: "text", text: "Analisis live Medan Maimun terverifikasi." }],
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response("unexpected", { status: 500 });
+      });
+
+      const liveRes = await runGroundedAiAnalyst({
+        question: "Kelurahan mana paling prioritas pra-Oktober?",
+      });
+      expect(liveRes.mode).toBe("gemini");
+      expect(liveRes.model).toBe("gemini-4-hydrogen");
+      expect(liveRes.fallbackReason).toBeNull();
+      expect(liveRes.answer).toContain("Medan Maimun");
+      expect(calledUrls1.some((u) => u.includes("generativelanguage.googleapis.com/v1/interactions"))).toBe(true);
+      expect(calledUrls1.some((u) => u.includes("aiplatform.googleapis.com"))).toBe(false);
+
+      // 2. Saat gemini-4-hydrogen mengalami 503 high demand, otomatis failover ke gemini-3.5-flash-lite
+      fetchSpy.mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.includes("generativelanguage.googleapis.com/v1/interactions")) {
+          const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+          if (body.model === "gemini-4-hydrogen") {
+            return new Response(JSON.stringify({ error: { code: "service_unavailable" } }), {
+              status: 503,
+            });
+          }
+          if (body.model === "gemini-3.5-flash-lite") {
+            return new Response(
+              JSON.stringify({
+                status: "completed",
+                outputs: [{ type: "text", text: "Failover 3.5 Flash-Lite aktif." }],
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            );
+          }
+        }
+        return new Response("unexpected", { status: 500 });
+      });
+
+      const failoverRes = await runGroundedAiAnalyst({
+        question: "Analisis titik banjir Depan Unimed & Deli Serdang",
+      });
+      expect(failoverRes.mode).toBe("gemini");
+      expect(failoverRes.model).toBe("gemini-3.5-flash-lite");
+      expect(failoverRes.answer).toContain("3.5 Flash-Lite");
+
+      // 3. Jika generativelanguage.googleapis.com mengembalikan 403 untuk key AQ.*, baru fallback ke Vertex AI Express
+      fetchSpy.mockImplementation(async (input) => {
+        const url = String(input);
+        if (url.includes("generativelanguage.googleapis.com")) {
+          return new Response(JSON.stringify({ error: { code: 403 } }), { status: 403 });
+        }
+        if (url.includes("aiplatform.googleapis.com")) {
+          return new Response(
+            JSON.stringify({
+              candidates: [{ content: { parts: [{ text: "Respons Vertex Express fallback." }] } }],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response("unexpected", { status: 500 });
+      });
+
+      const vertexFallbackRes = await runGroundedAiAnalyst({
+        question: "Bandingkan risiko DAS Deli vs rob Belawan",
+      });
+      expect(vertexFallbackRes.mode).toBe("gemini");
+      expect(vertexFallbackRes.answer).toContain("Vertex Express");
+    } finally {
+      fetchSpy.mockRestore();
+      if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+      else delete process.env.GEMINI_API_KEY;
+      if (prevModel !== undefined) process.env.GEMINI_MODEL = prevModel;
+      else delete process.env.GEMINI_MODEL;
+      if (prevProvider !== undefined) process.env.GEMINI_PROVIDER = prevProvider;
+      else delete process.env.GEMINI_PROVIDER;
+    }
+  }, 15000);
+
+  it("runs What-If simulation directly on official kelurahan polygons using real area_km2 and defaults FloodMap to kelurahan 3D", () => {
+    expect(resolveScopeGeojsonUrl("medan", "kelurahan")).toBe("/data/kelurahan_risk_medan.geojson");
+    expect(resolveScopeGeojsonUrl("mebidang", "kelurahan")).toBe("/data/kelurahan_risk_mebidang.geojson");
+    expect(resolveScopeGeojsonUrl("sumut", "kelurahan")).toBe("/data/kecamatan_risk_sumut.geojson");
+    expect(resolveScopeGeojsonUrl("medan", "h3")).toBe("/data/h3_scores_medan.geojson");
+
+    const kelFc = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "public", "data", "kelurahan_risk_medan.geojson"), "utf8"),
+    ) as GeoJSON.FeatureCollection;
+
+    const base = runWhatIfSimulation(
+      kelFc,
+      { rainMmHour: 75, tideSurgeM: 0.9, drainageReductionPct: 0 },
+      { scope: "medan", unitMode: "kelurahan" },
+    );
+    const mit = runWhatIfSimulation(
+      kelFc,
+      { rainMmHour: 75, tideSurgeM: 0.9, drainageReductionPct: 35 },
+      { scope: "medan", unitMode: "kelurahan" },
+    );
+    expect(base.unitMode).toBe("kelurahan");
+    expect(base.totalCells).toBe(151);
+    expect(base.impactedCells).toBeGreaterThan(20);
+    expect(mit.impactedCells).toBeLessThanOrEqual(base.impactedCells);
+    expect(base.estimatedAreaKm2).toBeGreaterThan(10);
+
+    const floodMapCode = readRepo("src/components/map/FloodMap.tsx");
+    expect(floodMapCode).toContain('useState<SpatialUnitMode>("kelurahan")');
+    expect(floodMapCode).toContain("kelurahan-hotspot-border");
+    expect(floodMapCode).toContain("kelurahan-risk-3d");
+    expect(floodMapCode).toContain("kelurahan-hotspot-labels");
   });
 });

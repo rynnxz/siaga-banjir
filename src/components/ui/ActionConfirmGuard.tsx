@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRightCircle, ExternalLink, PhoneCall, ShieldAlert, X } from "lucide-react";
+import { PhoneCall, ShieldAlert, X } from "lucide-react";
 
-export type ConfirmActionKind = "tel" | "external" | "internal";
+export type ConfirmActionKind = "tel";
 
 export interface PendingNavigationAction {
   kind: ConfirmActionKind;
@@ -56,7 +55,8 @@ export function buildPendingActionFromHref(
     return null;
   }
 
-  // 1. Panggilan telepon / darurat 112
+  // Panggilan telepon / darurat 112 tetap dikonfirmasi agar tidak salah tekan;
+  // pindah halaman internal maupun tautan eksternal langsung berjalan tanpa pop-up konfirmasi.
   if (trimmed.toLowerCase().startsWith("tel:")) {
     const phone = trimmed.slice(4).trim() || "112";
     const isEmergency112 = phone.replace(/\s+/g, "") === "112";
@@ -75,54 +75,16 @@ export function buildPendingActionFromHref(
     };
   }
 
-  // 2. Analisis URL penuh (eksternal vs halaman internal berbeda)
-  let parsed: URL;
-  try {
-    parsed = new URL(resolvedHref, currentOrigin);
-  } catch {
-    return null;
-  }
-
-  const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
-  if (!isHttp) return null;
-
-  const isExternal = parsed.origin !== currentOrigin || targetAttr === "_blank";
-  const cleanLabel = (anchorLabel ?? "").replace(/\s+/g, " ").trim();
-
-  if (isExternal) {
-    return {
-      kind: "external",
-      href: parsed.toString(),
-      title: "Buka Situs Eksternal?",
-      description:
-        "Anda akan membuka halaman situs luar di tab baru browser. Periksa alamat tujuan berikut agar tidak salah tekan.",
-      destinationLabel: cleanLabel || parsed.hostname,
-      destinationSubtext: `${parsed.hostname}${parsed.pathname === "/" ? "" : parsed.pathname}`,
-      confirmButtonLabel: "Ya, Buka Situs",
-    };
-  }
-
-  const nextPathWithSearch = `${parsed.pathname}${parsed.search}`;
-  if (nextPathWithSearch === currentPathWithSearch) {
-    return null;
-  }
-
-  const friendlyRoute = describeInternalRoute(parsed.pathname, parsed.search);
-  return {
-    kind: "internal",
-    href: parsed.toString(),
-    internalPath: `${parsed.pathname}${parsed.search}${parsed.hash}`,
-    title: "Pindah ke Halaman Lain?",
-    description:
-      "Konfirmasi sebelum berpindah halaman agar tidak salah tekan saat menggeser peta atau membaca analisis.",
-    destinationLabel: friendlyRoute,
-    destinationSubtext: nextPathWithSearch,
-    confirmButtonLabel: "Ya, Buka Halaman",
-  };
+  // Abaikan parameter tautan lain agar navigasi halaman & tautan luar berlangsung langsung
+  void resolvedHref;
+  void currentOrigin;
+  void currentPathWithSearch;
+  void anchorLabel;
+  void targetAttr;
+  return null;
 }
 
 export function ActionConfirmGuard() {
-  const router = useRouter();
   const [pending, setPending] = useState<PendingNavigationAction | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -133,16 +95,8 @@ export function ActionConfirmGuard() {
 
     if (action.kind === "tel") {
       window.location.href = action.href;
-      return;
     }
-    if (action.kind === "external") {
-      window.open(action.href, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (action.internalPath) {
-      router.push(action.internalPath);
-    }
-  }, [pending, router]);
+  }, [pending]);
 
   useEffect(() => {
     const onClickCapture = (e: MouseEvent) => {
@@ -197,9 +151,6 @@ export function ActionConfirmGuard() {
 
   if (!pending) return null;
 
-  const isTel = pending.kind === "tel";
-  const isExternal = pending.kind === "external";
-
   return (
     <div
       role="alertdialog"
@@ -215,30 +166,12 @@ export function ActionConfirmGuard() {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                isTel
-                  ? "bg-red-700 text-white"
-                  : isExternal
-                    ? "bg-[#1B67D1] text-white"
-                    : "bg-[#0F2E35] text-[#FFB27A]"
-              }`}
-            >
-              {isTel ? (
-                <PhoneCall className="h-5 w-5" aria-hidden="true" />
-              ) : isExternal ? (
-                <ExternalLink className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <ArrowRightCircle className="h-5 w-5" aria-hidden="true" />
-              )}
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-700 text-white">
+              <PhoneCall className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
-                {isTel
-                  ? "Konfirmasi Darurat"
-                  : isExternal
-                    ? "Konfirmasi Tautan Luar"
-                    : "Konfirmasi Navigasi"}
+                Konfirmasi Darurat
               </p>
               <h2
                 id="action-confirm-title"
@@ -266,13 +199,7 @@ export function ActionConfirmGuard() {
           {pending.description}
         </p>
 
-        <div
-          className={`mt-3 rounded-xl p-3 text-xs ring-1 ${
-            isTel
-              ? "bg-red-50/90 ring-red-200"
-              : "bg-white ring-[#0F2E35]/12"
-          }`}
-        >
+        <div className="mt-3 rounded-xl bg-red-50/90 p-3 text-xs ring-1 ring-red-200">
           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
             Tujuan
           </span>
@@ -284,14 +211,12 @@ export function ActionConfirmGuard() {
           </p>
         </div>
 
-        {isTel ? (
-          <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FFF0E6] px-3 py-2 text-[11px] font-semibold text-[#7A2A0C] ring-1 ring-[#F26B1D]/60">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B8460E]" aria-hidden="true" />
-            <span>
-              Gunakan 112 khusus keadaan darurat nyata agar saluran bantuan tidak terhambat.
-            </span>
-          </div>
-        ) : null}
+        <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FFF0E6] px-3 py-2 text-[11px] font-semibold text-[#7A2A0C] ring-1 ring-[#F26B1D]/60">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B8460E]" aria-hidden="true" />
+          <span>
+            Gunakan 112 khusus keadaan darurat nyata agar saluran bantuan tidak terhambat.
+          </span>
+        </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <button
@@ -305,13 +230,7 @@ export function ActionConfirmGuard() {
           <button
             type="button"
             onClick={handleConfirm}
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B1D] ${
-              isTel
-                ? "bg-red-700 hover:bg-red-800"
-                : isExternal
-                  ? "bg-[#1B67D1] hover:bg-[#0F2E35]"
-                  : "bg-[#0F5257] hover:bg-[#08393D]"
-            }`}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-red-700 px-3 text-xs font-extrabold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B1D]"
           >
             <span>{pending.confirmButtonLabel}</span>
           </button>
